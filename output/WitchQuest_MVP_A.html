@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>魔女考驗｜MVP_A 單機多人</title>
+<style>
+:root{color-scheme:dark;--bg:#151a18;--panel:#202824;--line:#45544b;--text:#f4f0df;--muted:#b3c1b6;--green:#c3e3a6;--amber:#f4cd8d;--red:#f2ad9f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:1220px;margin:auto;padding:28px clamp(16px,4vw,50px) 44px}header{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}h1,h2,h3,p{margin:0}h1{font:700 clamp(30px,5vw,46px)/1.12 Georgia,"Microsoft JhengHei",serif}h2{font-size:22px}h3{font-size:15px;color:var(--green)}p,small{color:var(--muted)}small{display:block}.tag{color:var(--green);letter-spacing:.13em;font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}button,select{font:inherit;color:inherit;background:#303b34;border:1px solid #697b6e;border-radius:7px;padding:7px 12px}button:not(:disabled){cursor:pointer}button:not(:disabled):hover{background:#425348}button:focus-visible{outline:2px solid var(--green);outline-offset:2px}button:disabled{opacity:.42}button.primary{background:var(--green);color:#162918;border-color:var(--green);font-weight:700}button.primary:not(:disabled):hover{background:#e2f3cd}.amber{color:var(--amber)}.danger{color:var(--red)}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.stack{display:grid;gap:12px}.choose{max-width:760px;margin:40px auto}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:10px 0}.choice{text-align:left;min-height:90px}.game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:14px;align-items:start}.board{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,clamp(61px,9vw,105px));gap:4px;margin:12px 0 8px}.tile{min-width:0;overflow:hidden;position:relative;padding:5px 2px;border-radius:0;text-align:center;font-size:clamp(10px,1.5vw,14px);line-height:1.3;border:2px solid #697b6e}.tile.empty{visibility:hidden}.tile.hall{background:#364c3e}.tile.hidden{background:#19211d;color:var(--muted)}.tile.active{box-shadow:inset 0 0 0 2px var(--green);background:#3b533f}.tile.reachable{border-color:var(--amber)}.tile .markers{display:block;color:var(--green);font-size:11px;margin-top:4px}.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px}.card{text-align:left;min-height:92px;padding:8px}.card.selected{border-color:var(--green);background:#3b533f}.cost{float:right;color:var(--amber)}.hud{justify-content:space-between}.progress{height:7px;background:#121914;border-radius:6px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green)}.log{max-height:156px;overflow:auto;margin:0;padding-left:20px;color:var(--muted);font-size:13px}.full{grid-column:1/-1}.overlay{position:fixed;inset:0;background:#101510dd;z-index:4;display:grid;place-items:center;padding:16px}.overlay .panel{width:min(630px,100%);max-height:90vh;overflow:auto}.sep{border-top:1px solid var(--line);padding-top:10px}.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{padding:3px 7px;background:#101a14;border-radius:5px;font-size:12px}.status{min-height:24px;color:var(--amber)}
+@media(max-width:760px){.game{grid-template-columns:1fr}header{align-items:flex-start}.board{grid-template-rows:repeat(4,73px)}main{padding:16px}.panel{padding:12px}}
+.board{grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));grid-template-rows:repeat(var(--rows,4),clamp(56px,8vw,88px))}
+.tile.hall.open-north{border-top-style:dashed;border-top-color:#52695a}.tile.hall.open-south{border-bottom-style:dashed;border-bottom-color:#52695a}.tile.hall.open-east{border-right-style:dashed;border-right-color:#52695a}.tile.hall.open-west{border-left-style:dashed;border-left-color:#52695a}
+.board-doors{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:inherit;grid-template-rows:inherit;gap:inherit;pointer-events:none}
+.door-marker{place-self:center;display:grid;place-items:center;width:20px;height:20px;border-radius:5px;border:1px solid currentColor;color:var(--amber);background:#18221a}
+.door-marker.vertical svg{transform:rotate(90deg)}
+.door-marker.locked{border-style:dashed}.door-marker.reverse svg{transform:rotate(180deg)}.door-marker.vertical.reverse svg{transform:rotate(-90deg)}
+@media(max-width:760px){.board{grid-template-rows:repeat(var(--rows,4),clamp(57px,13vw,73px))}}
+</style>
+</head>
+<body><main>
+<header><div><div class="tag">WITCHQUEST / MVP_A</div><h1>魔女考驗</h1></div><button id="reset">重新開始</button></header>
+<div id="app"></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TURN_COST=3;
+const roles={
+ 法師:{intro:"沉靜詠唱強化下一發咒語",first:"聚火晶",deck:["bolt","ward","fire","chant"]},
+ 術士:{intro:"降魔貼符，等時機一次引爆",first:"硃砂盒",deck:["wood","paper","hex","ignite"]},
+ 巫女:{intro:"養狐狸追打，替同房隊友擋傷",first:"狐鈴",deck:["dance","pray","fox","guard"]}
+};
+const relics={
+ 聚火晶:{source:"法師起始",effect:"每趟第一次用掉詠唱增幅後，抽 1 張牌。"},
+ 硃砂盒:{source:"術士起始",effect:"每趟第一次引爆符後，獲得 2 護盾。"},
+ 狐鈴:{source:"巫女起始",effect:"每趟第一次召喚狐狸時，狐狸獲得 2 護盾。"},
+ 護門扣:{source:"翻找",effect:"每趟第一次受到撤退攔截前，獲得 3 護盾。"},
+ 乾糧袋:{source:"翻找",effect:"每趟第一次揭露有站台的房間時，回復 3 生命。"},
+ 旅人符:{source:"翻找",effect:"撤離警報響起時抽 1 張。警報已響時啟用，立即抽牌。"},
+ 餘燼墜飾:{source:"翻找",effect:"每輪第一次用詠唱增幅強化攻擊時，抽 1 張牌。"},
+ 黑蠟印戒:{source:"翻找",effect:"每輪第一次引爆自己的符時，獲得 2 護盾。"},
+ 守門鈴:{source:"翻找",effect:"每輪第一次由你的狐狸替玩家實際擋下傷害後，自己獲得 2 護盾。"},
+ 守燈墜飾:{source:"尾王",effect:"啟用時增加 2 點最大生命並回復 2 生命。"}
+};
+const searchRelics=Object.keys(relics).filter(name=>relics[name].source==="翻找");
+const cards={
+ bolt:["魔力彈",1,"打 5","hit",5],ward:["魔力盾",1,"得 3 盾","shield",3],
+ fire:["大火球",2,"打 12","hit",12],chant:["沉靜詠唱",2,"得 4 盾，下一道攻防咒語 ×1.5","chant",4],
+ wood:["桃木擊",1,"打 5","hit",5],paper:["黃紙障",1,"得 3 盾","shield",3],
+ hex:["降魔符",0,"施加 1 層虛弱並貼 1 層符","hex",1],ignite:["起爆符",1,"打 4，引爆同格自己的符，每層打 5","ignite",4],
+ dance:["神樂擊",1,"打 5","hit",5],pray:["守護禱",1,"得 3 盾","shield",3],
+ fox:["養狐狸",2,"召喚 6 血狐狸，或回滿狐狸生命","fox",6],guard:["以身為盾",1,"反應：讓狐狸替同格玩家代傷","guard",0],
+ ash:["黑灰",0,"不能打出或支付行動。輪末可丟棄。","ash",0],
+ arc:["短弧電矢",1,"打 6","hit",6,"白","法師"],crystal:["晶塵盾",1,"得 4 盾","shield",4,"白","法師"],
+ magma:["熔岩長槍",2,"打 14","hit",14,"藍","法師"],ring:["焦土之環",2,"打全房 6，得 3 盾","ring",6,"藍","法師"],
+ meteor:["落星術",3,"打 16，其餘怪物各受 6","meteor",16,"金","法師"],
+ double:["雙印黃符",1,"貼 2 層符","tag",2,"白","術士"],cinnabar:["點朱砂",1,"打 4 並貼 1 層符","tagHit",4,"白","術士"],
+ scatter:["散符成陣",1,"同格每隻怪物各貼 1 層符","tagAll",1,"藍","術士"],
+ chime:["百符齊鳴",3,"引爆同格自己的符，每層打 7；每隻怪再受 3","grand",3,"金","術士"],
+ thunder:["雷敕",2,"打 6，再引爆單一目標最多 4 層符","thunder",6,"金","術士"],
+ feed:["狐糧袋",1,"狐狸回 4；無狐則自己得 3 盾","feed",4,"白","巫女"],
+ bite:["狐爪補刀",1,"狐狸打 4；目標 ≤4 血改打 6","bite",4,"白","巫女"],
+ hunt:["出獵手勢",1,"狐狸立即打 5","bite",5,"藍","巫女"],
+ feast:["暖燈祭",2,"自己回 4，狐狸回 3","feast",4,"藍","巫女"],
+ offering:["稻荷供品",2,"無狐召喚 4 血；有狐回滿並立即追打","offering",4,"金","巫女"],
+ blade:["瓷片飛刃",1,"打 6","hit",6,"白","無色"],bandage:["應急繃帶",1,"自己回 3 血","heal",3,"白","無色"],
+ salt:["銀鹽罐",1,"同格怪物各受 3","area",3,"白","無色"],tonic:["強心藥",2,"自己回 6 血","heal",6,"藍","無色"],
+ trap:["獵獸夾",1,"打 4 並施加 1 層虛弱","trap",4,"藍","無色"],
+ supply:["備用護命箱",2,"同格玩家各回 4 血、得 3 盾","supply",4,"金","無色"]
+};
+const roomTypes={
+ A:["玄關",0],B:["餐廳",2,"",true],C:["書房",2,"",false,"抄寫桌"],D:["圖書室",4,"巡書幽靈"],
+ E:["廚房",3,"廚房小鬼",false,"爐灶"],G:["小禮拜堂",0,"守壇幽靈",false,"祭壇"],
+ H:["畫廊",2,"",true],I:["客房",1,"",false,"客床"],J:["食品儲藏室",5,"鼠群"],
+ K:["武器室",2,"鎧甲"],L:["主臥",3,"",true],M:["溫室",3,"捕食蔓藤",false,"栽培台"],
+ N:["藥劑室",2,"",true,"調藥台"],O:["工坊",2,"",false,"工作台"],P:["帳房",1,"",false,"交易窗口"],
+ V:["酒窖",4,"醉鬼幽靈"],W:["洗衣房",3,"",false,"縫補台"],X:["音樂室",1,"",false,"管風琴"],
+ Y:["醫務室",0,"",false,"診療床"],Z:["僕役休息室",2,"",false,"值班板"]
+};
+const stationEffects={
+ 抄寫桌:"生成一個精良職業卡包，使用者抽 1 張。",
+ 交易窗口:"生成一個精良無色卡包，可留給隊友。",
+ 工作台:"選一張未強化的基本攻擊或防禦，本趟數值＋2。若都已無可強化，改抽 2 張。",
+ 祭壇:"移除自己最多 2 張黑灰。所有同房玩家各獲得 4 護盾。",
+ 爐灶:"所有同房玩家各回復 4 生命；同房的狐狸各回復 2。",
+ 客床:"自己回復 6 生命，抽 1 張。",
+ 栽培台:"生成 2 份可攜的暖葉，使用一份回復 4 生命。",
+ 調藥台:"生成一瓶護身藥，使用時獲得 6 護盾並抽 1 張。",
+ 縫補台:"自己獲得 5 護盾，免受下一次有傷害的撤退攔截。",
+ 管風琴:"所有同房玩家各抽 1 張，使用者再抽 1 張。",
+ 診療床:"救起一名可救援的同房隊友至 6 生命；若無，讓同房缺血最多的玩家回復 8。",
+ 值班板:"偵察相鄰房間。若連到走廊，也查看同一段走廊的相鄰房。使用者抽 1 張。"
+};
+const supplies={
+ 暖葉:{description:"回復 4 生命。",heal:4},
+ 護身藥:{description:"獲得 6 護盾，抽 1 張。",shield:6,draw:1}
+};
+for(const {deck} of Object.values(roles)){
+ for(const id of deck.slice(0,2)){
+  const [name,cost,,kind,amount]=cards[id];
+  cards[id+"+"]= [name+"＋",cost,(kind==="hit"?"打 ":"得 ")+(amount+2)+(kind==="hit"?"":" 盾"),kind,amount+2];
+ }
+}
+let layout,rooms,edges,hallCells,hallGroups,areas,loc,currentMap;
+function loadMap(map){
+ currentMap=map;
+ ({layout,rooms,edges,halls:hallGroups}=map);
+ hallCells=new Set(Object.keys(hallGroups));
+ areas=Object.keys(rooms).filter(tile=>area(tile)===tile);
+ loc={};
+ layout.forEach((row,y)=>[...row].forEach((tile,x)=>{if(tile!==".")loc[tile]={x,y};}));
+}
+const hasDoor=(doorList,a,b)=>doorList.some(e=>e===a+b||e===b+a);
+const doors=(a,b)=>hasDoor(edges,a,b);
+const area=id=>hallGroups[id]??id;
+const together=(a,b)=>area(a)===area(b);
+const lockedShortcut=(a,b)=>currentMap.shortcutDoors?.find(edge=>hasDoor([edge],a,b)&&!g.openShortcuts.includes(edge));
+const areaDoor=(a,b)=>edges.some(([x,y])=>((area(x)===a&&area(y)===b)||(area(y)===a&&area(x)===b))&&!lockedShortcut(x,y));
+function mapMovement(map,from,to){
+ if(from===to)return "";
+ const hall=map.halls[from];
+ if(hall&&map.halls[to]===hall)return "walk";
+ if(hasDoor(map.edges,from,to))return "door";
+ if(hall&&Object.keys(map.halls).some(id=>map.halls[id]===hall&&hasDoor(map.edges,id,to)))return "door";
+ return "";
+}
+function movement(from,to){
+ const locked=lockedShortcut(from,to);
+ if(locked&&locked[0]!==from)return "";
+ return mapMovement(currentMap,from,to);
+}
+function allReachable(map){
+ const tiles=Object.keys(map.rooms);
+ const visited=new Set(["A"]);
+ for(const from of visited){
+  for(const to of tiles)if(!visited.has(to)&&mapMovement(map,from,to))visited.add(to);
+ }
+ return tiles.every(id=>visited.has(id));
+}
+function doorGraph(map){
+ const graph=new Map(),areaOf=id=>map.halls[id]??id;
+ for(const [a,b] of map.edges){
+  const x=areaOf(a),y=areaOf(b);
+  if(!graph.has(x))graph.set(x,new Set());
+  if(!graph.has(y))graph.set(y,new Set());
+  graph.get(x).add(y);graph.get(y).add(x);
+ }
+ return graph;
+}
+function doorDistances(graph,starts){
+ const visited=new Map(starts.map(id=>[id,0]));
+ for(const [from,n] of visited)for(const to of graph.get(from)??[]){
+  if(!visited.has(to))visited.set(to,n+1);
+ }
+ return visited;
+}
+function addRoomShortcuts(map,zones){
+ const candidates=[];
+ for(const [y,row] of map.layout.entries())for(const [x,a] of [...row].entries()){
+  if(!Object.hasOwn(zones,a))continue;
+  for(const b of [row[x+1],map.layout[y+1]?.[x]]){
+   if(Object.hasOwn(zones,b)&&!hasDoor(map.edges,a,b))candidates.push({a,b,cross:zones[a]!==zones[b]});
+  }
+ }
+ const initialGraph=doorGraph(map);
+ const hallDistance=doorDistances(initialGraph,[...new Set(Object.values(map.halls))]);
+ const startDistance=doorDistances(initialGraph,["A"]);
+ const added=[];
+ for(let i=0;i<2;i++){
+  const graph=doorGraph(map);
+  const cache=new Map();
+  const distance=(a,b)=>{
+   if(!cache.has(a))cache.set(a,doorDistances(graph,[a]));
+   return cache.get(a).get(b)??0;
+  };
+  const ranked=shuffle(candidates.filter(({a,b})=>!hasDoor(map.edges,a,b)))
+   .map(c=>({...c,distance:distance(c.a,c.b)})).filter(c=>c.distance>=3)
+   .sort((a,b)=>b.distance-a.distance);
+  const pick=i===0?(ranked.find(c=>c.cross)??ranked[0]):(ranked.find(c=>c.cross!==added[0].cross)??ranked[0]);
+  if(!pick)break;
+  const {a,b}=pick;
+  const depth=hallDistance.get(a)-hallDistance.get(b)||startDistance.get(a)-startDistance.get(b);
+  const edge=depth>=0?a+b:b+a;
+  added.push({...pick,edge});map.edges.push(edge);
+ }
+ return added.map(({edge})=>edge);
+}
+const active=p=>p&&p.hp>0&&!p.escaped;
+const shuffle=a=>{const res=[...a];for(let i=res.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[res[i],res[j]]=[res[j],res[i]];}return res;};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const gridDirections=[[1,0],[-1,0],[0,1],[0,-1]];
+function generateMap(corridorCount=rnd([1,2,3])){
+ for(let attempt=0;attempt<300;attempt++){
+  const count=corridorCount===3?6:rnd([4,5,6]), total=15+count+rnd([0,1,2]);
+  const [w,h]=rnd([[5,4],[4,5],[5,5],[6,4],[4,6]].filter(([a,b])=>a*b>=total));
+  const board=Array.from({length:w*h},(_,i)=>i);
+  const at=(x,y)=>x>=0&&x<w&&y>=0&&y<h?y*w+x:-1;
+  const step=(p,dx,dy)=>at(p%w+dx,Math.floor(p/w)+dy);
+  const near=p=>gridDirections.map(([dx,dy])=>step(p,dx,dy)).filter(q=>q>=0);
+  const track=[rnd(board.filter(p=>near(p).length===4))];
+  const trackLength=count+corridorCount-1;
+  while(track.length<trackLength){
+   const options=near(track.at(-1)).filter(p=>!track.includes(p));
+   if(!options.length)break;
+   track.push(rnd(options));
+  }
+  if(track.length!==trackLength)continue;
+  const gaps=new Set();
+  for(const i of shuffle(track.map((_,i)=>i).slice(1,-1))){
+   if(gaps.size===corridorCount-1)break;
+   if(!gaps.has(i-1)&&!gaps.has(i+1))gaps.add(i);
+  }
+  if(gaps.size!==corridorCount-1)continue;
+  const bridgeRooms=new Map(), corridorOf=new Map();
+  let corridor=0;
+  track.forEach((p,i)=>{
+   if(gaps.has(i)){bridgeRooms.set(p,[track[i-1],track[i+1]]);corridor++;}
+   else corridorOf.set(p,corridor);
+  });
+  if(corridorCount===3){
+   const lengths=[0,0,0];
+   for(const i of corridorOf.values())lengths[i]++;
+   if(lengths.filter(n=>n===1).length>1)continue;
+  }
+  const hasCorner=track.some((p,i)=>i>0&&i<track.length-1&&corridorOf.has(p)&&
+   corridorOf.get(track[i-1])===corridorOf.get(p)&&corridorOf.get(track[i+1])===corridorOf.get(p)&&
+   Math.abs(p-track[i-1])!==Math.abs(track[i+1]-p));
+  if(!hasCorner)continue;
+  const hall=track.filter(p=>corridorOf.has(p));
+  const hallSet=new Set(hall);
+  const linked=(p,q)=>hallSet.has(p)&&hallSet.has(q)&&corridorOf.get(p)===corridorOf.get(q);
+  const playable=new Set(board);
+  while(playable.size>total){
+   const rim=[...playable].filter(p=>!hallSet.has(p)&&!bridgeRooms.has(p)&&near(p).filter(q=>playable.has(q)).length<4);
+   if(!rim.length)break;
+   playable.delete(rnd(rim));
+  }
+  const possible=[...playable].filter(p=>!hallSet.has(p));
+  if(possible.length>23||possible.length<15)continue;
+  const index=new Map(possible.map((p,i)=>[p,i]));
+  const required=[...bridgeRooms.keys()].reduce((mask,p)=>mask|(1<<index.get(p)),0);
+  const adjacent=possible.map(p=>near(p).flatMap(q=>index.has(q)?[index.get(q)]:[]));
+  const entries=possible.map(p=>gridDirections.flatMap(([dx,dy])=>{
+   const q=step(p,dx,dy);
+   if(!hallSet.has(q))return [];
+   return [{p,h:q,side:near(q).filter(next=>linked(q,next)).length>=2}];
+  }));
+  const choices=Array.from({length:6},()=>[]);
+  const cache=new Set();
+  function grow(cells,mask){
+   if(cache.has(mask))return;
+   cache.add(mask);
+   const doors=cells.flatMap(i=>entries[i]);
+   if(doors.length)choices[cells.length].push({mask,doors,side:doors.some(d=>d.side),
+    through:doors.some(d=>d.p!==doors[0].p)});
+   if(cells.length<5)for(const i of cells)for(const j of adjacent[i]){
+    if(!(mask&(1<<j)))grow([...cells,j],mask|(1<<j));
+   }
+  }
+  possible.forEach((_,i)=>grow([i],1<<i));
+  const sizes=Array(rnd([4,5,6])).fill(1);
+  for(let missing=15-sizes.length;missing>0;missing--){
+   const i=rnd(sizes.map((_,i)=>i).filter(i=>sizes[i]<5));
+   sizes[i]++;
+  }
+  if(new Set(sizes).size<2)continue;
+  const order=sizes.map((size,i)=>({size,i})).sort((a,b)=>choices[a.size].length-choices[b.size].length);
+  const options=choices.map(choices=>shuffle(choices));
+  const failed=new Set(), chosen=[];
+  let budget=10000;
+  function fit(depth,used,side,through){
+   if(depth===order.length)return side&&through>=2&&(used&required)===required;
+   if(through+order.length-depth<2)return false;
+   if(--budget<0)return false;
+   const state=depth+":"+used+":"+side+":"+Math.min(through,2);
+   if(failed.has(state))return false;
+   const {size,i}=order[depth];
+   for(const next of options[size]){
+    if(used&next.mask)continue;
+    chosen[i]=next;
+    if(fit(depth+1,used|next.mask,side||(size>1&&next.side),through+Number(next.through)))return true;
+    if(budget<0)break;
+   }
+   failed.add(state);return false;
+  }
+  if(!fit(0,0,false,0))continue;
+
+  const names={},tiles=new Map(),doors=[],halls={},returnDoors=[],zones={};
+  const roomList=[roomTypes.A,...shuffle(Object.entries(roomTypes).filter(([id])=>id!=="A").map(([,v])=>v)).slice(0,14)];
+  const hallAnchors=new Map();
+  hall.forEach((p,i)=>{
+   const id=String.fromCharCode(97+i);
+   const number=corridorOf.get(p);
+   if(!hallAnchors.has(number))hallAnchors.set(number,id);
+   tiles.set(p,id);names[id]=[corridorCount===1?"走廊":"走廊 "+(number+1),0];
+   halls[id]=hallAnchors.get(number);
+  });
+  let roomIndex=0;
+  const alternateCandidates=[];
+  for(const [zone,cluster] of chosen.entries()){
+   const entry=rnd(cluster.doors.filter(d=>d.side).length?cluster.doors.filter(d=>d.side):cluster.doors);
+   const start=index.get(entry.p),visited=new Set([start]),parents=new Map(),depth=new Map([[start,0]]);
+   for(const i of visited)for(const j of adjacent[i]){
+    if((cluster.mask&(1<<j))&&!visited.has(j)){
+     visited.add(j);parents.set(j,i);depth.set(j,depth.get(i)+1);
+    }
+   }
+   for(const i of visited){
+    const id=String.fromCharCode(65+roomIndex),p=possible[i];
+    names[id]=roomList[roomIndex++];tiles.set(p,id);zones[id]=zone;
+    const from=i===start?entry.h:possible[parents.get(i)];
+    doors.push(tiles.get(from)+id);
+   }
+   if(cluster.through){
+    const interior=new Set(parents.values());
+    const exits=shuffle(cluster.doors.filter(d=>d.p!==entry.p)).map(d=>{
+     const i=index.get(d.p);
+     return {edge:tiles.get(d.h)+tiles.get(d.p),depth:depth.get(i),leaf:!interior.has(i)};
+    });
+    exits.sort((a,b)=>Number(b.leaf)-Number(a.leaf)||b.depth-a.depth);
+    alternateCandidates.push(exits[0]);
+   }
+  }
+  alternateCandidates.sort((a,b)=>b.depth-a.depth||Number(b.leaf)-Number(a.leaf));
+  for(const candidate of alternateCandidates.slice(0,rnd([2,3]))){
+   doors.push(candidate.edge);returnDoors.push(candidate.edge);
+  }
+  for(const [p,neighbors] of bridgeRooms){
+   for(const q of neighbors){
+    const from=tiles.get(p),to=tiles.get(q);
+    if(!hasDoor(doors,from,to))doors.push(from+to);
+   }
+  }
+  const points=[...tiles.keys()],xs=points.map(p=>p%w),ys=points.map(p=>Math.floor(p/w));
+  const rows=[];
+  for(let y=Math.min(...ys);y<=Math.max(...ys);y++){
+   let row="";
+   for(let x=Math.min(...xs);x<=Math.max(...xs);x++)row+=tiles.get(at(x,y))??".";
+   rows.push(row);
+  }
+  const map={name:"隨機宅邸",layout:rows,rooms:names,edges:doors,halls,sizes,returnDoors};
+  if(allReachable(map)){map.shortcutDoors=addRoomShortcuts(map,zones);return map;}
+ }
+ throw Error("Map generator exhausted candidate layouts");
+}
+const get=id=>g.tiles[id];
+const monsters=id=>get(area(id)).m.filter(m=>m.hp>0);
+const log=s=>{g.log.unshift(s);g.log.length=Math.min(g.log.length,50);};
+const player=()=>g.players[g.turn];
+const choiceText=id=>cards[id][0];
+let g,setup={count:2,roles:[]};
+let online=null;
+
+function newGame(){
+ const map=generateMap(setup.corridorCount||undefined);
+ loadMap(map);
+ const tiles=Object.fromEntries(Object.entries(rooms).map(([id,v])=>[id,{name:v[0],left:v[1],spawn:v[2],m:[],loot:[],ambush:v[3]?1+Math.floor(Math.random()*v[1]):0,searches:0,station:v[4],seen:id==="A"||id===id.toLowerCase(),lamp:0}]));
+ const players=setup.roles.map((role,i)=>{
+  const [a,b,c,d]=roles[role].deck;
+  return {i,role,hp:24,max:24,cost:TURN_COST,pos:"A",deck:shuffle([a,a,a,a,b,b,b,b,c,d]),hand:[],discard:[],bag:[],relics:[],shield:0,fox:0,foxShield:0,revived:false,boost:false};
+ });
+ g={map,tiles,players,turn:0,round:1,mystery:0,marks:new Set(),foundRelics:[],openShortcuts:[],exit:rnd(Object.keys(rooms).filter(id=>id!=="A"&&!hallCells.has(id))),log:[],selected:null,target:0,modal:null,pending:null,phase:"play",bossDead:false,collapse:[],elapsed:0,uid:0};
+ log("宅邸生成完成。隊伍從玄關進場。");startTurn();render();
+}
+function draw(p,n){
+ while(n-->0){
+  if(!p.deck.length){p.deck=shuffle(p.discard);p.discard=[];}
+  if(!p.deck.length)break;
+  p.hand.push(p.deck.pop());
+ }
+}
+function startTurn(){
+ const p=player();p.shield=0;p.foxShield=0;
+ p.cost=TURN_COST;
+ draw(p,Math.max(0,5-p.hand.length));
+ g.selected=null;g.target=0;g.moveMode=false;g.phase="play";
+}
+function addMonster(id,name,ready=0){
+ const hp=({"櫃妖":9,"鼠群":8,"鎧甲":12,"搬運偶":10,"守燈夫人":28})[name]||10;
+ const m={name,hp,max:hp,id:++g.uid,weak:0,sigils:{},step:0,last:-1,ready,shield:name==="守燈夫人"?8:0,lock:null};
+ get(area(id)).m.push(m);return m;
+}
+function preview(m){
+ const v=m.name==="鼠群"?["齊咬",3,true]:m.name==="鎧甲"?(m.step%2?["重劈",7,false]:["舉劍",0,false]):m.name==="守燈夫人"?(m.step%2?["燈焰外溢",4,true]:["燭矛",7,false]):[m.name==="櫃妖"?"木牙咬":"撲擊",4,false];
+ return {name:v[0],dmg:Math.round(v[1]*(m.weak?.7:1)),area:v[2]};
+}
+function hurtMonster(m,n){
+ if(m.hp<=0)return;
+ const before=m.hp,shield=Math.min(n,m.shield);m.shield-=shield;m.hp=Math.max(0,m.hp-n+shield);
+ log(m.name+"失去 "+(before-m.hp)+" 生命（剩 "+m.hp+"/"+m.max+"）"+(shield?"，護盾擋下 "+shield:"")+"。");
+ if(!m.hp){log(m.name+"被擊倒。");if(m.name==="守燈夫人"){
+  g.bossDead=true;const tile=Object.values(g.tiles).find(t=>t.m.includes(m));tile.loot.push({type:"relic",name:"守燈墜飾"});
+ }}
+}
+function increase(n){
+ g.mystery+=n;
+ for(const mark of [9,18,27,36]){
+  if(g.mystery<mark||g.marks.has(mark))continue;
+  g.marks.add(mark);
+  const known=shuffle(Object.keys(rooms).filter(id=>id!== "A"&&id===id.toUpperCase()&&get(id).seen));
+  if(mark===9){
+   for(const id of known.slice(0,2))get(id).lamp=1;
+   g.flameStart=g.round+1;log("危機：兩盞鬼火在已探索房間點燃。");
+  }else if(mark===18){
+   addMonster(known[0]||"A","搬運偶");log("危機：搬運偶出現在"+get(known[0]||"A").name+"。");
+  }else if(mark===27){
+   g.bossLoc=known[0]||"A";addMonster(g.bossLoc,"守燈夫人",g.round+2);
+   for(const id of known.slice(1,3))get(id).lamp=2;
+   log("尾王在"+get(g.bossLoc).name+"甦醒。先準備一個完整輪。");
+  }else{
+   g.alarm=g.round;
+   for(const p of g.players.filter(w=>active(w)&&w.relics.includes("旅人符")))draw(p,1);
+   log("撤離警報！出口在"+get(g.exit).name+"，接下來有 2 個完整輪。");
+  }
+ }
+}
+function reveal(id,p){
+ const t=get(id);if(t.seen)return;
+ t.seen=true;if(t.spawn)addMonster(id,t.spawn).lock=p.i;
+ log(p.role+"揭露"+t.name+"。");increase(3);
+ if(t.station&&p.relics.includes("乾糧袋")&&!p.usedFood){p.usedFood=true;heal(p,3);}
+ if(id===g.exit)log("找到撤離出口。");
+}
+function pay(p,cost,played=false){
+ const index=g.selected;
+ if(index===null||!p.hand[index]||p.hand[index]==="ash"||p.cost<cost)return false;
+ const [id]=p.hand.splice(index,1);
+ p.cost-=cost;
+ if(!played||!cards[id][5])p.discard.push(id);
+ g.selected=null;return true;
+}
+function reactionOwner(p){
+ return g.players.find(w=>active(w)&&together(w.pos,p.pos)&&w.fox>0&&w.cost>=cards.guard[1]&&w.hand.includes("guard"));
+}
+function wounds(p,n){p.hp=Math.max(0,p.hp-n);if(n)log(p.role+"受到 "+n+" 傷害。");if(!p.hp)log(p.role+"倒地。");}
+function affected(p,n,done){
+ const shield=Math.min(n,p.shield);p.shield-=shield;const damage=n-shield;
+ const owner=damage&&reactionOwner(p);
+ if(owner){g.pending={owner,p,damage,done};render();return;}
+ wounds(p,damage);done();
+}
+function answerGuard(use){
+ const {owner,p,damage,done}=g.pending;g.pending=null;let remaining=damage;
+ let blocked=0;
+ if(use){
+  owner.cost-=cards.guard[1];
+  owner.hand.splice(owner.hand.indexOf("guard"),1);owner.discard.push("guard");
+  const shield=Math.min(remaining,owner.foxShield);owner.foxShield-=shield;remaining-=shield;
+  const take=Math.min(owner.fox,remaining);owner.fox-=take;remaining-=take;
+  blocked=take+shield;
+  log("狐狸替"+p.role+"擋下 "+blocked+" 傷害。");
+ }
+ wounds(p,remaining);
+ if(blocked&&useRoundRelic(owner,"守門鈴"))owner.shield+=2;
+ done();
+}
+function useRoundRelic(p,name){
+ if(!p.relics.includes(name))return false;
+ p.relicRounds??={};
+ if(p.relicRounds[name]===g.round)return false;
+ p.relicRounds[name]=g.round;
+ log(p.role+"觸發"+name+"。");
+ return true;
+}
+function move(id){
+ const p=player(),kind=movement(p.pos,id);
+ if(!active(p)||g.phase!=="play"||!g.moveMode||g.pending||g.modal||!kind)return;
+ if(kind==="walk"){p.pos=id;g.target=0;render();return;}
+ if(!pay(p,1))return;
+ g.moveMode=false;
+ const from=p.pos;
+ const shortcut=lockedShortcut(from,id);
+ const attackers=monsters(from).filter(m=>m.ready<=g.round&&m.last!==g.round&&(preview(m).area||m.lock===null||m.lock===p.i));
+ const finish=()=>{
+  if(active(p)){
+   p.pos=id;
+   if(shortcut){g.openShortcuts.push(shortcut);log(p.role+"從內側打開了捷徑門，現在可以雙向通行。");}
+   if(!g.players.some(w=>active(w)&&together(w.pos,from))){
+    for(const m of monsters(from).filter(m=>m.ready<=g.round)){
+     m.pursuit=p.i;
+     log(m.name+"開始追擊"+p.role+"。");
+    }
+   }
+   reveal(id,p);
+  }
+  g.target=0;settle();render();
+ };
+ const next=()=>{const m=attackers.shift();if(!m||!active(p)){finish();return;}
+  m.last=g.round;const attack=preview(m);
+  if(attack.dmg&&p.linedCoat){p.linedCoat=false;log(p.role+"靠補好的衣甲避開了 "+m.name+" 的攔截。");next();return;}
+  if(p.relics.includes("護門扣")&&!p.usedBuckle){p.shield+=3;p.usedBuckle=true;}
+  log(m.name+"攔截，"+attack.dmg+" 傷害。");affected(p,attack.dmg,next);
+ };
+ next();
+}
+function addSigil(m,p,n){m.sigils[p.i]=(m.sigils[p.i]||0)+n;}
+const heal=(p,n)=>{p.hp=Math.min(p.max,p.hp+n);};
+const healFox=(p,n)=>{if(p.fox)p.fox=Math.min(6,p.fox+n);};
+function playCard(){
+ const p=player(),id=p.hand[g.selected],c=cards[id];if(!c)return;
+ const [name,cost,,kind,n,,family]=c;
+ const list=monsters(p.pos),m=list[g.target]||list[0];
+ const needs=["hit","hex","ignite","tag","tagHit","meteor","bite","trap","grand","thunder"].includes(kind);
+ if(kind==="guard"||kind==="ash"||(needs&&!m)||(kind==="bite"&&!p.fox))return;
+ if(!pay(p,cost,true))return;
+ let v=n;
+ if(p.role==="法師"&&(family==="法師"||roles.法師.deck.includes(id.replace(/\+$/,"")))&&p.boost&&["hit","shield","meteor","ring"].includes(kind)){
+  p.boost=false;v=Math.ceil(n*1.5);
+  if(!p.usedRelic){draw(p,1);p.usedRelic=true;}
+  if(kind!=="shield"&&useRoundRelic(p,"餘燼墜飾"))draw(p,1);
+ }
+ const explode=(t,k,limit=Infinity)=>{const amount=Math.min(limit,t.sigils[p.i]||0);if(!amount)return;
+  t.sigils[p.i]-=amount;hurtMonster(t,amount*k);
+  if(p.role==="術士"&&!p.usedRelic){p.shield+=2;p.usedRelic=true;}
+  if(useRoundRelic(p,"黑蠟印戒"))p.shield+=2;
+ };
+ if(kind==="hit")hurtMonster(m,v);
+ if(kind==="shield")p.shield+=v;
+ if(kind==="chant"){p.shield+=n;p.boost=true;}
+ if(kind==="hex"){m.weak++;addSigil(m,p,1);}
+ if(kind==="ignite"||kind==="grand"){if(kind==="ignite")hurtMonster(m,n);for(const t of list){explode(t,kind==="ignite"?5:7);if(kind==="grand")hurtMonster(t,n);}}
+ if(kind==="tag")addSigil(m,p,n);
+ if(kind==="tagHit"){hurtMonster(m,n);addSigil(m,p,1);}
+ if(kind==="tagAll")list.forEach(t=>addSigil(t,p,n));
+ if(kind==="thunder"){hurtMonster(m,n);explode(m,6,4);}
+ if(kind==="trap"){hurtMonster(m,n);m.weak++;}
+ if(kind==="area"||kind==="ring")list.forEach(t=>hurtMonster(t,v));
+ if(kind==="ring")p.shield+=3;
+ if(kind==="meteor"){hurtMonster(m,v);list.filter(t=>t!==m).forEach(t=>hurtMonster(t,v===n?6:9));}
+ if(kind==="fox"){if(!p.fox&&!p.usedRelic){p.foxShield+=2;p.usedRelic=true;}p.fox=6;}
+ if(kind==="feed"){if(p.fox)healFox(p,n);else p.shield+=3;}
+ if(kind==="offering"){if(p.fox){p.fox=6;if(m)hurtMonster(m,2);}else p.fox=n;}
+ if(kind==="bite")hurtMonster(m,n===4&&m.hp<=4?6:n);
+ if(kind==="feast"){heal(p,n);healFox(p,3);}
+ if(kind==="heal")heal(p,n);
+ if(kind==="supply"){for(const w of g.players.filter(w=>active(w)&&together(w.pos,p.pos))){heal(w,n);w.shield+=3;}}
+ log(p.role+"打出"+name+"。");g.target=0;g.moveMode=false;render();
+}
+function search(){
+ const p=player(),t=get(p.pos);if(!t.left||!pay(p,1))return;
+ t.left--;t.searches++;
+ if(t.searches===t.ambush){addMonster(p.pos,"櫃妖").lock=p.i;log("翻找驚動了櫃妖！");}
+ const n=Math.random(), quality=Math.random();
+ const available=searchRelics.filter(name=>!g.foundRelics.includes(name));
+ const relicName=n>=.95&&available.length?rnd(available):null;
+ if(relicName)g.foundRelics.push(relicName);
+ const item=relicName?{type:"relic",name:relicName}:
+  {type:"pack",family:n<.67?"職業":"無色",quality:quality<.75?"普通":quality<.95?"精良":"稀有"};
+ t.loot.push(item);log(p.role+"搜到"+itemName(item)+"，放在原處。");render();
+}
+const itemName=item=>item.type==="pack"?item.quality+"・"+item.family+"卡包":item.name;
+function pickup(i){const t=get(player().pos);if(!t.loot[i])return;player().bag.push(t.loot.splice(i,1)[0]);render();}
+function useItem(i){
+ const p=player(),item=p.bag[i];if(!item)return;
+ if(item.type==="supply"){
+  const effect=supplies[item.name];p.bag.splice(i,1);
+  heal(p,effect.heal??0);p.shield+=effect.shield??0;draw(p,effect.draw??0);
+  log(p.role+"使用"+item.name+"。");render();return;
+ }
+ if(item.type==="relic"){
+  p.relics.push(item.name);p.bag.splice(i,1);
+  if(item.name==="旅人符"&&g.alarm!==undefined)draw(p,1);
+  if(item.name==="守燈墜飾"){p.max+=2;heal(p,2);}
+  log(p.role+"啟用"+item.name+"。");render();return;
+ }
+ const family=item.family==="無色"?"無色":p.role;
+ const pool=Object.keys(cards).filter(id=>cards[id][6]===family);
+ const limits=({"普通":[.9,.99],"精良":[.65,.95],"稀有":[.35,.8]})[item.quality];
+ const offers=[];
+ for(let j=0;j<3;j++){
+  const x=Math.random(),color=x<limits[0]?"白":x<limits[1]?"藍":"金";
+  const remaining=pool.filter(id=>!offers.includes(id));
+  offers.push(rnd(remaining.filter(id=>cards[id][5]===color).length?remaining.filter(id=>cards[id][5]===color):remaining));
+ }
+ g.modal={i,offers};render();
+}
+function takeCard(id){
+ if(!g.modal?.offers.includes(id))return;
+ const p=player();p.bag.splice(g.modal.i,1);p.deck.splice(Math.floor(Math.random()*(p.deck.length+1)),0,id);
+ log(p.role+"將"+choiceText(id)+"插入抽牌堆。");g.modal=null;render();
+}
+function stationCharges(tile){
+ if(tile.stationReadyRound!==undefined)return g.round>=tile.stationReadyRound?g.players.length:0;
+ return g.players.length-(tile.stationUses??0);
+}
+function station(){
+ const p=player(),t=get(p.pos),remaining=stationCharges(t);
+ if(!t.station||!remaining||!pay(p,1))return;
+ t.stationUses=g.players.length-remaining+1;
+ t.stationReadyRound=remaining===1?g.round+3:undefined;
+ const allies=g.players.filter(w=>active(w)&&together(w.pos,p.pos));
+ switch(t.station){
+ case "抄寫桌":case "交易窗口":
+  t.loot.push({type:"pack",family:t.station==="抄寫桌"?"職業":"無色",quality:"精良"});
+  if(t.station==="抄寫桌")draw(p,1);
+  break;
+ case "工作台":{
+  const choices=roles[p.role].deck.slice(0,2).filter(id=>[p.hand,p.deck,p.discard].some(stack=>stack.includes(id)));
+  if(choices.length)g.modal={stationChoices:choices};else draw(p,2);
+  break;
+ }
+ case "祭壇":
+  for(let i=0;i<2;i++){
+   const stack=[p.hand,p.deck,p.discard].find(cards=>cards.includes("ash"));
+   if(!stack)break;
+   stack.splice(stack.indexOf("ash"),1);
+  }
+  allies.forEach(w=>w.shield+=4);
+  break;
+ case "爐灶":allies.forEach(w=>{heal(w,4);healFox(w,2);});break;
+ case "客床":heal(p,6);draw(p,1);break;
+ case "栽培台":t.loot.push({type:"supply",name:"暖葉"},{type:"supply",name:"暖葉"});break;
+ case "調藥台":t.loot.push({type:"supply",name:"護身藥"});break;
+ case "縫補台":p.shield+=5;p.linedCoat=true;break;
+ case "管風琴":allies.forEach(w=>draw(w,1));draw(p,1);break;
+ case "診療床":{
+  const down=g.players.find(w=>!w.escaped&&!w.hp&&!w.revived&&together(w.pos,p.pos));
+  if(down){down.revived=true;down.hp=Math.min(6,down.max);log("診療床救起"+down.role+"。");}
+  else heal(allies.reduce((worst,w)=>w.max-w.hp>worst.max-worst.hp?w:worst,p),8);
+  break;
+ }
+ case "值班板":{
+  const from=[p.pos,...areas.filter(id=>hallCells.has(id)&&areaDoor(area(p.pos),id))];
+  for(const [id,room] of Object.entries(g.tiles)){
+   if(!room.seen&&!hallCells.has(id)&&from.some(place=>areaDoor(area(place),id)))room.scouted=true;
+  }
+  draw(p,1);break;
+ }
+ }
+ log(p.role+"使用"+t.station+"。");render();
+}
+function upgradeBasic(id){
+ const p=player(),stack=[p.hand,p.deck,p.discard].find(s=>s.includes(id));
+ if(!stack)return false;
+ stack[stack.indexOf(id)]=id+"+";
+ log(p.role+"強化了"+choiceText(id)+"。");g.modal=null;render();return true;
+}
+function lamp(){
+ const p=player(),t=get(p.pos);if(!t.lamp||!pay(p,1))return;
+ if(t.lamp===2){const boss=g.bossLoc&&monsters(g.bossLoc).find(m=>m.name==="守燈夫人");if(boss)boss.shield=Math.max(0,boss.shield-4);}
+ log(p.role+"熄滅"+(t.lamp===1?"鬼火":"鎮燈")+"。");t.lamp=0;render();
+}
+function rescue(){
+ const p=player(),q=g.players.find(w=>w!==p&&!w.escaped&&!w.hp&&!w.revived&&together(w.pos,p.pos));
+ if(!q||!pay(p,1))return;q.revived=true;q.hp=3;log(p.role+"救起"+q.role+"。");render();
+}
+function settle(){
+ if(g.players.some(active))return false;
+ g.phase="over";return true;
+}
+function endTurn(){
+ if(g.phase!=="play")return;
+ const p=player(),m=monsters(p.pos)[g.target]||monsters(p.pos)[0];
+ if(active(p)&&p.fox&&m){hurtMonster(m,2);log("狐狸追打 "+m.name+"。");}
+ p.discard.push(...p.hand.filter(id=>id==="ash"));p.hand=p.hand.filter(id=>id!=="ash");
+ g.moveMode=false;
+ if(settle()){render();return;}
+ if(active(p)){enemyPhase(p);return;}
+ finishTurn();
+}
+function finishTurn(){
+ if(settle()){render();return;}
+ const next=g.players.findIndex((w,i)=>i>g.turn&&active(w));
+ if(next!==-1){g.turn=next;startTurn();render();return;}
+ roundEnd();
+}
+function escapeNow(){
+ const p=player();if(p.pos!==g.exit||!active(p))return;
+ p.escaped=true;log(p.role+"成功撤離。");endTurn();
+}
+function chaseStep(start,destination){
+ const known=areas.filter(id=>get(id).seen);
+ const routes=new Map([[start,null]]);
+ for(const [current,first] of routes){
+  if(current===destination)return first;
+  for(const next of known){
+   if(!routes.has(next)&&areaDoor(current,next))routes.set(next,first??next);
+  }
+ }
+ return null;
+}
+function pursue(p){
+ const destination=area(p.pos);
+ const arrived=new Set();
+ const pursuers=areas.flatMap(id=>monsters(id).filter(m=>m.pursuit===p.i&&m.ready<=g.round).map(m=>({id,m})));
+ for(const {id,m} of pursuers){
+  if(id===destination||g.players.some(w=>active(w)&&together(w.pos,id))){m.pursuit=null;continue;}
+  const next=chaseStep(id,destination);
+  if(!next)continue;
+  const source=get(id).m;
+  source.splice(source.indexOf(m),1);get(next).m.push(m);
+  if(m.name==="守燈夫人")g.bossLoc=next;
+  if(next===destination){
+   m.pursuit=null;m.lock=p.i;arrived.add(m);
+   const attack=preview(m);
+   log(m.name+"追上"+p.role+"，預告"+attack.name+"（"+attack.dmg+"）。");
+  }else log(m.name+"追進"+get(next).name+"。");
+ }
+ return arrived;
+}
+function enemyPhase(p){
+ g.phase="enemy";
+ const arrived=pursue(p);
+ const id=p.pos;
+ const queue=monsters(id).filter(m=>!arrived.has(m));
+ function advance(){
+  const m=queue.shift();if(!m||!active(p)){finishTurn();return;}
+  if(m.hp<=0||m.ready>g.round){advance();return;}
+  const targets=g.players.filter(w=>active(w)&&together(w.pos,id));
+  const attack=preview(m);
+  m.lock=p.i;m.pursuit=null;
+  log(m.name+"使用"+attack.name+"（"+attack.dmg+"）。");
+  if(attack.area)for(const w of targets){
+   const shield=Math.min(w.foxShield,attack.dmg);w.foxShield-=shield;
+   w.fox=Math.max(0,w.fox-attack.dmg+shield);
+  }
+  const hits=attack.area?targets:[p];m.step++;
+  const run=()=>{const w=hits.shift();if(!w){advance();return;}affected(w,attack.dmg,run);};
+  run();
+ }
+ advance();
+}
+function roundEnd(){
+ for(const id of areas){
+  const t=get(id);
+  if(t.left&&monsters(id).some(m=>m.name==="搬運偶")&&!g.players.some(w=>active(w)&&together(w.pos,id))){
+   t.left--;if(t.ambush>t.searches+t.left)t.ambush=0;
+   log("搬運偶砸毀了"+t.name+"的一個未翻容器。");
+  }
+ }
+ let flame=0;
+ for(const t of Object.values(g.tiles)){if(t.lamp===1)flame++;for(const m of t.m)m.weak=Math.max(0,m.weak-1);}
+ increase(1+(g.round>=g.flameStart?flame:0));
+ if(g.alarm!==undefined&&g.round>g.alarm){
+  g.elapsed++;
+  if(g.elapsed>=2&&g.players.some(active)){
+   if(!g.collapse.length)g.collapse=shuffle(["黑灰入肺","術式剝落","宅邸吞噬"]);
+   const effect=g.collapse.pop();log("崩壞："+effect+"。");
+   const unsettled=g.players.filter(w=>!w.escaped);
+   const removals=[];
+   for(const p of unsettled){
+    if(effect==="黑灰入肺"){
+     for(let i=0;i<2;i++)p.deck.splice(Math.floor(Math.random()*(p.deck.length+1)),0,"ash");
+    }else if(effect==="術式剝落"){
+     const base=roles[p.role].deck.slice(0,2);
+     const eligible=[p.deck,p.hand,p.discard].flatMap(stack=>stack.map((id,i)=>({stack,i,id})).filter(x=>base.includes(x.id.replace(/\+$/,""))));
+     const options=shuffle(eligible).slice(0,2);if(options.length)removals.push({p,options});
+    }else{p.max=Math.max(0,p.max-5);p.hp=Math.min(p.hp,p.max);}
+   }
+   if(removals.length){g.modal={removals};render();return;}
+  }
+ }
+ nextRound();
+}
+function nextRound(){
+ if(!settle()){
+  g.round++;g.turn=g.players.findIndex(active);startTurn();
+ }
+ render();
+}
+function cutCard(choice){
+ const q=g.modal?.removals;if(!q?.length)return;
+ const {p,options}=q[0],picked=options[choice];if(!picked)return;
+ picked.stack.splice(picked.i,1);log(p.role+"失去"+choiceText(picked.id)+"。");
+ q.shift();if(!q.length){g.modal=null;nextRound();}else render();
+}
+function boot(){
+ g=null;setup={count:2,roles:[]};
+ $("app").innerHTML=`<section class="panel choose stack"><h2>開一局</h2><p>同一台電腦輪流行動。翻開新的房間，搜刮，並在宅邸崩壞前離開。</p>
+ <label>玩家人數 <select id="players"><option value="2">2 人</option><option value="3">3 人</option></select></label>
+ <label>走廊段數 <select id="corridors"><option value="0">隨機 1～3 段</option><option value="1">1 段</option><option value="2">2 段</option><option value="3">3 段</option></select></label>
+ <div><button class="primary" id="start">開始選角</button></div></section>`;
+ $("start").onclick=()=>{setup.count=Number($("players").value);setup.corridorCount=Number($("corridors").value);pickRoles();};
+}
+function pickRoles(){
+ const i=setup.roles.length;
+ $("app").innerHTML=`<section class="panel choose stack"><h2>玩家 ${i+1} 選擇職業</h2>
+ <p>${i?setup.roles.map((r,j)=>"玩家 "+(j+1)+"："+r).join("　"):"依序選擇不同職業。"}</p>
+ <div class="choices">${Object.entries(roles).map(([r,data])=>`<button class="choice" data-role="${r}" ${setup.roles.includes(r)?"disabled":""}><strong>${r}</strong><small>${data.intro}</small></button>`).join("")}</div></section>`;
+ document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{
+  setup.roles.push(b.dataset.role);
+  if(setup.roles.length===setup.count)newGame();else pickRoles();
+ });
+}
+const on=(selector,fn)=>document.querySelectorAll(selector).forEach(el=>{el.onclick=()=>fn(el);});
+const disable=flag=>flag?"disabled":"";
+function render(){
+ const p=online?g.players[online.seat]:player(),t=get(p.pos);
+ const myTurn=!online||online.seat===g.turn;
+ const canEnd=myTurn&&g.phase==="play"&&!g.pending&&!g.modal;
+ const canAct=canEnd&&active(p);
+ const selected=canAct&&g.selected!==null,chosen=selected?cards[p.hand[g.selected]]:null;
+ const canBasic=selected&&p.cost>=1;
+ const enemies=monsters(p.pos);
+ const mut=chosen?.[3],needs=["hit","hex","ignite","tag","tagHit","meteor","bite","trap","grand","thunder"].includes(mut);
+ const blocked=!chosen?"":mut==="guard"?"這張是反應牌。有人扣完護盾仍會受傷時，可用狐狸代傷。":
+  mut==="ash"?"黑灰不能打出。":needs&&!enemies.length?"這張牌需要同格怪物作為目標。":
+  mut==="bite"&&!p.fox?"要先召喚狐狸才能用這張牌。":
+  p.cost<chosen[1]?`Cost 不足。這張牌需要 ${chosen[1]}，目前剩 ${p.cost}。`:"";
+ const canPlay=chosen&&!blocked;
+ const nextMark=[9,18,27,36].find(n=>!g.marks.has(n));
+ const label=g.alarm===undefined?`神祕值 ${g.mystery} / ${nextMark}`:
+  (g.elapsed<2?`撤離警報 · ${2-g.elapsed} 輪`:"宅邸崩壞 · 每輪抽事件");
+ const tiles=layout.flatMap(row=>[...row]).map(id=>{
+  if(id===".")return '<span class="tile empty"></span>';
+  const room=get(id),known=room.seen,here=p.pos===id,kind=movement(p.pos,id);
+  const players=g.players.filter(w=>!w.escaped&&w.pos===id).map(w=>`P${w.i+1}${w.hp?"":"↓"}`);
+  const mark=[...((known||g.alarm!==undefined)&&id===g.exit?["出口"]:[]),...(room.lamp?[room.lamp===1?"鬼火":"鎮燈"]:[]),
+    ...(!known&&room.scouted?[room.spawn?"偵察：有怪":"偵察：無怪"]:[]),
+    ...(known&&id===area(id)&&monsters(id).length?["怪 ×"+monsters(id).length]:[]),...players];
+  const {x,y}=loc[id];
+  const sides=[["north",0,-1],["south",0,1],["east",1,0],["west",-1,0]]
+    .map(([cls,dx,dy])=>({cls,neighbor:layout[y+dy]?.[x+dx]}));
+  const openSides=sides.filter(({neighbor})=>neighbor&&movement(id,neighbor)==="walk")
+    .map(({cls})=>"open-"+cls).join(" ");
+  const type=id===id.toLowerCase()?"hall":known?"":"hidden";
+  const lock=lockedShortcut(p.pos,id);
+  const label=lock&&lock[0]!==p.pos?"捷徑門鎖著，必須從另一側先打開":kind==="walk"?"走道內移動免費":kind==="door"?"穿門花 1 Cost 並棄一張牌":"";
+  return `<button class="tile ${type} ${openSides} ${here?"active":""} ${canAct&&g.moveMode&&kind?"reachable":""}" data-move="${id}" title="${label}" ${disable(!canAct||!g.moveMode||!kind||(kind==="door"&&!canBasic))}><strong>${known||room.scouted?room.name:"未知房間"}</strong><span class="markers">${mark.join(" · ")}</span></button>`;
+ }).join("");
+ const doorMarkers=edges.map(([a,b])=>{
+  const p=loc[a],q=loc[b],row=Math.min(p.y,q.y)+1,col=Math.min(p.x,q.x)+1;
+  const vertical=p.x===q.x;
+  const lock=lockedShortcut(a,b),reverse=lock&&(vertical?p.y>q.y:p.x>q.x);
+  const icon=lock?"M2 7h10m-3-3 3 3-3 3":"M2 7h10M4.5 4.5 2 7l2.5 2.5m5-5L12 7 9.5 9.5";
+  return `<span class="door-marker${vertical?" vertical":""}${lock?" locked":""}${reverse?" reverse":""}" data-edge="${a+b}" style="grid-area:${row} / ${col} / span ${vertical?2:1} / span ${vertical?1:2}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg></span>`;
+ }).join("");
+ const people=g.players.map(w=>`<span class="pill">P${w.i+1} ${w.role} · ${w.escaped?"已撤離":w.hp?w.hp+"/"+w.max+" HP":"倒地"}${active(w)?" · Cost "+w.cost+"/"+TURN_COST:""}${w.fox?" · 狐 "+w.fox+"/6":""}</span>`).join("");
+ const loot=t.loot.map((item,i)=>`<button data-loot="${i}" ${disable(!canAct)}>拾取 ${itemName(item)}</button>`).join("");
+ const bag=p.bag.map((item,i)=>{
+  const hint=item.type==="relic"?relics[item.name].effect:supplies[item.name]?.description;
+  return `<button data-item="${i}" ${disable(!canAct)}>${item.type==="pack"?"開啟":item.type==="supply"?"使用":"啟用"} ${itemName(item)}${hint?`<small>${hint}</small>`:""}</button>`;
+ }).join("");
+ const worn=[roles[p.role].first,...p.relics].map(name=>`<small><strong>${name}</strong> · ${relics[name].effect}</small>`).join("");
+ const hand=p.hand.map((id,i)=>{const c=cards[id];return `<button class="card ${g.selected===i?"selected":""}" data-card="${i}" ${disable(!canAct||id==="ash")}><span class="cost">${id==="ash"?"":"費 "+c[1]}</span><strong>${c[0]}</strong><small>${c[2]}</small></button>`;}).join("");
+ const enemyList=enemies.map((m,i)=>{const a=preview(m);return `<button data-target="${i}" ${disable(!canAct)} class="${i===g.target?"primary":""}">${m.name} · ${m.hp}/${m.max} HP${m.shield?" · 盾 "+m.shield:""}<small>${m.ready>g.round?"準備中":a.name+" · "+a.dmg+(a.area?" 全體":" 單體")}${m.weak?" · 虛弱 "+m.weak:""}${m.sigils[p.i]?" · 符 "+m.sigils[p.i]:""}</small></button>`;}).join("");
+ const state=g.phase==="over"?("本趟結束 · "+(g.players.some(w=>w.escaped)?(g.bossDead?"擊敗尾王並撤離":"帶著戰利品撤離"):"無人生還")):`第 ${g.round} 輪 · 玩家 ${g.turn+1} ${player().role}`;
+ const rescueable=g.players.some(w=>!w.escaped&&!w.hp&&!w.revived&&together(w.pos,p.pos));
+ const pursuerNames=areas.flatMap(id=>monsters(id).filter(m=>m.pursuit===p.i).map(m=>m.name));
+ $("app").innerHTML=`<div class="game">
+ <section class="panel stack"><div class="row hud"><h2>${state}</h2><strong class="${g.alarm===undefined?"":"danger"}">${label}</strong></div>
+ <div class="progress" aria-label="神祕值"><span style="width:${Math.min(100,g.mystery/36*100)}%"></span></div>
+ ${online?`<p>房間 ${online.room} · 你是玩家 ${p.i+1} ${p.role}${!myTurn&&g.phase!=="over"?" · 等待其他玩家":""}</p>`:""}
+ <div class="pills">${people}</div><div class="board" style="--cols:${layout[0].length};--rows:${layout.length}" aria-label="宅邸地圖">${tiles}<div class="board-doors" aria-hidden="true">${doorMarkers}</div></div>
+ <small>隨機生成 · 15 間房 · ${new Set(Object.values(hallGroups)).size} 段走廊，共 ${hallCells.size} 格</small>
+ <small>單箭頭的門要沿箭頭方向先開一次，之後變成雙箭頭。走道內換格免費；穿門花 1 Cost 並棄一張手牌。</small></section>
+ <section class="panel stack"><div><h2>${t.name}</h2><p><strong class="amber" id="current-cost">剩餘 Cost ${p.cost} / ${TURN_COST}</strong> · 護盾 ${p.shield} · 待翻找 ${t.left} 處${p.boost?" · 詠唱增幅":""}${p.linedCoat?" · 已備妥退路":""}</p></div>
+ <div class="row">${enemyList||"<small>目前沒有怪物。</small>"}</div>
+ ${pursuerNames.length?`<p class="danger">追擊中：${pursuerNames.join("、")}。結束回合時會追過一扇門。</p>`:""}
+ <div class="row"><button id="search" ${disable(!canBasic||!t.left)}>翻找</button>
+ ${t.station?`<button id="station" ${disable(!canBasic||!stationCharges(t))}>${t.station} · ${stationCharges(t)?stationCharges(t)+"/"+g.players.length:"冷卻中"}</button>`:""}
+ ${t.lamp?`<button id="lamp" ${disable(!canBasic)}>熄滅${t.lamp===1?"鬼火":"鎮燈"}</button>`:""}
+ ${rescueable?`<button id="rescue" ${disable(!canBasic)}>救起隊友</button>`:""}
+ ${p.pos===g.exit?`<button id="escape" class="primary" ${disable(!canAct)}>撤離</button>`:""}</div>
+ ${t.station?`<small>${stationEffects[t.station]}${stationCharges(t)?" 使用次數全隊共用。用完後冷卻兩個完整全隊輪。":" 冷卻中，第 "+t.stationReadyRound+" 輪恢復。"}</small>`:""}
+ <div class="sep"><h3>房內道具</h3><div class="row">${loot||"<small>地上沒有道具。</small>"}</div></div>
+ <div class="sep"><h3>背包與遺物</h3><div class="row">${bag||"<small>背包是空的。</small>"}</div>${worn}</div></section>
+ <section class="panel full stack"><div class="row hud"><h3>手牌 ${p.hand.length} · 抽牌 ${p.deck.length} · 棄牌 ${p.discard.length}</h3>
+ <div class="row"><button id="movement" class="${g.moveMode&&myTurn?"primary":""}" aria-pressed="${!!g.moveMode&&myTurn}" ${disable(!canAct)}>${g.moveMode&&myTurn?"取消移動":"移動"}</button><button id="play" class="primary" ${disable(!canPlay)}>打出牌效</button><button id="end" ${disable(!canEnd)}>結束回合</button></div></div>
+ <div class="hand">${hand||"<small>手牌已用完。</small>"}</div>
+ <div class="status">${g.moveMode?(chosen?"選擇目的地。穿門花 1 Cost 並棄掉 "+chosen[0]+"。":"走道內可免費換格；穿門前先選一張要棄掉的手牌。"):chosen?"已選 "+chosen[0]+"。"+(blocked||"打出牌效扣 "+chosen[1]+" Cost。"):""}</div>
+ <div class="sep"><h3>行動紀錄</h3><ul class="log">${g.log.map(s=>"<li>"+s+"</li>").join("")}</ul></div></section></div>`;
+ on("[data-card]",el=>sendAction("card",Number(el.dataset.card)));
+ on("[data-target]",el=>sendAction("target",Number(el.dataset.target)));
+ $("movement").onclick=()=>sendAction("movement");
+ on("[data-move]",el=>sendAction("move",el.dataset.move));on("[data-loot]",el=>sendAction("pickup",Number(el.dataset.loot)));on("[data-item]",el=>sendAction("item",Number(el.dataset.item)));
+ for(const id of ["play","end","search","station","lamp","rescue","escape"])if($(id))$(id).onclick=()=>sendAction(id);
+ if(g.pending&&(!online||g.pending.owner.i===online.seat)){
+  const r=g.pending;overlay(`<h2>${r.owner.role} · 代傷反應</h2><p>${r.p.role}扣除護盾後還會受到 ${r.damage} 傷害。狐狸有 ${r.owner.fox} 生命。</p>
+  <div class="row"><button id="guard-yes" class="primary">以身為盾 · 1 Cost</button><button id="guard-no">略過</button></div>`);
+  $("guard-yes").onclick=()=>sendAction("guard",true);$("guard-no").onclick=()=>sendAction("guard",false);
+ }else if(g.modal?.stationChoices&&myTurn){
+  overlay(`<h2>工作台 · 選一張牌強化</h2><div class="choices">${g.modal.stationChoices.map(id=>`<button class="choice" data-upgrade="${id}"><strong>${choiceText(id)} → ${choiceText(id+"+")}</strong><small>${cards[id+"+"][2]}</small></button>`).join("")}</div>`);
+  on("[data-upgrade]",el=>sendAction("upgrade",el.dataset.upgrade));
+ }else if(g.modal?.offers&&myTurn){
+  overlay(`<h2>選一張加入抽牌堆</h2><div class="choices">${g.modal.offers.map(id=>`<button class="choice" data-offer="${id}"><strong>${choiceText(id)} · ${cards[id][5]}</strong><small>費 ${cards[id][1]} · ${cards[id][2]}</small></button>`).join("")}</div>`);
+  on("[data-offer]",el=>sendAction("offer",el.dataset.offer));
+ }else if(g.modal?.removals&&(!online||g.modal.removals[0].p.i===online.seat)){
+  const {p:who,options}=g.modal.removals[0];overlay(`<h2>術式剝落 · ${who.role}</h2><p>選一張基礎牌移除。</p><div class="row">${options.map((x,i)=>`<button data-cut="${i}">${choiceText(x.id)}</button>`).join("")}</div>`);
+  on("[data-cut]",el=>sendAction("cut",Number(el.dataset.cut)));
+ }
+}
+function gameCommand(seat,kind,arg){
+ const p=player();
+ if(g.pending){
+  if(kind!=="guard"||g.pending.owner.i!==seat||typeof arg!=="boolean")return false;
+  answerGuard(arg);return true;
+ }
+ if(g.modal?.removals){
+  if(kind!=="cut"||g.modal.removals[0].p.i!==seat||!Number.isInteger(arg)||!g.modal.removals[0].options[arg])return false;
+  cutCard(arg);return true;
+ }
+ if(seat!==g.turn||g.phase!=="play")return false;
+ if(g.modal?.stationChoices){
+  return kind==="upgrade"&&g.modal.stationChoices.includes(arg)&&upgradeBasic(arg);
+ }
+ if(g.modal?.offers){
+  if(kind!=="offer"||!g.modal.offers.includes(arg))return false;
+  takeCard(arg);return true;
+ }
+ if(kind==="end"){endTurn();return true;}
+ if(!active(p))return false;
+ if(kind==="card"&&Number.isInteger(arg)&&p.hand[arg]&&p.hand[arg]!=="ash"){g.selected=g.selected===arg?null:arg;render();return true;}
+ if(kind==="target"&&Number.isInteger(arg)&&monsters(p.pos)[arg]){g.target=arg;render();return true;}
+ if(kind==="movement"){g.moveMode=!g.moveMode;render();return true;}
+ if(kind==="move"&&typeof arg==="string"&&Object.hasOwn(rooms,arg)){move(arg);return true;}
+ if(kind==="pickup"&&Number.isInteger(arg)&&get(p.pos).loot[arg]){pickup(arg);return true;}
+ if(kind==="item"&&Number.isInteger(arg)&&p.bag[arg]){useItem(arg);return true;}
+ const actions={play:playCard,search,station,lamp,rescue,escape:escapeNow};
+ if(!Object.hasOwn(actions,kind))return false;
+ actions[kind]();return true;
+}
+function sendAction(kind,arg){
+ if(online){online.act(kind,arg);return;}
+ const seat=g.pending?.owner.i??g.modal?.removals?.[0].p.i??g.turn;
+ gameCommand(seat,kind,arg);
+}
+function overlay(html){
+ $("app").insertAdjacentHTML("beforeend",`<div class="overlay"><div class="panel stack" role="dialog" aria-modal="true">${html}</div></div>`);
+ document.querySelector(".overlay button")?.focus();
+}
+$("reset").onclick=()=>{if(!g||window.confirm("結束這一局並回到選角？"))boot();};
+if(!globalThis.witchQuestServer)boot();
+</script>
+</body>
+</html>
