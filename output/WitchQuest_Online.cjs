@@ -39,6 +39,7 @@ function state(context,seat){
     rooms:Object.fromEntries(Object.keys(map.rooms).map(id=>[id,null]))},
    marks:[...g.marks],
    selected:viewer===g.turn?g.selected:null,
+   playerTarget:viewer===g.turn?g.playerTarget:null,
    moveMode:viewer===g.turn&&g.moveMode,
    players:players.map(p=>({...p,
     hand:p.i===viewer?p.hand:[],
@@ -47,12 +48,13 @@ function state(context,seat){
     bag:p.i===viewer?p.bag:[]
    })),
    tiles:Object.fromEntries(Object.entries(tiles).map(([id,t])=>[id,t.seen?
-    {name:t.name,seen:true,left:t.left,station:t.station,stationUses:t.stationUses,stationReadyRound:t.stationReadyRound,lamp:t.lamp,m:t.m,loot:t.loot}:
-    {name:t.scouted?t.name:"未知房間",scouted:!!t.scouted,spawn:t.scouted?t.spawn:undefined,seen:false,left:0,m:[],loot:[]} ])),
-   exit:g.alarm!==undefined||tiles[exit].seen?exit:null,
+    {name:t.name,seen:true,left:t.left,station:t.station,stationUsedRound:t.stationUsedRound,lamp:t.lamp,m:t.m,loot:t.loot}:
+    {name:t.scouted?t.name:"未知房間",scouted:!!t.scouted,spawn:t.scouted?t.spawn:undefined,seen:false,left:0,lamp:t.lamp,
+     m:t.m.filter(m=>m.name==="搬運偶"&&m.hp>0),loot:[]} ])),
+   exit:g.mystery>=36||tiles[exit].seen?exit:null,
    pending:pending?{owner:{i:pending.owner.i,role:pending.owner.role,fox:pending.owner.fox},
-    p:{role:pending.p.role},damage:pending.owner.i===viewer?pending.damage:0}:null,
-   modal:modal?.stationChoices?(viewer===g.turn?{stationChoices:modal.stationChoices}:{waiting:true}):
+    p:{i:pending.p.i,role:pending.p.role},damage:pending.owner.i===viewer?pending.damage:0}:null,
+   modal:modal?.craft?(viewer===g.turn?{craft:modal.craft}:{waiting:true}):
     modal?.offers?(viewer===g.turn?{offers:modal.offers}:{waiting:true}):
     modal?.removals?{removals:[{p:{i:modal.removals[0].p.i,role:modal.removals[0].p.role},
     options:modal.removals[0].p.i===viewer?modal.removals[0].options.map(x=>({id:x.id})):[]}]}:null
