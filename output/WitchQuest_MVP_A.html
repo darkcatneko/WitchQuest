@@ -48,6 +48,7 @@ const relics={
  守燈墜飾:{source:"尾王",effect:"啟用時增加 2 點最大生命並回復 2 生命。"}
 };
 const searchRelics=Object.keys(relics).filter(name=>relics[name].source==="翻找");
+// The optional eighth field is the number of extra cards drawn on draw (續唱).
 const cards={
  bolt:["魔力彈",1,"打 5","hit",5],ward:["魔力盾",1,"得 3 盾","shield",3],
  fire:["大火球",2,"打 12","hit",12],chant:["沉靜詠唱",2,"得 4 盾，下一道攻防咒語 ×1.5","chant",4],
@@ -109,12 +110,14 @@ const flowered=id=>id.includes("~");
 const upgradeLevel=id=>flowered(id)?Number(id.split("~")[1]):Number(id.endsWith("+"));
 function cardSpec(id){
  if(!id||cards[id])return cards[id];
- const [name,cost,,kind,amount,rarity,family]=cards[baseCardId(id)];
+ const [name,cost,,kind,amount,rarity,family,encore]=cards[baseCardId(id)];
  const level=upgradeLevel(id),v=amount+level*2;
  const label=flowered(id)?name+"〔開花"+(level?"＋"+level*2:"")+"〕":name+"＋";
  const description=kind==="hit"?"打 "+v:kind==="shield"?"得 "+v+" 盾":"指定一名同格玩家回 "+v+" 血";
- return [label,cost,description,kind,v,rarity,family];
+ return [label,cost,description,kind,v,rarity,family,encore];
 }
+const cardEncore=card=>card?.[7]??0;
+const cardEffectText=card=>cardEncore(card)?"續唱 "+cardEncore(card)+"。"+card[2]:card[2];
 const attackCardKinds=new Set(["hit","ignite","tagHit","grand","thunder","trap","area","ring","meteor","bite","offering"]);
 function cardType(card){
  const kind=card[3];
@@ -392,7 +395,13 @@ function draw(p,n){
  while(n-->0){
   if(!p.deck.length){p.deck=shuffle(p.discard);p.discard=[];}
   if(!p.deck.length)break;
-  p.hand.push(p.deck.pop());
+  const id=p.deck.pop();
+  p.hand.push(id);
+  const encore=cardEncore(cardSpec(id));
+  if(encore){
+   n+=encore;
+   log(p.role+"觸發續唱 "+encore+"。");
+  }
  }
 }
 function startTurn(){
@@ -546,9 +555,9 @@ function useRoundRelic(p,name){
 }
 function move(id){
  const p=player(),kind=movement(p.pos,id);
- if(!active(p)||g.phase!=="play"||!g.moveMode||g.pending||g.modal||!kind)return;
- if(kind==="walk"){p.pos=id;g.target=0;render();return;}
- if(!pay(p,1))return;
+ if(!active(p)||g.phase!=="play"||g.pending||g.modal||!kind)return false;
+ if(kind==="walk"){p.pos=id;g.target=0;render();return true;}
+ if(!g.moveMode||!pay(p,1))return false;
  g.moveMode=false;
  const from=p.pos;
  const shortcut=lockedShortcut(from,id);
@@ -574,6 +583,7 @@ function move(id){
   log(m.name+"攔截，"+attack.dmg+" 傷害。");affected(p,attack.dmg,next);
  };
  next();
+ return true;
 }
 function addSigil(m,p,n){m.sigils[p.i]=(m.sigils[p.i]||0)+n;}
 const heal=(p,n)=>{p.hp=Math.min(p.max,p.hp+n);};
@@ -952,8 +962,9 @@ function render(){
     .map(({cls})=>"open-"+cls).join(" ");
   const type=id===id.toLowerCase()?"hall":known?"":"hidden";
   const lock=lockedShortcut(p.pos,id);
-  const label=lock&&lock[0]!==p.pos?"捷徑門鎖著，必須從另一側先打開":kind==="walk"?"走道內移動免費":kind==="door"?"穿門花 1 Cost 並棄一張牌":"";
-  return `<button class="tile ${type} ${openSides} ${here?"active":""} ${canAct&&g.moveMode&&kind?"reachable":""} ${event.length?"has-event":""}" data-move="${id}" title="${label}" ${disable(!canAct||!g.moveMode||!kind||(kind==="door"&&!canBasic))}><strong>${known||room.scouted?room.name:"未知房間"}</strong><span class="markers">${event.length?`<span class="event-mark">${event.join(" · ")}</span>`:""}${event.length&&mark.length?" · ":""}${mark.join(" · ")}</span></button>`;
+  const label=lock&&lock[0]!==p.pos?"捷徑門鎖著，必須從另一側先打開":kind==="walk"?"直接點擊，免費移動":kind==="door"?"穿門花 1 Cost 並棄一張牌":"";
+  const reachable=canAct&&(kind==="walk"||(kind==="door"&&g.moveMode));
+  return `<button class="tile ${type} ${openSides} ${here?"active":""} ${reachable?"reachable":""} ${event.length?"has-event":""}" data-move="${id}" title="${label}" ${disable(!reachable||(kind==="door"&&!canBasic))}><strong>${known||room.scouted?room.name:"未知房間"}</strong><span class="markers">${event.length?`<span class="event-mark">${event.join(" · ")}</span>`:""}${event.length&&mark.length?" · ":""}${mark.join(" · ")}</span></button>`;
  }).join("");
  const doorMarkers=edges.map(([a,b])=>{
   const p=loc[a],q=loc[b],row=Math.min(p.y,q.y)+1,col=Math.min(p.x,q.x)+1;
@@ -974,7 +985,7 @@ function render(){
   return `<button data-item="${i}" ${disable(!canAct)}>${item.type==="pack"?"開啟":item.type==="relic"?"啟用":"使用"} ${itemName(item)}${hint?`<small>${hint}</small>`:""}</button>`;
  }).join("");
  const worn=[roles[p.role].first,...p.relics].map(name=>`<small><strong>${name}</strong> · ${relics[name].effect}</small>`).join("");
- const hand=p.hand.map((id,i)=>{const c=cardSpec(id);return `<button class="card ${g.selected===i?"selected":""}" data-card="${i}" ${disable(!canAct||id==="ash")}><small>${cardType(c)}${id==="ash"?"":`<span class="cost">費 ${c[1]}</span>`}</small><strong>${c[0]}</strong><small>${c[2]}</small></button>`;}).join("");
+ const hand=p.hand.map((id,i)=>{const c=cardSpec(id);return `<button class="card ${g.selected===i?"selected":""}" data-card="${i}" ${disable(!canAct||id==="ash")}><small>${cardType(c)}${id==="ash"?"":`<span class="cost">費 ${c[1]}</span>`}</small><strong>${c[0]}</strong><small>${cardEffectText(c)}</small></button>`;}).join("");
  const enemyList=enemies.map((m,i)=>{const a=preview(m);return `<button data-target="${i}" ${disable(!canAct||targetsPlayer(mut))} class="${i===g.target&&!targetsPlayer(mut)?"primary":""}${g.lastCast?.monsters.includes(m.id)?" received":""}">${m.name} · ${m.hp}/${m.max} HP${m.shield?" · 盾 "+m.shield:""}<small>${m.ready>g.round?"準備中":a.name+" · "+a.dmg+(a.area?" 全體":" 單體")}${m.weak?" · 虛弱 "+m.weak:""}${m.sigils[p.i]?" · 符 "+m.sigils[p.i]:""}</small></button>`;}).join("");
  const acting=g.phase==="enemy"?"怪物行動":playerName(player())+" 行動中";
  const state=g.phase==="over"?"本趟結束 · 無人生還":`第 ${g.floor} 層 · 第 ${g.round} 輪 · ${acting}`;
@@ -996,7 +1007,7 @@ function render(){
  <div class="pills">${people}</div><div class="board" style="--cols:${layout[0].length};--rows:${layout.length}" aria-label="宅邸地圖">${tiles}<div class="board-doors" aria-hidden="true">${doorMarkers}</div></div>
  <small>隨機生成 · 15 間房 · ${new Set(Object.values(hallGroups)).size} 段走廊，共 ${hallCells.size} 格</small>
  <small>事件會標在地圖上。翻找或完成一次站台使用，神祕值＋1。</small>
- <small>單箭頭的門要沿箭頭方向先開一次，之後變成雙箭頭。走道內換格免費；穿門花 1 Cost 並棄一張手牌。</small></section>
+ <small>同一段走廊可直接點格子，免費移動。穿門需花 1 Cost 並棄一張手牌。單箭頭的門要沿箭頭方向先開一次，之後變成雙箭頭。</small></section>
  <section class="panel stack"><div><h2>${t.name}</h2><p><strong class="amber" id="current-cost">剩餘 Cost ${p.cost} / ${TURN_COST}</strong> · 護盾 ${p.shield} · 結界 ${p.barrier} · 待翻找 ${t.left} 處${p.boost?" · 詠唱增幅":""}${p.linedCoat?" · 已備妥退路":""}</p></div>
  ${atExit?`<p class="amber">${g.bossDead?"尾王已擊敗":"守燈夫人 · "+bossStatus}</p>`:""}
  <div class="row">${enemyList||"<small>目前沒有接戰的怪物。</small>"}</div>
@@ -1012,9 +1023,9 @@ function render(){
  <div class="sep"><h3>房內道具</h3><div class="row">${loot||"<small>地上沒有道具。</small>"}</div></div>
  <div class="sep"><h3>背包與遺物</h3><div class="row">${bag||"<small>背包是空的。</small>"}</div>${worn}</div></section>
  <section class="panel full stack"><div class="row hud"><h3>手牌 ${p.hand.length} · 抽牌 ${p.deck.length} · 棄牌 ${p.discard.length}</h3>
- <div class="row"><button id="movement" class="${g.moveMode&&myTurn?"primary":""}" aria-pressed="${!!g.moveMode&&myTurn}" ${disable(!canAct)}>${g.moveMode&&myTurn?"取消移動":"移動"}</button><button id="play" class="primary" ${disable(!canPlay)}>打出牌效</button><button id="discard" ${disable(!chosen||mut==="ash")}>棄掉選定牌</button><button id="end" ${disable(!canEnd)}>結束回合</button></div></div>
+ <div class="row"><button id="movement" class="${g.moveMode&&myTurn?"primary":""}" aria-pressed="${!!g.moveMode&&myTurn}" ${disable(!canAct)}>${g.moveMode&&myTurn?"取消穿門":"穿門"}</button><button id="play" class="primary" ${disable(!canPlay)}>打出牌效</button><button id="discard" ${disable(!chosen||mut==="ash")}>棄掉選定牌</button><button id="end" ${disable(!canEnd)}>結束回合</button></div></div>
  <div class="hand">${hand||"<small>手牌已用完。</small>"}</div>
- <div class="status">${g.moveMode&&myTurn?(chosen?"選擇目的地。穿門花 1 Cost 並棄掉 "+chosen[0]+"。":"走道內可免費換格；穿門前先選一張要棄掉的手牌。"):chosen?"已選 "+chosen[0]+"。"+(blocked||(targetsPlayer(mut)?"對象："+playerName(ally)+"。":"")+"打出牌效扣 "+chosen[1]+" Cost。"):""}</div>
+ <div class="status">${g.moveMode&&myTurn?(chosen?"點選穿門目的地。會花 1 Cost 並棄掉 "+chosen[0]+"。":"先選一張要棄掉的手牌，再點穿門目的地。"):chosen?"已選 "+chosen[0]+"。"+(blocked||(targetsPlayer(mut)?"對象："+playerName(ally)+"。":"")+"打出牌效扣 "+chosen[1]+" Cost。"):""}</div>
  ${g.lastCast?`<p class="amber" role="status">上次出牌 · ${g.lastCast.detail}</p>`:""}
  <div class="sep"><h3>行動紀錄</h3><ul class="log">${g.log.map(s=>"<li>"+s+"</li>").join("")}</ul></div></section></div>`;
  on("[data-card]",el=>sendAction("card",Number(el.dataset.card)));
@@ -1030,7 +1041,7 @@ function render(){
  }else if(g.modal?.craft&&myTurn){
   const {tool,options}=g.modal.craft;
   const groups=Object.entries(craftPiles).map(([pile,label])=>{
-   const buttons=options.map((o,i)=>o.pile!==pile?"":`<button data-craft="${i}" ${disable(!o.result)}><strong>${choiceText(o.id)} · ${cardType(cardSpec(o.id))}</strong><small>${o.result?choiceText(o.result)+" · "+cardSpec(o.result)[2]:"不符合強化條件"}</small></button>`).join("");
+   const buttons=options.map((o,i)=>o.pile!==pile?"":`<button data-craft="${i}" ${disable(!o.result)}><strong>${choiceText(o.id)} · ${cardType(cardSpec(o.id))}</strong><small>${o.result?choiceText(o.result)+" · "+cardEffectText(cardSpec(o.result)):"不符合強化條件"}</small></button>`).join("");
    return `<div class="sep"><h3>${label}</h3><div class="row">${buttons||"<small>沒有牌</small>"}</div></div>`;
   }).join("");
   const title=tool==="station"?"工作台":craftItems[tool].name;
@@ -1038,7 +1049,7 @@ function render(){
   on("[data-craft]",el=>sendAction("craft",Number(el.dataset.craft)));
   if($("cancel-craft"))$("cancel-craft").onclick=()=>sendAction("cancel-craft");
  }else if(g.modal?.offers&&myTurn){
-  overlay(`<h2>選一張加入抽牌堆</h2><div class="choices">${g.modal.offers.map(id=>`<button class="choice" data-offer="${id}"><strong>${choiceText(id)} · ${cards[id][5]}</strong><small>${cardType(cards[id])} · 費 ${cards[id][1]} · ${cards[id][2]}</small></button>`).join("")}</div><div class="row"><button id="skip-pack">跳過選牌</button><small>跳過會消耗這個卡包。</small></div>`);
+  overlay(`<h2>選一張加入抽牌堆</h2><div class="choices">${g.modal.offers.map(id=>`<button class="choice" data-offer="${id}"><strong>${choiceText(id)} · ${cards[id][5]}</strong><small>${cardType(cards[id])} · 費 ${cards[id][1]} · ${cardEffectText(cards[id])}</small></button>`).join("")}</div><div class="row"><button id="skip-pack">跳過選牌</button><small>跳過會消耗這個卡包。</small></div>`);
   on("[data-offer]",el=>sendAction("offer",el.dataset.offer));
   $("skip-pack").onclick=()=>sendAction("skip-pack");
  }else if(g.modal?.removals&&(!online||g.modal.removals[0].p.i===online.seat)){
@@ -1073,7 +1084,7 @@ function gameCommand(seat,kind,arg){
   g.playerTarget=arg;render();return true;
  }
  if(kind==="movement"){g.moveMode=!g.moveMode;render();return true;}
- if(kind==="move"&&typeof arg==="string"&&Object.hasOwn(rooms,arg)){move(arg);return true;}
+ if(kind==="move"&&typeof arg==="string"&&Object.hasOwn(rooms,arg))return move(arg);
  if(kind==="pickup"&&Number.isInteger(arg)&&get(p.pos).loot[arg]){pickup(arg);return true;}
  if(kind==="item"&&Number.isInteger(arg)&&p.bag[arg]){useItem(arg);return true;}
  const actions={play:playCard,discard:discardSelected,search,station,lamp,rescue,unseal:breakSeal,summon:summonTeam,descend};
