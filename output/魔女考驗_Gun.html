@@ -41,6 +41,26 @@
 @media(max-width:520px){.equipment-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.loadout{grid-template-columns:minmax(0,1fr)}.item-hand{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}}
 @media(max-width:440px){.scroll button{padding:6px;font-size:13px}}
+.mystery-timeline{display:grid;gap:6px;--timeline-color:var(--green)}
+.mystery-timeline.collapsing{--timeline-color:var(--red)}
+.mystery-track{position:relative;margin:2px 20px 0}
+.mystery-track progress{display:block;width:100%;height:8px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#111a15}
+.mystery-track progress::-webkit-progress-bar{background:#111a15}
+.mystery-track progress::-webkit-progress-value{background:var(--timeline-color)}
+.mystery-track progress::-moz-progress-bar{background:var(--timeline-color)}
+.mystery-ticks{position:relative;height:31px;margin-top:6px}
+.mystery-tick{position:absolute;left:var(--tick);transform:translateX(-50%);min-width:31px;padding:3px 4px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}
+.mystery-tick::before{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:7px;background:currentColor}
+.mystery-tick.reached{color:var(--green)}
+.mystery-tick.upcoming{color:var(--amber);border-color:currentColor}
+.mystery-tick[aria-pressed="true"]{box-shadow:inset 0 -2px currentColor}
+.mystery-origin{position:absolute;left:0;transform:translateX(-50%);padding-top:4px;color:var(--muted);font-size:12px}
+.mystery-event-detail{min-height:1.55em}
+.mystery-event-detail[hidden]{display:none}
+@media(max-width:440px){
+ .mystery-tick{min-width:25px;padding-inline:2px}
+ .mystery-check{position:absolute;top:-5px;right:-4px;background:var(--panel);border-radius:4px;padding:0 1px;font-size:9px}
+}
 </style>
 </head>
 <body><main>
@@ -50,9 +70,20 @@
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
+const lan=globalThis.witchQuestLan??null;
 const TURN_COST=3;
 const EVACUATION_ROUNDS=3;
 const EVACUATION_COLLAPSE_INTERVAL=2;
+const FIRST_COLLAPSE_MYSTERY=48;
+const MYSTERY_COLLAPSE_INTERVAL=6;
+const MYSTERY_EVENTS=[
+ {at:9,name:"鬼火",detail:"兩盞鬼火出現。下一輪起，每盞尚未熄滅的鬼火會在輪末增加 1 點神祕值。"},
+ {at:18,name:"搬運偶",detail:"搬運偶出現，會砸毀無人看守房間裡的待翻容器。"},
+ {at:27,name:"封印鬆動",detail:"封印開始鬆動，隊伍仍可提前解封挑戰尾王。"},
+ {at:36,name:"封印解除",detail:"尾王封印自動解除，玩家會得知出口房的位置。"},
+ {at:42,name:"尾王變強",detail:"守燈夫人進入更強的階段。"},
+ {at:FIRST_COLLAPSE_MYSTERY,name:"首次崩落",detail:"守燈夫人進入完全體，宅邸開始崩落。"}
+];
 const SINGLE_PACK_CHANCE=0.75;
 const PACK_STATION_LIMIT=2;
 const roles={
@@ -87,13 +118,13 @@ const cards={
  "W-02":{"name":"增幅詠唱","kind":"增幅","family":"魔女","rarity":"起始","description":"此排每張捲軸的傷害、護盾和治療 ×1.5。包含自己前面的捲軸。"},
  "W-03":{"name":"短弧電矢","kind":"直擊","family":"魔女","rarity":"常見","description":"造成 5 傷。若本排重抽過，改為 7 傷。"},
  "W-04":{"name":"燼光針","kind":"連段","family":"魔女","rarity":"常見","description":"造成 3 傷。若前一張捲軸造成過傷害，再造成 3 傷。"},
- "W-05":{"name":"熔岩長槍","kind":"直擊","family":"魔女","rarity":"常見","description":"造成 7 傷。若位於第 1 格，自己受到 2 點直接生命損失。"},
+ "W-05":{"name":"熔岩長槍","kind":"直擊","family":"魔女","rarity":"常見","description":"造成 10 傷。位於第 X 格時，自己受到 X 點直接生命損失。"},
  "W-06":{"name":"烙印燼彈","kind":"蓄發","family":"魔女","rarity":"常見","description":"造成 2 傷，再排定下個自己的回合開始時對目標造成 4 傷。"},
- "W-07":{"name":"環火碎屑","kind":"範圍","family":"魔女","rarity":"常見","description":"對同房所有敵人各造成 2 傷，再給自己 2 盾。"},
+ "W-07":{"name":"環火碎屑","kind":"範圍","family":"魔女","rarity":"常見","description":"對同房所有敵人各造成 2 傷。每造成一次傷害，自己得 1 盾。"},
  "W-08":{"name":"焦土之環","kind":"範圍","family":"魔女","rarity":"常見","description":"對同房所有敵人各造成 4 傷。若位於第 3 格，自己再得 2 盾。"},
  "W-09":{"name":"晶塵盾","kind":"護盾","family":"魔女","rarity":"常見","description":"自己得 4 盾。若前一張為蓄發捲軸，改得 6 盾。"},
- "W-10":{"name":"熔面鏡","kind":"反擊","family":"魔女","rarity":"常見","description":"自己得 3 盾。到下個自己的回合開始前，第一次被敵方攻擊時對攻擊者造成 3 傷。"},
- "W-11":{"name":"殘燼護幕","kind":"護盾","family":"魔女","rarity":"常見","description":"自己得 2 盾。每一筆尚未命中的蓄發傷害額外給自己 1 盾，最多額外 3 盾。"},
+ "W-10":{"name":"熔面鏡","kind":"反擊","family":"魔女","rarity":"常見","description":"自己得 3 盾。到下個自己的回合開始前，每次被敵方攻擊時對攻擊者造成 3 傷。"},
+ "W-11":{"name":"殘燼護幕","kind":"護盾","family":"魔女","rarity":"常見","description":"自己得 2 盾。每一筆尚未命中的蓄發傷害額外給自己 2 盾。"},
  "W-12":{"name":"雙重引線","kind":"蓄發","family":"魔女","rarity":"常見","description":"下個自己的回合開始時，對目標依序造成兩次 4 傷。"},
  "W-13":{"name":"公平交換","kind":"蓄發","family":"魔女","rarity":"常見","description":"自己失去 2 生命。下個自己的回合開始時對目標造成 12 傷。"},
  "W-14":{"name":"提早引燃","kind":"引爆","family":"魔女","rarity":"常見","description":"令自己最早排定的蓄發傷害立刻命中一次並移除該筆。沒有待發傷害時造成 3 傷。"},
@@ -102,17 +133,17 @@ const cards={
  "W-17":{"name":"落星術","kind":"蓄發","family":"魔女","rarity":"少見","description":"下個自己的回合開始時對目標造成 8 傷，再對其同房其他敵人各造成 3 傷。"},
  "W-18":{"name":"壓縮詠唱","kind":"增幅","family":"魔女","rarity":"少見","description":"下一張捲軸的傷害、護盾和治療 ×2。位於第 3 格時改給自己 3 盾。"},
  "W-19":{"name":"尾韻詠唱","kind":"增幅","family":"魔女","rarity":"少見","description":"前一張捲軸若曾造成傷害，對目前目標造成該張合計傷害的 50%，最多 5 傷。"},
- "W-20":{"name":"靜火咒","kind":"護盾","family":"魔女","rarity":"少見","description":"自己得 4 盾。若本排沒重抽也沒對調，改得 6 盾。"},
- "W-21":{"name":"炫光幕","kind":"控制","family":"魔女","rarity":"少見","description":"對目標施加 1 層虛弱。若有自己排定給牠的待發傷害，自己再得 2 盾。"},
- "W-22":{"name":"雙核裂片","kind":"直擊","family":"魔女","rarity":"少見","description":"對目標造成 4 傷，再對同房另一名敵人造成 4 傷。只有一名敵人時，第二擊改打同一目標 1 傷。"},
+ "W-20":{"name":"靜火咒","kind":"護盾","family":"魔女","rarity":"少見","description":"自己得 4 盾。若本排沒重抽也沒對調，改得 10 盾。"},
+ "W-21":{"name":"炫光幕","kind":"控制","family":"魔女","rarity":"少見","description":"對目標施加 1 層虛弱。若有自己排定給牠的待發傷害，再施加 1 層虛弱，自己得 0 盾。"},
+ "W-22":{"name":"雙核裂片","kind":"直擊","family":"魔女","rarity":"少見","description":"對目標造成 3 傷，再對同房另一名敵人造成 3 傷。下個自己的回合開始時對原目標續發 3 傷。"},
  "W-23":{"name":"餘熱回流","kind":"治療","family":"魔女","rarity":"少見","description":"自己回 2。若這回合開頭有自己的蓄發傷害命中，改回 4。"},
  "W-24":{"name":"引力彈","kind":"佈局","family":"魔女","rarity":"少見","description":"造成 3 傷。下回合第一次對調免費。"},
  "W-25":{"name":"折光刻印","kind":"佈局","family":"魔女","rarity":"少見","description":"自己得 2 盾。下回合第一次重抽免費。"},
- "W-26":{"name":"鏡焰雷","kind":"直擊","family":"魔女","rarity":"少見","description":"造成 4 傷。若本排有增幅詠唱，基礎傷害改為 5，再套用增幅。"},
- "W-27":{"name":"燒蝕咒","kind":"破盾","family":"魔女","rarity":"稀有","description":"對目標的一般護盾造成 4 點損耗，再造成 4 傷。"},
- "W-28":{"name":"守焰結界","kind":"護盾","family":"魔女","rarity":"稀有","description":"給一名同房玩家 3 盾與 1 結界。若位於第 1 格，結界改為 2。"},
- "W-29":{"name":"星火封門","kind":"控制","family":"魔女","rarity":"稀有","description":"造成 3 傷。本回合第一次受到撤退攔截前，自己得 4 盾。"},
- "W-30":{"name":"流星夜","kind":"蓄發","family":"魔女","rarity":"稀有","description":"下個自己的回合開始時打 7 傷。若位於第 3 格且前兩張各排定過蓄發傷害，改打 12 傷。"},
+ "W-26":{"name":"鏡焰雷","kind":"護盾","family":"魔女","rarity":"少見","description":"到下個自己的回合開始前，反彈敵方打在自己一般護盾上的傷害＋0。"},
+ "W-27":{"name":"燒蝕咒","kind":"破盾","family":"魔女","rarity":"稀有","description":"對目標的一般護盾造成 20 點損耗，超出的損耗不扣生命。再造成 4 傷。"},
+ "W-28":{"name":"守焰結界","kind":"護盾","family":"魔女","rarity":"稀有","description":"給一名同房玩家 3 盾與 1 結界，自己也得 3 盾與 1 結界。若整排捲軸未造成傷害，以上數值翻倍。"},
+ "W-29":{"name":"星火封門","kind":"爆發","family":"魔女","rarity":"稀有","description":"造成 11 傷。若本回合沒有重骰或重抽，傷害翻倍。下個自己的回合不能造成傷害。"},
+ "W-30":{"name":"流星夜","kind":"能力","family":"魔女","rarity":"稀有","description":"這場戰鬥中，接下來 3 次自己的回合開始時各蓄發 7 傷。再次施放會刷新。"},
  "T-01":{"name":"引爆符","kind":"引爆","family":"術士","rarity":"起始","description":"清空目標的符，每枚造成 5 傷。若目標存活，再按通則貼 1 符。"},
  "T-02":{"name":"虛弱符","kind":"貼符","family":"術士","rarity":"起始","description":"對目標施加 1 層虛弱，再按通則貼 1 符。"},
  "T-03":{"name":"單印黃符","kind":"貼符","family":"術士","rarity":"常見","description":"造成 2 傷，再按通則貼 1 符。"},
@@ -226,11 +257,11 @@ const roomTypes={
 const stationEffects={
  抄寫桌:"生成一個精良職業卡包。",
  交易窗口:"生成一個精良無色卡包，可留給隊友。",
- 工作台:"可首次強化基礎攻防牌與符牌，開花牌可反覆強化。沒有符合條件的術式時獲得 3 護盾。",
+ 工作台:"每次可強化一張捲軸。所有捲軸都能首次強化，開花牌可反覆強化。沒有符合條件的術式時獲得 3 護盾。",
  祭壇:"使用者獲得 5 點結界。結界可累加，回合開始時保留。受到傷害時先扣護盾，再扣結界。",
  爐灶:"所有同房玩家各回復 4 生命。",
  客床:"自己回復 6 生命。",
- 栽培台:"生成 2 份可攜的暖葉，使用一份回復 4 生命。",
+ 栽培台:"生成 2 份可攜的暖葉，每份使用消耗 2 Cost，回復 4 生命。",
  調藥台:"生成一瓶護身藥，使用時獲得 6 護盾。",
  縫補台:"自己獲得 5 護盾，免受下一次有傷害的撤退攔截。",
  管風琴:"所有同房玩家各獲得 3 護盾。",
@@ -239,7 +270,7 @@ const stationEffects={
 };
 const supplies={
  撬棍:{timing:"兩用",description:"戰鬥打 4。探索可開相鄰捷徑鎖，或花 1 Cost 翻找同房 1 處。"},
- 暖葉:{timing:"兩用",description:"自己回復 4 生命。"},
+ 暖葉:{timing:"兩用",cost:2,description:"自己回復 4 生命。"},
  應急繃帶:{timing:"戰鬥",description:"一名同房玩家回復 3 生命。"},
  護身藥:{timing:"兩用",description:"自己獲得 6 護盾。"},
  煙霧瓶:{timing:"攔截前",description:"這次撤退攔截傷害減 5。"},
@@ -269,23 +300,33 @@ const combatSupply=name=>supplies[name].timing!=="探索";
 const battleHandSize=p=>p.bag.filter(item=>item.type==="supply"&&combatSupply(item.name)).length;
 const canUseBattleSupply=p=>p.usedSupplyRound!==g.round;
 const craftItems={
- stone:{name:"磨刻石",effect:"強化一張未強化的單體攻擊、護盾、治療或符牌。開花牌可反覆強化。"},
+ stone:{name:"磨刻石",effect:"選一張捲軸強化一次，成功後消耗一顆。所有捲軸都能首次強化，開花牌可反覆強化。"},
  bloom:{name:"附魔器・開花",effect:"給一張捲軸附上開花，之後可以反覆用磨刻石或工作台強化。"}
 };
 const baseCardId=id=>id?.split(/[+~]/,1)[0];
 const flowered=id=>id.includes("~");
 const upgradeLevel=id=>flowered(id)?Number(id.split("~")[1]):Number(id.endsWith("+"));
 const offensiveScrolls=new Set((
- "W-01 W-03 W-04 W-05 W-06 W-07 W-08 W-10 W-12 W-13 W-14 W-16 W-17 W-19 W-22 W-24 W-26 W-27 W-29 W-30 "+
+ "W-01 W-03 W-04 W-05 W-06 W-07 W-08 W-10 W-12 W-13 W-14 W-16 W-17 W-19 W-22 W-24 W-27 W-29 W-30 "+
  "T-01 T-02 T-03 T-04 T-05 T-06 T-07 T-08 T-09 T-10 T-13 T-15 T-16 T-17 T-18 T-19 T-21 T-23 T-25 T-26 T-27 T-29 T-30 "+
  "M-02 M-06 M-07 M-08 M-10 M-11 M-15 M-18 M-21 M-23 M-24 M-26 M-29 M-30 "+
  "C-01 C-03 C-04 C-05 C-06 C-07 C-08 C-09 C-10 C-11 C-12 C-13 C-14 C-15 C-16 C-17 C-18 C-19 C-20 C-21 C-33 C-34 C-35 C-36 C-37 C-40"
 ).trim().split(/\s+/));
 const scrollUpgradeRules=Object.fromEntries([
- ["傷害",2,"C-01 C-03 C-04 C-05 C-06 C-07 C-08 C-09 C-10 C-11 C-12 C-13 C-14 C-15 C-16 C-17 C-18 C-19 C-20 C-21 C-33 C-34 C-35 C-36 C-37 C-40 W-03 W-04 W-05 W-07 W-08 W-10 W-14 W-16 W-19 W-22 W-24 W-26 W-27 W-29 T-03 T-05 T-15 T-18 T-21 T-23 M-10 M-11 M-18 M-21 M-24 M-26"],
- ["護盾",2,"C-02 C-22 C-23 C-24 C-25 C-26 C-27 C-28 C-29 C-30 C-38 C-39 W-09 W-11 W-15 W-20 W-21 W-25 W-28 T-11 T-12 T-22 M-03 M-09 M-12 M-13 M-17 M-22 M-27"],
- ["回復",2,"C-31 C-32 W-23 T-14 M-14 M-28"],
- ["蓄發每擊傷害",2,"W-01 W-06 W-12 W-13 W-17 W-30"],
+ ["傷害",2,"C-01 C-03 C-04 C-05 C-06 C-07 C-08 C-09 C-10 C-11 C-12 C-13 C-14 C-15 C-16 C-17 C-18 C-19 C-20 C-21 C-33 C-34 C-35 C-36 C-37 C-40 W-03 W-04 W-05 W-07 W-08 W-10 W-14 W-16 W-19 W-24 T-03 T-05 T-15 T-18 T-21 T-23 M-10 M-11 M-18 M-21 M-24 M-26"],
+ ["護盾",2,"C-02 C-22 C-23 C-24 C-25 C-26 C-27 C-28 C-29 C-30 C-38 C-39 W-09 W-15 W-25 T-11 T-12 T-22 M-03 M-09 M-12 M-13 M-17 M-22 M-27"],
+ ["回復",2,"C-31 C-32 T-14 M-14 M-28"],
+ ["蓄發每擊傷害",2,"W-01 W-06 W-12 W-13 W-17"],
+ ["每筆待發傷害給的額外護盾",1,"W-11"],
+ ["未重抽也未對調時的護盾",1,"W-20"],
+ ["目標有待發傷害時的護盾",2,"W-21"],
+ ["每擊傷害",1,"W-22"],
+ ["回復",1,"W-23"],
+ ["每次反彈傷害",2,"W-26"],
+ ["傷害",2,"W-27",["護盾損耗",4]],
+ ["指定玩家獲得的護盾",1,"W-28"],
+ ["基礎傷害",1,"W-29"],
+ ["蓄發每擊傷害",1,"W-30"],
  ["增幅倍率",0.1,"W-02 W-18"],
  ["每符引爆傷害",2,"T-01 T-07 T-08 T-09 T-10 T-26 T-27 T-30"],
  ["貼符數",1,"T-04 T-06 T-13 T-16 T-17 T-19 T-25 T-29"],
@@ -295,16 +336,16 @@ const scrollUpgradeRules=Object.fromEntries([
  ["號令每擊傷害",1,"M-02 M-06 M-07 M-08 M-29 M-30"],
  ["召喚紙人或號令每擊傷害",1,"M-15"],
  ["號令每擊傷害",1,"M-23"]
-].flatMap(([label,step,codes])=>codes.split(" ").map(code=>[code,{label,step}])));
-const directStoneScrolls=new Set("C-01 C-02 C-31 C-32 W-03 W-05 W-09 M-12 M-14 M-20".split(" "));
-const directStationScrolls=new Set("C-01 C-02 T-01 T-02 T-03 T-04 T-05 T-06 T-07 T-08 T-09 T-10 T-13 T-15 T-16 T-17 T-19 T-24 T-25 T-26 T-27 T-29 T-30".split(" "));
+].flatMap(([label,step,codes,secondary])=>codes.split(" ").map(code=>[code,{label,step,secondary}])));
 function cardSpec(id){
  const code=baseCardId(id),card=cards[code];
  const level=upgradeLevel(id),rule=scrollUpgradeRules[code];
  const bonus=Number((level*rule.step).toFixed(2));
+ const secondaryBonus=level*(rule.secondary?.[1]??0);
  const name=flowered(id)?card.name+"〔開花"+(bonus?"＋"+bonus:"")+"〕":level?card.name+"＋":card.name;
- const description=card.description+(bonus?" 強化："+rule.label+"＋"+bonus+"。":"");
- return {...card,id,code,name,description,bonus,offensive:offensiveScrolls.has(code)};
+ const description=card.description+(bonus?" 強化："+rule.label+"＋"+bonus+
+  (secondaryBonus?"、"+rule.secondary[0]+"＋"+secondaryBonus:"")+"。":"");
+ return {...card,id,code,name,description,bonus,secondaryBonus,offensive:offensiveScrolls.has(code)};
 }
 const cardEffectText=card=>card.description;
 const cardType=card=>card.offensive?"攻擊 · "+card.kind:card.kind;
@@ -574,10 +615,10 @@ const player=()=>g.players[g.turn];
 const choiceText=id=>cardSpec(id).name;
 let g,setup={count:2,roles:[]};
 
-function newGame(){
+function newGame(startingSupplies=[]){
  const players=setup.roles.map((role,i)=>{
   const [a,b,c,d]=roles[role].deck;
-  return {i,role,weapon:weaponDrop(roles[role].weapon),hp:24,max:24,cost:TURN_COST,pos:"A",deck:[a,a,a,a,b,b,b,b,c,d],hand:[],discard:[],bag:[],relics:[],shield:0,barrier:0,revived:false,battle:null,fires:[]};
+  return {i,role,weapon:weaponDrop(roles[role].weapon),hp:24,max:24,cost:TURN_COST,pos:"A",deck:[a,a,a,a,b,b,b,b,c,d],hand:[],discard:[],bag:(startingSupplies[i]??[]).map(supplyDrop),relics:[],shield:0,barrier:0,revived:false,battle:null,fires:[]};
  });
  beginFloor(players,1,[]);
 }
@@ -588,8 +629,10 @@ function beginFloor(players,floor,foundRelics){
  g={map,tiles,players,floor,turn:players.findIndex(active),round:1,mystery:0,marks:new Set(),foundRelics,
   openShortcuts:[],visitedHalls:new Set(),discoveredTiles:new Set(),rubbleDoors:new Set(),exit:rnd(Object.keys(rooms).filter(id=>id!=="A"&&!hallCells.has(id))),
   log:[],selected:null,target:0,lastCast:null,modal:null,phase:"play",sealBroken:false,bossStarted:false,volleyId:0,brokenShields:new Set(),
-  bossDead:false,evacuationEnds:null,evacuationExpired:false,nextEvacuationCollapse:null,collapse:[],nextCollapse:48,uid:0};
- log("第 "+floor+" 層生成完成。隊伍從玄關進場。");startTurn();render();
+  bossDead:false,evacuationEnds:null,evacuationExpired:false,nextEvacuationCollapse:null,collapse:[],nextCollapse:FIRST_COLLAPSE_MYSTERY,uid:0};
+ log("第 "+floor+" 層生成完成。隊伍從玄關進場。");
+ if(lan){lan.startRound();return;}
+ startTurn();render();
 }
 function weaponScrolls(p){return [...p.deck,...p.hand,...p.discard];}
 function occupySlots(p){return weaponScrolls(p).length;}
@@ -625,12 +668,19 @@ function startTurn(){
  p.shield=0;p.cost=TURN_COST;p.freeItemReroll=!!p.nextFreeReroll;p.freeItemSwap=!!p.nextFreeSwap;
  p.nextFreeReroll=false;p.nextFreeSwap=false;p.volleyPlayed=false;p.markShieldUsed=false;
  p.rerolled=false;p.swapped=false;p.counterDamage=0;p.lostLifeThisTurn=false;p.delayedHitLanded=false;
+ p.repeatCounter=0;p.shieldReflections=[];
+ p.damageBlocked=!!p.nextDamageBlocked;p.nextDamageBlocked=false;
  p.spiritsRemovedLastTurn=!!p.spiritsRemoved;p.spiritsRemoved=false;
- g.brokenShields.clear();
+ if(!lan)g.brokenShields.clear();
  g.selected=null;g.target=0;g.moveMode=false;g.inspectedRoom=null;g.phase="play";
  syncBattle(p);
  const fires=p.fires.splice(0);
  for(const fire of fires)if(resolveFire(p,fire)>0&&fire.damage!==undefined)p.delayedHitLanded=true;
+ const meteor=p.battle?.meteorShower;
+ if(meteor){
+  if(resolveFire(p,meteor)>0)p.delayedHitLanded=true;
+  if(--meteor.remaining===0&&p.battle)delete p.battle.meteorShower;
+ }
  automaticSpirits(p);
  rollScrolls(p);
 }
@@ -676,8 +726,8 @@ function damageMonsterShield(m,n){
  if(removed&&m.shield===0)g.brokenShields.add(m.id);
  return removed;
 }
-function hurtMonster(m,n,ignoreShield=false){
- if(m.hp<=0)return 0;
+function hurtMonster(m,n,{ignoreShield=false,source}={}){
+ if(m.hp<=0||n<=0||(source?.damageBlocked&&g.phase==="play"&&source===player()))return 0;
  const before=m.hp,shield=ignoreShield?0:damageMonsterShield(m,n);
  m.hp=Math.max(0,Number((m.hp-n+shield).toFixed(8)));
  const damage=Number((before-m.hp+shield).toFixed(8));
@@ -712,7 +762,7 @@ function monsterDrop(name){
 function increase(n){
  if(g.bossStarted||g.bossDead)return;
  g.mystery+=n;
- for(const mark of [9,18,27,36,42,48]){
+ for(const {at:mark} of MYSTERY_EVENTS){
   if(g.mystery<mark||g.marks.has(mark))continue;
   g.marks.add(mark);
   const ordinary=Object.keys(rooms).filter(id=>!hallCells.has(id));
@@ -729,7 +779,7 @@ function increase(n){
   }else log(mark===42?"守燈夫人變強了。":"守燈夫人進入完全體，宅邸開始崩落。");
  }
  while(g.mystery>=g.nextCollapse&&!g.modal){
-  g.nextCollapse+=6;applyCollapse();
+  g.nextCollapse+=MYSTERY_COLLAPSE_INTERVAL;applyCollapse();
  }
 }
 function reveal(id,p){
@@ -805,9 +855,17 @@ function affected(p,n,done,{intercept=false,attacker}={}){
   const barrier=Math.min(damage-shield,p.barrier);p.barrier-=barrier;
   const lost=damage-shield-barrier;
   wounds(p,lost);
-  if(n>0&&attacker?.hp>0&&active(p)&&p.counterDamage){
-   const damage=p.counterDamage;p.counterDamage=0;
-   log(p.role+"反擊"+attacker.name+"。");hurtMonster(attacker,damage);
+   if(damage>0&&attacker?.hp>0&&active(p)){
+    const counter=p.counterDamage+(p.repeatCounter??0);
+    p.counterDamage=0;
+    if(counter){
+     log(p.role+"反擊"+attacker.name+"。");hurtMonster(attacker,counter,{source:p});
+    }
+    for(const {multiplier,bonus} of p.shieldReflections??[]){
+     if(!shield||attacker.hp<=0)break;
+     log(p.role+"反彈"+attacker.name+"打在護盾上的傷害。");
+     hurtMonster(attacker,Number((shield*multiplier+bonus).toFixed(8)),{source:p});
+    }
   }
   if(lost&&offerReaction(p,"止血粉",p.role+"受到 "+lost+" 傷害。可用止血粉回復 3 生命。",()=>heal(p,3),done))return;
   done();
@@ -880,7 +938,7 @@ function addSigil(m,count,p){
    p.markShieldUsed=true;p.shield+=3;
    log(p.role+"觸發"+p.weapon.name+"，獲得 3 護盾。");
   }
-  if(m.sigils)damage+=hurtMonster(m,m.sigils);
+  if(m.sigils)damage+=hurtMonster(m,m.sigils,{source:p});
   m.sigils++;applied++;
   log(m.name+"現在有 "+m.sigils+" 符。");
  }
@@ -891,13 +949,13 @@ function explode(m,p,damage,limit=Infinity){
  if(!count)return {count:0,damage:0};
  if(triggerWeapon(p,"blastShield"))p.shield+=4;
  m.sigils-=count;
- const dealt=hurtMonster(m,count*damage);
+ const dealt=hurtMonster(m,count*damage,{source:p});
  if(useRoundRelic(p,"黑蠟印戒"))p.shield+=2;
  return {count,damage:dealt};
 }
 const heal=(p,n)=>{p.hp=Math.min(p.max,p.hp+n);};
 function pendingTarget(fire){
- return fire.target.hp>0?fire.target:monsters(fire.room)[0];
+ return fire.target?.hp>0?fire.target:monsters(fire.room)[0];
 }
 function resolveFire(p,fire,extra=0){
  const target=pendingTarget(fire);
@@ -905,8 +963,8 @@ function resolveFire(p,fire,extra=0){
  log(p.role+"的"+fire.name+"命中"+target.name+"。");
  if(fire.marks)return addSigil(target,fire.marks,p).damage;
  const room=areas.find(id=>get(id).m.includes(target))??fire.room;
- let damage=hurtMonster(target,fire.damage+extra);
- if(fire.splash)for(const m of monsters(room))if(m!==target)damage+=hurtMonster(m,fire.splash);
+ let damage=hurtMonster(target,fire.damage+extra,{source:p});
+ if(fire.splash)for(const m of monsters(room))if(m!==target)damage+=hurtMonster(m,fire.splash,{source:p});
  return damage;
 }
 function removeSpirit(p,latest=false){
@@ -930,7 +988,7 @@ function automaticSpirits(p){
   if(!target)break;
   const bonus=triggerWeapon(p,"autoStrike")?2:0;
   log(p.role+"的紙人攻擊"+target.name+"。");
-  hurtMonster(target,spirit.damage+bonus);
+  hurtMonster(target,spirit.damage+bonus,{source:p});
   if(spirit.firstAttackShield){
    p.shield+=spirit.firstAttackShield;
    spirit.firstAttackShield=0;
@@ -947,7 +1005,7 @@ function playScrolls(){
   id:++g.volleyId,scrolls,history:[],marks:new Map(),multiplier:scrolls.reduce((total,card)=>
    card.code==="W-02"?total*(1.5+card.bonus):total,1),
   nextMultiplier:1,target:monsters(p.pos)[g.target],firstInBattle:!p.battle?.playedVolley,
-  summonDiscount:false
+  summonDiscount:false,afterVolley:[]
  };
  if(p.battle)p.battle.playedVolley=true;
  resolveScrolls(p,batch,0);
@@ -983,8 +1041,11 @@ function resolveScrolls(p,batch,start){
    })));
   }
   function hit(n,enemy=target,ignoreShield=false){
-   if(!enemy||enemy.hp<=0)return;
-   opponents.add(enemy);result.damage+=hurtMonster(enemy,scale(n),ignoreShield);
+   if(!enemy||enemy.hp<=0)return 0;
+   opponents.add(enemy);
+   const damage=hurtMonster(enemy,scale(n),{ignoreShield,source:p});
+   result.damage+=damage;
+   return damage;
   }
   function mark(count,enemy=target){
    if(!enemy||enemy.hp<=0)return;
@@ -1036,7 +1097,7 @@ function resolveScrolls(p,batch,start){
     spirit.openingBonus=0;
     result.struck=true;opponents.add(enemy);
     log(p.role+"的紙人攻擊"+enemy.name+"。");
-    result.damage+=hurtMonster(enemy,scale(spirit.damage+bonus)+opener);
+    result.damage+=hurtMonster(enemy,scale(spirit.damage+bonus)+opener,{source:p});
    }
   }
   const c={
@@ -1054,6 +1115,7 @@ function resolveScrolls(p,batch,start){
   if(paused){render();return;}
   finishCard();
  }
+ for(const apply of batch.afterVolley)apply();
  if(batch.summonDiscount&&batch.history.some(result=>result.summoned))p.nextFreeSwap=true;
  p.discard.push(...batch.scrolls.map(card=>card.id));
  g.target=0;settle();render();
@@ -1064,13 +1126,13 @@ const scrollEffects={
  "W-02":c=>log("本組術式的傷害、護盾與治療 ×"+Number(c.batch.multiplier.toFixed(8))+"。"),
  "W-03":c=>c.hit((c.p.rerolled?7:5)+c.bonus),
  "W-04":c=>{c.hit(3+c.bonus);if(c.previous.damage)c.hit(3);},
- "W-05":c=>{c.hit(7+c.bonus);if(c.index===0)wounds(c.p,2);},
+ "W-05":c=>{c.hit(10+c.bonus);wounds(c.p,c.index+1);},
  "W-06":c=>{c.hit(2);c.delay(4+c.bonus);},
- "W-07":c=>{c.areaHit(2+c.bonus);c.ward(2);},
+ "W-07":c=>{for(const enemy of c.enemies)if(c.hit(2+c.bonus,enemy)>0)c.ward(1);},
  "W-08":c=>{c.areaHit(4+c.bonus);if(c.index===2)c.ward(2);},
  "W-09":c=>c.ward((c.batch.scrolls[c.index-1]?.kind==="蓄發"?6:4)+c.bonus),
- "W-10":c=>{c.ward(3);c.counter(3+c.bonus);},
- "W-11":c=>c.ward(2+c.bonus+Math.min(3,c.p.fires.filter(fire=>fire.damage!==undefined).length)),
+ "W-10":c=>{c.ward(3);c.p.repeatCounter+=c.scale(3+c.bonus);},
+ "W-11":c=>c.ward(2+(2+c.bonus)*c.p.fires.filter(fire=>fire.damage!==undefined).length),
  "W-12":c=>{c.delay(4+c.bonus);c.delay(4+c.bonus);},
  "W-13":c=>{wounds(c.p,2);c.delay(12+c.bonus);},
  "W-14":c=>{
@@ -1088,25 +1150,43 @@ const scrollEffects={
   else c.batch.nextMultiplier=2+c.bonus;
  },
  "W-19":c=>{if(c.previous.damage)c.hit(Math.min(5,c.previous.damage*.5)+c.bonus);},
- "W-20":c=>c.ward((c.p.rerolled||c.p.swapped?4:6)+c.bonus),
+ "W-20":c=>c.ward(c.p.rerolled||c.p.swapped?4:10+c.bonus),
  "W-21":c=>{
   c.weak(1);
-  if(c.target&&c.p.fires.some(fire=>fire.damage!==undefined&&fire.target===c.target))c.ward(2+c.bonus);
+  if(c.target&&c.p.fires.some(fire=>fire.damage!==undefined&&fire.target===c.target)){
+   c.weak(1);
+   if(c.bonus)c.ward(c.bonus);
+  }
  },
  "W-22":c=>{
   const other=c.enemies.find(m=>m!==c.target);
-  c.hit(4+c.bonus);if(other)c.hit(4,other);else c.hit(1);
+  const damage=3+c.bonus;
+  c.hit(damage);
+  if(other)c.hit(damage,other);
+  if(c.p.battle)c.delay(damage);
  },
  "W-23":c=>c.restore((c.p.delayedHitLanded?4:2)+c.bonus),
  "W-24":c=>{c.hit(3+c.bonus);c.p.nextFreeSwap=true;},
  "W-25":c=>{c.ward(2+c.bonus);c.p.nextFreeReroll=true;},
- "W-26":c=>c.hit((c.batch.scrolls.some(card=>card.code==="W-02")?5:4)+c.bonus),
- "W-27":c=>{c.breakShield(4);c.hit(4+c.bonus);},
- "W-28":c=>c.choosePlayer("選擇一名同房玩家獲得 "+c.scale(3+c.bonus)+" 盾與 "+c.scale(c.index===0?2:1)+" 結界。",w=>{
-  c.ward(3+c.bonus,w);c.barrier(c.index===0?2:1,w);
+ "W-26":c=>{
+  c.p.shieldReflections.push({multiplier:c.scale(1),bonus:c.scale(c.bonus)});
+ },
+ "W-27":c=>{c.breakShield(20+c.card.secondaryBonus);c.hit(4+c.bonus);},
+ "W-28":c=>c.choosePlayer("選擇一名同房玩家獲得 "+c.scale(3+c.bonus)+" 盾與 "+c.scale(1)+" 結界。你也會獲得護盾與結界。",w=>{
+  function grantProtection(){
+   c.ward(3+c.bonus,w);c.barrier(1,w);
+   c.ward(3);c.barrier(1);
+  }
+  grantProtection();
+  c.batch.afterVolley.push(()=>{
+   if(!c.batch.history.some(result=>result.damage>0))grantProtection();
+  });
  }),
- "W-29":c=>{c.hit(3+c.bonus);c.retreatWard(4);},
- "W-30":c=>c.delay((c.index===2&&c.batch.history.slice(0,2).every(result=>result.scheduled)?12:7)+c.bonus),
+ "W-29":c=>{c.hit((c.p.rerolled?1:2)*(11+c.bonus));c.p.nextDamageBlocked=true;},
+ "W-30":c=>{
+  if(!c.p.battle)return;
+  c.p.battle.meteorShower={room:area(c.p.pos),target:c.target,damage:c.scale(7+c.bonus),name:c.card.name,remaining:3};
+ },
 
  "T-01":c=>{c.blast(5+c.bonus);c.mark(1);},
  "T-02":c=>{c.weak(1+c.bonus);c.mark(1);},
@@ -1422,7 +1502,7 @@ function supplyOptions(p,name){
   if(!enemies.length)add(label,apply,cost,false);
  }
  if(name==="撬棍"){
-  if(target)add("對"+target.name+"造成 4 傷",()=>hurtMonster(target,4));
+  if(target)add("對"+target.name+"造成 4 傷",()=>hurtMonster(target,4,{source:p}));
   for(const door of currentMap.shortcutDoors??[]){
    if(!door.includes(p.pos)||g.openShortcuts.includes(door))continue;
    const other=door[0]===p.pos?door[1]:door[0];
@@ -1435,7 +1515,7 @@ function supplyOptions(p,name){
  }
  if(name==="暖葉"||name==="護身藥"){
   const effect=()=>{if(name==="暖葉")heal(p,4);else p.shield+=6;};
-  if(enemies.length)add(supply.description,effect);
+  if(enemies.length)add(supply.description,effect,supply.cost);
   else explore(supply.description,effect);
   return options;
  }
@@ -1444,9 +1524,9 @@ function supplyOptions(p,name){
   switch(name){
   case "應急繃帶":case "強心藥":
    allies.forEach(w=>add("治療 "+playerName(w),()=>heal(w,name==="強心藥"?6:3)));break;
-  case "銀鹽罐":add(supply.description,()=>enemies.forEach(m=>hurtMonster(m,3)));break;
+  case "銀鹽罐":add(supply.description,()=>enemies.forEach(m=>hurtMonster(m,3,{source:p})));break;
   case "閃光墨瓶":add(supply.description,()=>{target.weak++;p.shield+=2;});break;
-  case "退魔鐵釘":add(supply.description,()=>{target.shield=Math.max(0,target.shield-4);hurtMonster(target,2);});break;
+  case "退魔鐵釘":add(supply.description,()=>{target.shield=Math.max(0,target.shield-4);hurtMonster(target,2,{source:p});});break;
   case "備用彈匣":
    if(p.hand.length&&p.deck.length&&!p.freeItemReroll)add(supply.description,()=>{p.freeItemReroll=true;});break;
   case "定位楔":
@@ -1660,9 +1740,7 @@ function craftMenu(p,tool,itemIndex){
   if(tool==="bloom"){
    if(!flowered(id))result=base+"~"+upgradeLevel(id);
   }else if(flowered(id))result=base+"~"+(upgradeLevel(id)+1);
-  else if(id===base&&(directStationScrolls.has(base)||roles[p.role].deck.slice(0,2).includes(base)||
-   (tool==="stone"&&directStoneScrolls.has(base))))
-   result=base+"+";
+  else if(id===base)result=base+"+";
   return [{id,index,pile,result}];
  }).sort((a,b)=>a.id.localeCompare(b.id)));
  return {tool,itemIndex,options};
@@ -1718,6 +1796,7 @@ function settle(){
  g.phase="over";return true;
 }
 function endTurn(){
+ if(lan){lan.endTurn();return;}
  if(g.phase!=="play")return;
  const p=player();
  p.discard.push(...p.hand);p.hand=[];
@@ -1838,7 +1917,8 @@ function applyCollapse(){
 }
 function nextRound(){
  if(!settle()){
-  g.round++;g.turn=g.players.findIndex(active);startTurn();
+  g.round++;g.turn=g.players.findIndex(active);
+  if(lan)lan.startRound();else startTurn();
  }
  render();
 }
@@ -1907,10 +1987,53 @@ function renderRoomInspection(p,id,canAct){
  ${kind?`<button data-inspect-move="${id}" ${disable(!canMove)}>${moveLabel}</button>`:""}</div>
  ${details?`<dl class="room-inspect-fields">${details}</dl>`:'<p>進入後可查看房內詳情。</p>'}</section>`;
 }
+function renderMysteryTimeline(){
+ const frozen=g.bossStarted||g.bossDead;
+ if(g.bossDead){
+  const expired=g.evacuationExpired;
+  const duration=expired?EVACUATION_COLLAPSE_INTERVAL:EVACUATION_ROUNDS;
+  const deadline=expired?g.nextEvacuationCollapse:g.evacuationEnds;
+  const remaining=Math.min(duration,Math.max(0,deadline-g.round+1));
+  const status=expired?"距離下次崩落還有 "+remaining+" 輪":"撤離剩 "+remaining+" 輪";
+  return `<div class="mystery-timeline ${expired?"collapsing":""}">
+   <strong class="${expired?"danger":"amber"}" role="status">神祕值 ${g.mystery}（固定） · ${status}</strong>
+   <div class="mystery-track"><progress aria-label="${expired?"崩落間隔":"撤離倒數"}" aria-valuetext="${status}" max="${duration}" value="${duration-remaining}"></progress></div>
+  </div>`;
+ }
+ const collapsing=g.nextCollapse>FIRST_COLLAPSE_MYSTERY;
+ const end=collapsing?g.nextCollapse:FIRST_COLLAPSE_MYSTERY;
+ const start=collapsing?end-MYSTERY_COLLAPSE_INTERVAL:0;
+ const range=end-start;
+ const progress=Math.max(0,Math.min(range,g.mystery-start));
+ const events=collapsing?[
+  {at:start,name:start===FIRST_COLLAPSE_MYSTERY?"首次崩落":"上次崩落",detail:"已觸發一次崩落。",reached:true},
+  {at:end,name:"下次崩落",detail:"到達此門檻時，再觸發一次崩落。",reached:false}
+ ]:MYSTERY_EVENTS.map(event=>({...event,reached:g.marks.has(event.at)}));
+ const next=events.find(event=>!event.reached);
+ const eventText=event=>event.at+" · "+event.name+"。"+event.detail;
+ const status=frozen?"王戰中 · 神祕值 "+g.mystery+"（固定）":"神祕值 "+g.mystery+" / "+end;
+ const hint=frozen?"王戰中神祕值固定。":collapsing?
+  "距離下次崩落還有 "+Math.max(0,end-g.mystery)+" 點。":
+  next?"下一事件 · "+next.name+"，還差 "+Math.max(0,next.at-g.mystery)+" 點。":"首次崩落即將結算。";
+ const ticks=events.map(event=>`<button type="button" class="mystery-tick ${event.reached?"reached":event===next&&!frozen?"upcoming":""}"
+   style="--tick:${(event.at-start)/range*100}%" data-mystery-detail="${eventText(event)}"
+   aria-pressed="false" aria-label="${event.at} ${event.name}${event.reached?"，已觸發":event===next&&!frozen?"，下一事件":""}"
+   title="${eventText(event)}">${event.reached?'<span class="mystery-check" aria-hidden="true">✓</span> ':""}${event.at}</button>`).join("");
+ return `<div class="mystery-timeline ${collapsing?"collapsing":""}">
+  <div class="row hud"><strong class="${collapsing&&!frozen?"danger":frozen?"amber":""}" role="status">${status}</strong>
+  <small>${collapsing?(frozen?"崩落進度暫停":"崩落中"):"首次崩落 "+FIRST_COLLAPSE_MYSTERY}</small></div>
+  <div class="mystery-track">
+   <progress aria-label="${collapsing?"下一次崩落":"首次崩落"}" aria-valuetext="${status}。${hint}" max="${range}" value="${progress}"></progress>
+   <div class="mystery-ticks" role="group" aria-label="神祕值事件刻度">${collapsing?"":'<span class="mystery-origin">0</span>'}${ticks}</div>
+  </div>
+  <small>${hint}</small><small id="mystery-event-detail" class="mystery-event-detail" aria-live="polite" hidden></small>
+ </div>`;
+}
 function render(){
+ if(lan&&!lan.rendering)return;
  const actor=player(),p=g.reaction?.p??actor,t=get(p.pos);
  const turnRoom=g.phase==="play"&&active(actor)?actor.pos:null;
- const canEnd=g.phase==="play"&&!g.modal&&!g.reaction;
+ const canEnd=g.phase==="play"&&!g.modal&&!g.reaction&&(!lan||lan.canAct(actor));
  const canAct=canEnd&&active(p);
  const canBasic=canAct&&p.cost>=1;
  const canExploreNow=canEnd&&canExplore(p);
@@ -1922,10 +2045,6 @@ function render(){
  const freeReroll=p.freeItemReroll||weaponReady(p,"singleReroll");
  const freeSwap=p.freeItemSwap||weaponReady(p,"swap");
  const canReroll=canAct&&(freeReroll||p.cost>=1)&&p.deck.length>0;
- const nextMark=[9,18,27,36,42,48].find(n=>!g.marks.has(n))??g.nextCollapse;
- const label=g.bossDead?`神祕值 ${g.mystery}（固定） · ${g.evacuationExpired?"崩落中，出口已開":"撤離剩 "+Math.min(EVACUATION_ROUNDS,g.evacuationEnds-g.round+1)+" 輪"}`:
-  g.bossStarted?`王戰中 · 神祕值 ${g.mystery}（固定）`:
-  `神祕值 ${g.mystery} / ${nextMark}${g.mystery>=48?" · 崩落":""}`;
  const explored=Object.keys(rooms).filter(knownMapTile);
  const exploredAreas=new Set(explored.map(area));
  const visible=visibleMapTiles(p);
@@ -1996,7 +2115,7 @@ function render(){
   const selected=i===(enemies[g.target]?g.target:0);
   return `<button data-target="${i}" aria-pressed="${selected}" ${disable(!canAct)} class="${selected?"primary":""}${g.lastCast?.monsters.includes(m.id)?" received":""}">${m.name} · ${m.hp}/${m.max} HP${m.shield?" · 盾 "+m.shield:""}<small>${attackForecast(m,p.pos)}${m.weak?" · 虛弱 "+m.weak:""}${m.sigils?" · 符 "+m.sigils:""}</small></button>`;
  }).join("");
- const acting=g.phase==="enemy"?"怪物行動":playerName(player())+" 行動中";
+ const acting=g.phase==="enemy"?"怪物行動":lan?lan.turnLabel(player()):playerName(player())+" 行動中";
  const state=g.phase==="over"?"本趟結束 · 無人生還":`第 ${g.floor} 層 · 第 ${g.round} 輪 · ${acting}`;
  const atExit=p.pos===g.exit;
  const teamReady=g.players.every(w=>!active(w)||w.pos===g.exit);
@@ -2010,9 +2129,9 @@ function render(){
  const rescueable=g.players.some(w=>!w.escaped&&!w.hp&&!w.revived&&together(w.pos,p.pos));
  const pursuerNames=areas.flatMap(id=>monsters(id).filter(m=>m.pursuit===p.i).map(m=>m.name));
  $("app").innerHTML=`<div class="game">
- <section class="panel stack"><div class="row hud"><h2>${state}</h2><strong class="${g.evacuationExpired||(g.mystery>=48&&!g.bossStarted)?"danger":g.bossStarted?"amber":""}" role="status">${label}</strong></div>
+ <section class="panel stack"><h2>${state}</h2>
  ${g.evacuationExpired?'<small class="danger">撤離時限已到。搜刮與站台已封鎖，請返回出口。</small>':""}
- <div class="progress" aria-label="神祕值"><span style="width:${Math.min(100,g.mystery/48*100)}%"></span></div>
+ ${renderMysteryTimeline()}
  <div class="pills">${people}</div><div class="board" style="--cols:${right-left+1};--rows:${bottom-top+1}" aria-label="宅邸地圖">${tiles}<div class="board-doors" aria-hidden="true">${doorMarkers}</div></div>
  <small>已探索 ${explored.filter(id=>!hallCells.has(id)).length} 間房。能直接抵達的房間會記在本層地圖上。</small>
  <small>事件會顯示在已看得見的格子。${g.bossStarted?"神祕值以王戰開始時的數值為準。":"翻找或完成一次站台使用，神祕值＋1。"}</small>
@@ -2042,6 +2161,7 @@ function render(){
  <div class="scrolls">${hand||`<small>${g.modal?.scrollTarget?"等待選擇捲軸效果。":p.volleyPlayed?"本回合術式已結算。":"這把武器沒有裝入捲軸。"}</small>`}</div>
  ${p.hand.length?`<small>術式由左至右結算。依序點兩張可對調 · ${freeSwap?"下次免費":"1 Cost"}。</small>`:""}
  ${g.selected!==null?'<small class="amber">已選第 '+(g.selected+1)+' 張，點選另一張來對調。</small>':""}
+  ${p.damageBlocked?'<small class="amber">星火封門 · 本回合無法造成傷害。</small>':""}
  ${g.lastCast?`<p class="amber" role="status">上次出牌 · ${g.lastCast.detail}</p>`:""}
  </section>`:""}
  <section class="${showWeapon?"item-hand ":""}stack" aria-label="道具手牌"><div><h3>道具手牌</h3><small>戰鬥道具 ${battleHandSize(p)} / 4 · ${canUseBattleSupply(p)?"本輪尚可使用戰鬥道具":"本輪已用戰鬥道具"}</small></div>
@@ -2054,6 +2174,12 @@ function render(){
  on("[data-reroll]",el=>sendAction("reroll",Number(el.dataset.reroll)));
  on("[data-target]",el=>sendAction("target",Number(el.dataset.target)));
  on("[data-supply]",el=>sendAction("supply",Number(el.dataset.supply)));
+ on("[data-mystery-detail]",el=>{
+  const detail=$("mystery-event-detail"),open=el.getAttribute("aria-pressed")==="false";
+  document.querySelectorAll("[data-mystery-detail]").forEach(tick=>tick.setAttribute("aria-pressed",String(tick===el&&open)));
+  detail.hidden=!open;
+  detail.textContent=open?el.dataset.mysteryDetail:"";
+ });
  $("movement").onclick=()=>sendAction("movement");
  on("[data-room]",el=>sendAction("inspect-room",el.dataset.room));
  on("[data-inspect-move]",el=>sendAction("inspect-move",el.dataset.inspectMove));
@@ -2204,8 +2330,10 @@ function overlay(html,label){
  $("app").insertAdjacentHTML("beforeend",`<div class="overlay"><div class="panel stack" role="dialog" aria-modal="true"${label?` aria-label="${label}"`:""}>${html}</div></div>`);
  document.querySelector(".overlay button")?.focus();
 }
-$("reset").onclick=()=>{if(!g||window.confirm("結束這一局並回到選角？"))boot();};
-boot();
+if(!lan){
+ $("reset").onclick=()=>{if(!g||window.confirm("結束這一局並回到選角？"))boot();};
+ boot();
+}
 </script>
 </body>
 </html>
