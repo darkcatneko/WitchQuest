@@ -18,7 +18,6 @@
   .card.active{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
   .card.target{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
   .card.dead{opacity:.35}
-  .enemy{cursor:pointer}
   .name{font-weight:700}
   .small{font-size:12.5px;color:var(--dim)}
   .intent{margin-top:4px;font-size:13px;color:#ffb3a8}
@@ -97,14 +96,15 @@ const RULE={
   white:{name:'混色',text:'基礎 '+TUNE.white+'，牌列中每有一種顏色 +1（隊友餘韻的顏色也算）'}
 };
 const TYPE={
-  atk:{name:'擊',text:'對目標造成等於數值的傷害'},
+  atk:{name:'擊',text:'對隨機一名敵人造成等於數值的傷害'},
+  aoe:{name:'波',text:'對所有敵人各造成數值一半（無條件進位）的傷害'},
   def:{name:'盾',text:'自己得到等於數值的盾'},
   aid:{name:'援',text:'被敵人預告鎖定的隊友得到等於數值的盾（沒有則給最虛弱的隊友）'}
 };
 const B={};
 COLORS.forEach(c=>Object.keys(TYPE).forEach(t=>{B[c+'_'+t]={name:COLOR_NAME[c]+TYPE[t].name,color:c,type:t,text:TYPE[t].text+'。'+COLOR_NAME[c]+'色'+RULE[c].name+'：'+RULE[c].text};}));
-B.tag={name:'貼符牌',color:'none',type:'tag',text:'無色。依目標現有符數造成傷害，再貼 1 符（符全隊共用）'};
-B.burst={name:'引爆牌',color:'none',type:'burst',text:'無色。每張符 3 傷並清除所有符；沒有符時 1 傷'};
+B.tag={name:'貼符牌',color:'none',type:'tag',text:'無色。隨機一名敵人：依它現有符數造成傷害，再貼 1 符（符全隊共用）'};
+B.burst={name:'引爆牌',color:'none',type:'burst',text:'無色。隨機一名帶符的敵人：每張符 3 傷並清除它的符；沒有敵人帶符時對隨機敵人 1 傷'};
 B.mend={name:'癒牌',color:'none',type:'mend',text:'無色。生命比例最低的同伴（含自己）回 2'};
 function zero(){const z={};COLORS.forEach(k=>z[k]=0);return z;}
 function chLab(e){return e.ch<0?'全黃':'第 '+(e.ch+1)+' 格';}
@@ -137,22 +137,22 @@ function repLab(e){return e.rep===2?'（迴響）':e.rep?'（連打）':'';}
 
 const CLASSES={
   witch:{name:'魔女',desc:'紅色共鳴加藍色奇偶。紅牌越多越痛，藍牌要湊成雙數。',skill:{name:'重新詠唱',text:'每場戰鬥第一次換牌不花 Cost'},mods:['amp1','red3'],
-    deck:['red_atk','red_atk','red_atk','red_def','red_def','blue_atk','blue_atk','blue_def','blue_def','purple_atk','purple_atk','white_atk']},
+    deck:['red_atk','red_atk','red_aoe','red_def','red_def','blue_atk','blue_atk','blue_def','blue_def','purple_atk','purple_atk','white_atk']},
   warlock:{name:'術士',desc:'黃色全黃加紫色相鄰，另帶無色的符。黃牌單張很弱，整列全黃才爆發。',skill:{name:'先手符',text:'每場戰鬥開始時，所有敵人帶 1 張符'},mods:['hot2','twin6'],
-    deck:['yellow_atk','yellow_atk','yellow_atk','yellow_atk','yellow_def','yellow_def','yellow_def','purple_atk','purple_def','purple_def','tag','burst']},
+    deck:['yellow_atk','yellow_atk','yellow_atk','yellow_aoe','yellow_def','yellow_def','yellow_def','purple_atk','purple_def','purple_def','tag','burst']},
   miko:{name:'巫女',desc:'綠色位置加白色混色。靠對調把綠牌送到後面的格，並用多種顏色養白牌。',skill:{name:'護持',text:'出牌時每點沒用完的 Cost，也讓其他隊友各得 1 盾'},mods:['smooth','blue4'],
-    deck:['green_atk','green_atk','green_atk','green_atk','green_def','blue_def','blue_def','white_atk','white_atk','white_def','white_aid','mend']}
+    deck:['green_atk','green_atk','green_atk','green_aoe','green_def','blue_def','blue_def','white_atk','white_atk','white_def','white_aid','mend']}
 };
 
 const FIGHTS=[
   {name:'走廊的櫃妖',enemies:[
-    {name:'櫃妖甲',hp:40,pat:[{atk:15},{atk:9,all:true}]},
-    {name:'櫃妖乙',hp:40,off:1,pat:[{atk:15},{atk:9,all:true}]}]},
+    {name:'櫃妖甲',hp:35,pat:[{atk:15},{atk:9,all:true}]},
+    {name:'櫃妖乙',hp:35,off:1,pat:[{atk:15},{atk:9,all:true}]}]},
   {name:'搬運偶與鬼火',enemies:[
-    {name:'搬運偶',hp:75,pat:[{atk:22},{atk:11,block:16}]},
-    {name:'鬼火',hp:31,resist:{mode:'minus',color:'red',amt:2},pat:[{atk:6,all:true}]}]},
+    {name:'搬運偶',hp:66,pat:[{atk:22},{atk:11,block:16}]},
+    {name:'鬼火',hp:27,resist:{mode:'minus',color:'red',amt:2},pat:[{atk:6,all:true}]}]},
   {name:'守燈夫人',enemies:[
-    {name:'守燈夫人',hp:166,rot:true,pat:[{atk:15,all:true},{atk:25},{atk:0,block:21,charge:10}]}]}
+    {name:'守燈夫人',hp:154,rot:true,pat:[{atk:15,all:true},{atk:25},{atk:0,block:21,charge:10}]}]}
 ];
 const START_HP=24, TURN_COST=3, RESONANCE_CAP=1, MAX_MODS=5, MIN_DECK=8;
 
@@ -321,10 +321,11 @@ function chant(S){
   nextTurn(S);
   return true;
 }
-function setTarget(S,i){if(S.phase==='turn'&&S.enemies[i]&&alive(S.enemies[i])&&S.target!==i){S.target=i;S.tgtChanged=true;}}
-function tgt(S,ti){const e=S.enemies[ti];return(e&&alive(e))?e:(S.enemies.find(alive)||null);}
-function applyDmg(S,ti,n,color,total){
-  const e=tgt(S,ti);if(!e)return'沒有目標';
+function setTarget(){}
+// 攻擊目標一律隨機：從還活著的敵人裡抽一個
+function pick(S,ok){const a=S.enemies.filter(e=>alive(e)&&(!ok||ok(e)));if(!a.length)return null;return a.length===1?a[0]:a[Math.floor(rnd(S)*a.length)];}
+function applyDmg(S,e,n,color,total){
+  if(!e)return'沒有目標';
   let note='';
   if(e.resist&&color&&e.resist.color===color){
     if(e.resist.mode==='minus'){n=Math.max(0,n-e.resist.amt);note='（抗'+COLOR_NAME[color]+'）';}
@@ -334,7 +335,9 @@ function applyDmg(S,ti,n,color,total){
   const d=Math.min(e.hp,n-blk);e.hp-=d;total.dmg+=d;
   return e.name+' '+d+' 傷'+(blk?'（擋 '+blk+'）':'')+note+(e.hp<=0?' → 擊倒':'');
 }
-function fireAll(S,pi,ti){
+// plan=true：只算預估，不抽目標也不改敵人（敵人多於一名時，出牌前不知道會打到誰）
+function fireAll(S,pi,planArg){
+  const plan=!!planArg&&S.enemies.filter(alive).length>1;
   const p=S.players[pi],cnt=counts(S,pi),ev=[],total={dmg:0,shield:0,barrier:0,heal:0};
   const order=[];
   for(let i=0;i<p.cyl.length;i++){if(!p.cyl[i])continue;const reps=slotHas(p,'twin6',i)?2:1;for(let r=0;r<reps;r++)order.push([i,r]);}
@@ -345,7 +348,10 @@ function fireAll(S,pi,ti){
     {
       const out=[],nt=[],t0=Object.assign({},total),hot=slotHas(p,'hot2',i)?3:0;
       const c={cnt,prev:i>0?colorsOf(p,i-1):[],
-        dmg(n){out.push(applyDmg(S,ti,n*m+hot,b.color,total));},
+        dmg(n){const v=n*m+hot;if(plan){total.dmg+=v;out.push('隨機敵人 '+v+' 傷');}else out.push(applyDmg(S,pick(S),v,b.color,total));},
+        all(n){const v=Math.ceil(n/2)*m+hot,es=S.enemies.filter(alive);
+          if(plan){total.dmg+=v*es.length;out.push('全體敵人各 '+v+' 傷');}
+          else if(!es.length)out.push('沒有目標');else es.forEach(e=>out.push(applyDmg(S,e,v,b.color,total)));},
         shield(n){p.shield+=n*m;total.shield+=n*m;out.push('自己 +'+n*m+' 盾');},
         barrier(n){p.barrier+=n*m;total.barrier+=n*m;out.push('自己 +'+n*m+' 結界');},
         heal(n){
@@ -359,34 +365,38 @@ function fireAll(S,pi,ti){
           const q=S.players[qi];q.shield+=n*m;total.shield+=n*m;out.push(q.name+' +'+n*m+' 盾');
         },
         tag(n){
-          const e=tgt(S,ti);if(!e){out.push('沒有目標');return;}
-          if(e.tal>0)out.push(applyDmg(S,ti,e.tal*m+hot,b.color,total));
-          const e2=tgt(S,ti);if(e2){e2.tal+=n*m;nt.push('符+'+n*m);out.push(e2.name+' 符 '+e2.tal);}
+          if(plan){out.push('隨機敵人：依符數造成傷害，再貼 '+n*m+' 符');return;}
+          const e=pick(S);if(!e){out.push('沒有目標');return;}
+          if(e.tal>0)out.push(applyDmg(S,e,e.tal*m+hot,b.color,total));
+          if(alive(e)){e.tal+=n*m;nt.push('符+'+n*m);out.push(e.name+' 符 '+e.tal);}
         },
         burst(n){
-          const e=tgt(S,ti);if(!e){out.push('沒有目標');return;}
-          if(e.tal>0){const t=e.tal;e.tal=0;out.push('引爆 '+t+' 符：'+applyDmg(S,ti,n*t*m+hot,b.color,total));}
-          else out.push(applyDmg(S,ti,1*m+hot,b.color,total));
+          if(plan){out.push('隨機帶符的敵人：每張符 '+n*m+' 傷並清除');return;}
+          const e=pick(S,x=>x.tal>0)||pick(S);if(!e){out.push('沒有目標');return;}
+          if(e.tal>0){const t=e.tal;e.tal=0;out.push('引爆 '+t+' 符：'+applyDmg(S,e,n*t*m+hot,b.color,total));}
+          else out.push(applyDmg(S,e,1*m+hot,b.color,total));
         },
-        sap(n){const e=tgt(S,ti);if(!e){out.push('沒有目標');return;}e.sap+=n*m;nt.push('敵攻-'+n*m);out.push(e.name+' 本輪攻擊 -'+n*m);}
+        sap(n){const e=pick(S);if(!e){out.push('沒有目標');return;}e.sap+=n*m;nt.push('敵攻-'+n*m);out.push(e.name+' 本輪攻擊 -'+n*m);}
       };
       const v=valueOf(S,pi,i,cnt);
-      if(b.type==='atk')c.dmg(v);else if(b.type==='def')c.shield(v);else if(b.type==='aid')c.guard(v);
+      if(b.type==='atk')c.dmg(v);else if(b.type==='aoe')c.all(v);else if(b.type==='def')c.shield(v);else if(b.type==='aid')c.guard(v);
       else if(b.type==='tag')c.tag(1);else if(b.type==='burst')c.burst(3);else if(b.type==='mend')c.heal(2);
       ev.push({ch:i,id,nm:b.name,col:b.color,rep:r,text:out.join('；'),nt,d:{dmg:total.dmg-t0.dmg,shield:total.shield-t0.shield,barrier:total.barrier-t0.barrier,heal:total.heal-t0.heal},st:S.enemies.map(e=>[e.hp,e.block,e.tal])});
     }
   }
   if(cnt.full){
-    const t0=Object.assign({},total),txt=applyDmg(S,ti,TUNE.jackpot,'yellow',total);
+    const t0=Object.assign({},total);let txt;
+    if(plan){total.dmg+=TUNE.jackpot;txt='隨機敵人 '+TUNE.jackpot+' 傷';}else txt=applyDmg(S,pick(S),TUNE.jackpot,'yellow',total);
     ev.push({ch:-1,id:'yellow_atk',nm:'全黃爆發',col:'yellow',rep:0,text:txt,nt:[],d:{dmg:total.dmg-t0.dmg,shield:0,barrier:0,heal:0},st:S.enemies.map(e=>[e.hp,e.block,e.tal])});
   }
-  return{ev,total,cnt};
+  return{ev,total,cnt,plan};
 }
-function preview(S){const P=clone(S);return fireAll(P,P.turn,P.target);}
+function preview(S){const P=clone(S);return fireAll(P,P.turn,true);}
+function previewReal(S){const P=clone(S);return fireAll(P,P.turn,false);}
 function fire(S){
   if(S.phase!=='turn')return;
   const pi=S.turn,p=S.players[pi],own=ownCounts(p);
-  const res=fireAll(S,pi,S.target);
+  const res=fireAll(S,pi,false);
   const left=leftoverShield(S,pi);
   S.afterglow[pi]=own;
   S.metrics.push({fight:S.fight+1,round:S.round,player:pi,cls:p.cls,ms:Date.now()-S.t0,spins:S.spins,swaps:S.swaps,reloads:S.reloads,chant:false,charged:!!p.charged,costLeft:S.cost,
@@ -439,7 +449,7 @@ function nextReward(S){const n=S.rw.pi+1;if(n<S.players.length)S.rw=makeReward(S
 function pickBullet(S,id){if(S.phase!=='reward'||S.rw.step!=='bullet')return;if(id&&S.rw.bullets.includes(id))S.players[S.rw.pi].deck.push(id);nextReward(S);}
 function removeBullet(S,idx){if(S.phase!=='reward'||S.rw.step!=='bullet')return;const d=S.players[S.rw.pi].deck;if(d.length>MIN_DECK&&idx>=0&&idx<d.length){d.splice(idx,1);nextReward(S);}}
 
-if(typeof module!=='undefined')module.exports={B,RULE,TYPE,MODS,CLASSES,FIGHTS,newGame,exchange,canExchange,capOf,modCh,swap,canSwap,setTarget,fire,preview,pickMod,pickBullet,removeBullet,clone,counts,ownCounts,resonanceOf,alive,exCost,swapCost,isActive,neighbors,valueOf,reloadAll,canReload,chant,canChant,TUNE};
+if(typeof module!=='undefined')module.exports={B,RULE,TYPE,MODS,CLASSES,FIGHTS,newGame,previewReal,pick,exchange,canExchange,capOf,modCh,swap,canSwap,setTarget,fire,preview,pickMod,pickBullet,removeBullet,clone,counts,ownCounts,resonanceOf,alive,exCost,swapCost,isActive,neighbors,valueOf,reloadAll,canReload,chant,canChant,TUNE};
 
 /* ============ 介面 ============ */
 if(typeof document!=='undefined'){
@@ -468,13 +478,12 @@ if(typeof document!=='undefined'){
     },
     sel(i){if(anim){skip=true;return;}if(pick){pick=false;sel=null;if(S.players[S.turn].cyl[i])swap(S,i);render();return;}if(sel!==null&&sel!==i&&canExchange(S)&&S.players[S.turn].cyl[i]&&S.players[S.turn].cyl[sel]){ui.exchange(sel,i);return;}sel=(sel===i?null:i);render();},
     swap(){if(anim||!canSwap(S))return;if(sel!==null){swap(S,sel);sel=null;pick=false;}else pick=!pick;render();},
-    target(i){if(anim)return;setTarget(S,i);render();},
     fire(){
       if(anim)return;
       const L=document.querySelector('.bullets'),tk=document.getElementById('ticker');
       if(still||!L){fire(S);sel=null;render();return;}
       anim=true;skip=false;sel=null;pick=false;
-      const pv=preview(S),who=S.players[S.turn];let k=0,sum=0;
+      const pv=previewReal(S),who=S.players[S.turn];let k=0,sum=0;
       const done=()=>{fire(S);anim=false;render();};
       const step=()=>{
         if(skip||k>=pv.ev.length){done();return;}
@@ -505,7 +514,7 @@ if(typeof document!=='undefined'){
   function clsDesc(k){const c=CLASSES[k];return c.desc+'<br><b style="color:var(--gold)">技能・'+c.skill.name+'</b>　'+c.skill.text+'<br>起始改造：'+c.mods.map(m=>MODS[m].name+'（'+MODS[m].text+'）').join('、');}
   function viewSetup(){
     let h='<h1>魔女考驗｜卡牌戰鬥原型</h1><div class="panel"><h2>規則</h2><div class="hint">'+
-      '每回合自動抽滿裝填上限的卡牌（起始 '+BASE_CAP+' 張，可用改造提升），隨機排成一列，只能一次全部打出（由左到右）。出牌前有 3 Cost：對調（自選兩張交換位置）或換牌（換掉一張）各花 1，全部重抽（整列全換）花 '+TUNE.reloadCost+'，沒用完的 Cost 每點變成 1 盾。也可以選擇詠唱：這回合不打出，下回合 Cost +'+TUNE.chantCost+'、有色卡牌數值 ×'+TUNE.chantMul+'（無條件進位，不能連續詠唱）。'+
+      '每回合自動抽滿裝填上限的卡牌（起始 '+BASE_CAP+' 張，可用改造提升），隨機排成一列，只能一次全部打出（由左到右）。攻擊牌不能選目標：每張各自隨機打一名敵人，「波」類卡牌則打全體。出牌前有 3 Cost：對調（自選兩張交換位置）或換牌（換掉一張）各花 1，全部重抽（整列全換）花 '+TUNE.reloadCost+'，沒用完的 Cost 每點變成 1 盾。也可以選擇詠唱：這回合不打出，下回合 Cost +'+TUNE.chantCost+'、有色卡牌數值 ×'+TUNE.chantMul+'（無條件進位，不能連續詠唱）。'+
       '位置效果屬於法杖的改造；卡牌的顏色代表機制（紅共鳴、藍奇偶、黃全黃、紫相鄰、綠位置、白混色）。隊友上次打出的顏色會留下餘韻，計入你的紅牌數量與白牌的顏色種類（每位隊友每色最多算 1 張，不影響藍牌的奇偶）。敵人在全隊行動後出手，盾在每輪開始時清除。每場戰鬥第 '+(TUNE.rageRound+1)+' 輪起，敵人攻擊每輪 +'+TUNE.rageStep+'（宅邸躁動）。</div></div>';
     h+='<div class="panel"><h2>開局設定</h2><p>人數 <select onchange="ui.setN(this.value)">'+[2,3].map(n=>'<option'+(n===setup.n?' selected':'')+'>'+n+'</option>').join('')+'</select></p>';
     for(let i=0;i<setup.n;i++){
@@ -531,8 +540,8 @@ if(typeof document!=='undefined'){
   }
   function ehLine(e,hp,block,tal){return'生命 '+hp+' / '+e.maxHp+(block?'　格擋 '+block:'')+(tal?'　<span class="c-yellow">符 '+tal+'</span>':'');}
   function viewEnemies(){
-    return'<div class="row">'+S.enemies.map((e,i)=>'<div id="ec'+i+'" class="card enemy'+(alive(e)?'':' dead')+(S.phase==='turn'&&i===S.target&&alive(e)?' target':'')+'" onclick="ui.target('+i+')">'+
-      '<div class="name">'+e.name+(S.phase==='turn'&&i===S.target&&alive(e)?' ◎目標':'')+'</div>'+
+    return'<div class="row">'+S.enemies.map((e,i)=>'<div id="ec'+i+'" class="card enemy'+(alive(e)?'':' dead')+'">'+
+      '<div class="name">'+e.name+'</div>'+
       '<div id="eh'+i+'" data-hp="'+e.hp+'">'+ehLine(e,e.hp,e.block,e.tal)+'</div>'+
       (e.resist?'<div class="small">'+ctag(e.resist.color)+(e.resist.mode==='minus'?'牌傷害 -'+e.resist.amt:'牌傷害減半（本輪）')+'</div>':'')+
       (alive(e)?'<div class="intent">預告：'+intentText(e)+'</div>':'')+'</div>').join('')+'</div>';
@@ -553,7 +562,8 @@ if(typeof document!=='undefined'){
     const a={dmg:0,shield:0,barrier:0,heal:0},nt=[];
     pv.ev.forEach(e=>{if(e.ch===i){for(const k in a)a[k]+=e.d[k];e.nt.forEach(x=>nt.push(x));}});
     const r=[];
-    if(a.dmg>0||B[id].type==='atk')r.push(a.dmg+' 傷');
+    if(B[id].type==='aoe'){const m=pv.ev.find(e=>e.ch===i&&/各 (\d+) 傷/.test(e.text));r.push(m?'全體各 '+m.text.match(/各 (\d+) 傷/)[1]:'全體 '+a.dmg+' 傷');}
+    else if(a.dmg>0||B[id].type==='atk')r.push(a.dmg+' 傷');
     if(a.shield)r.push('+'+a.shield+' 盾');
     if(a.barrier)r.push('+'+a.barrier+' 界');
     if(a.heal)r.push('回 '+a.heal);
@@ -580,10 +590,10 @@ if(typeof document!=='undefined'){
       '<div class="btns"><button onclick="ui.reload()" '+(canReload(S)?'':'disabled')+' title="把整列全部退掉，重新隨機抽滿">全部重抽（'+TUNE.reloadCost+'）</button></div>'+
       '<div class="btns"><button class="fire" onclick="ui.fire()">全部打出</button><button class="chant" onclick="ui.chant()" '+(canChant(S)?'':'disabled')+' title="這回合不打出。下回合 Cost +'+TUNE.chantCost+'，有色卡牌數值 ×'+chantMulOf(p)+'">詠唱</button></div>'+
       (p.charged?'<div class="buff" style="text-align:center">詠唱加持中：本回合 Cost +'+TUNE.chantCost+'，有色卡牌數值 ×'+chantMulOf(p)+'（已算進牌列中數字）</div>':'<div class="small" style="text-align:center">詠唱：這回合不打出，下回合 Cost +'+TUNE.chantCost+'、有色卡牌數值 ×'+chantMulOf(p)+'</div>')+
-      '<div class="small" style="text-align:center">剩餘 Cost '+S.cost+'　沒用完的每點變成 '+lp+' 盾。按「換牌」再點一張牌就會換掉它，點敵人可換目標。</div></div>';
+      '<div class="small" style="text-align:center">剩餘 Cost '+S.cost+'　沒用完的每點變成 '+lp+' 盾。按「換牌」再點一張牌就會換掉它。攻擊目標隨機，出牌後才知道。</div></div>';
     h+='<div class="panel"><h2>'+p.name+' 的打出預覽</h2><div class="small">牌列顏色：'+(COLORS.filter(k=>own[k]||res[k]).map(k=>'<span class="c-'+k+'">'+COLOR_NAME[k]+' '+own[k]+(res[k]?'+'+res[k]:'')+(k==='blue'&&own[k]?(own[k]%2===0?'（雙數）':'（單數）'):'')+(k==='yellow'&&pv.cnt.full?'（全黃）':'')+'</span>').join('　')||'無')+(S.opts.resonance?'　＋後為隊友餘韻':'')+'</div>'+
       '<table>'+pv.ev.map(e=>'<tr><td style="white-space:nowrap">'+chLab(e)+''+repLab(e)+'</td><td style="white-space:nowrap" class="c-'+e.col+'">'+e.nm+'</td><td>'+e.text+'</td></tr>').join('')+'</table>'+
-      '<p class="sum">合計：'+pv.total.dmg+' 傷　'+(pv.total.shield+S.cost*lp)+' 盾　'+pv.total.barrier+' 結界'+(pv.total.heal?'　回 '+pv.total.heal:'')+'</p>'+
+      '<p class="sum">合計：'+(pv.plan?'最多 ':'')+pv.total.dmg+' 傷　'+(pv.total.shield+S.cost*lp)+' 盾　'+pv.total.barrier+' 結界'+(pv.total.heal?'　回 '+pv.total.heal:'')+'</p>'+(pv.plan?'<div class="small">每張攻擊牌各自隨機選一名敵人，實際傷害會受抗性、格擋與溢傷影響；符的傷害不計入預估。</div>':'')+
       '<div class="small">'+p.cyl.filter(Boolean).map(id=>B[id].name+'：'+B[id].text).filter((v,i,a)=>a.indexOf(v)===i).join('<br>')+'</div></div></div>';
     return h;
   }
@@ -610,7 +620,7 @@ if(typeof document!=='undefined'){
     const rows=S.players.map((p,i)=>{
       const m=S.metrics.filter(x=>x.player===i),n=m.length||1,avg=f=>(m.reduce((a,x)=>a+f(x),0)/n);
       return'<tr><td>'+p.name+'</td><td>'+m.length+'</td><td>'+(avg(x=>x.ms)/1000).toFixed(1)+' 秒</td><td>'+avg(x=>x.spins).toFixed(2)+'</td><td>'+avg(x=>x.swaps).toFixed(2)+'</td><td>'+avg(x=>x.reloads||0).toFixed(2)+'</td><td>'+m.filter(x=>x.chant).length+'</td><td>'+
-        Math.round(100*m.filter(x=>x.spins+x.swaps+(x.reloads||0)===0&&!x.chant&&!x.targetChanged).length/n)+'%</td><td>'+avg(x=>x.costLeft).toFixed(2)+'</td><td>'+avg(x=>x.dmg).toFixed(1)+'</td></tr>';}).join('');
+        Math.round(100*m.filter(x=>x.spins+x.swaps+(x.reloads||0)===0&&!x.chant).length/n)+'%</td><td>'+avg(x=>x.costLeft).toFixed(2)+'</td><td>'+avg(x=>x.dmg).toFixed(1)+'</td></tr>';}).join('');
     return'<div class="panel"><h2>'+(S.phase==='won'?'守燈夫人倒下，通關。':'全隊倒地，止步第 '+(S.fight+1)+' 戰。')+'</h2>'+
       '<p class="hint">要觀察的是：玩家出牌前有沒有停下來想。「直接出牌比例」太高代表介入動作不夠有吸引力。</p>'+
       '<table><tr><th>玩家</th><th>回合數</th><th>平均決策時間</th><th>每回合對調</th><th>每回合換牌</th><th>每回合全換</th><th>詠唱次數</th><th>直接出牌比例</th><th>平均剩餘 Cost</th><th>平均傷害</th></tr>'+rows+'</table>'+
