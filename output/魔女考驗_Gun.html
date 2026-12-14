@@ -14,9 +14,9 @@
 .door-marker{place-self:center;display:grid;place-items:center;width:20px;height:20px;border-radius:5px;border:1px solid currentColor;color:var(--amber);background:#18221a}
 .door-marker.vertical svg{transform:rotate(90deg)}
 .door-marker.locked{border-style:dashed}.door-marker.reverse svg{transform:rotate(180deg)}.door-marker.vertical.reverse svg{transform:rotate(-90deg)}
+.door-marker.rubble{background:#5a3327;color:#ffe0a5;border-color:#f4ae78;font-weight:700}
 .player-slot{padding:7px 9px;border:1px solid var(--line);border-radius:7px;text-align:left}
-.player-slot:disabled{opacity:1}.player-slot.current{outline:1px solid var(--green)}
-.player-slot[aria-pressed="true"]{background:#435738;border-color:var(--green)}
+.player-slot.current{outline:1px solid var(--green)}
 .received{box-shadow:inset 0 -2px var(--amber)}.turn-label{color:var(--green);font-weight:700}
 .tile.has-event:disabled{opacity:.9}.tile .event-mark{color:var(--amber);font-weight:700}
 .tile.inspected{outline:2px solid var(--amber);outline-offset:-4px}
@@ -62,7 +62,7 @@ const weaponSpecs={
  黃銅光杖:{role:"魔女",loot:true,perk:"swap",effect:"每場戰鬥第一次對調免費。"},
  灰釉枝杖:{role:"魔女",loot:true,perk:"delayedShield",effect:"每場戰鬥第一次排定蓄發傷害時得 3 盾。"},
  初階術士手套:{role:"術士",perk:"starterSigil",effect:"接戰時讓敵人先帶 1 符。"},
- 朱砂半指套:{role:"術士",loot:true,perk:"markShield",effect:"每場戰鬥首次對原有 0 符的敵人貼符時得 3 盾。"},
+ 朱砂半指套:{role:"術士",loot:true,perk:"markShield",effect:"每個自己的回合第一次貼符時得 3 盾。"},
  灰盒指虎:{role:"術士",loot:true,perk:"blastShield",effect:"每場戰鬥第一次引爆符時得 4 盾。"},
  靈扇:{role:"巫女",effect:"巫女的基礎武器。"},
  白檀摺扇:{role:"巫女",loot:true,perk:"summonShield",effect:"每場戰鬥召喚第一個式神時得 3 盾。"},
@@ -82,12 +82,11 @@ const searchRelics=Object.keys(relics).filter(name=>relics[name].source==="翻�
 const cards={
  bolt:["魔力放出",1,"造成 4 傷害","hit",4],ward:["結界術",1,"獲得 3 護盾","shield",3],
  fire:["火球術",1,"下個自己的回合開始時造成 10 傷害","fire",10],
- chant:["增幅詠唱",1,"本組術式的傷害、護盾與治療數值 ×1.5","chant",0],
+ chant:["增幅詠唱",1,"本組術式的傷害、護盾與治療數值 ×1.5","chant",1.5],
  hex:["虛弱符",1,"加 1 層虛弱，再按現有符數造成傷害並貼 1 符","hex",1],
  ignite:["引爆符",1,"引爆目標全部符，每符打 5，再貼 1 符","ignite",5],
  paperSpirit:["式神·紙人",1,"召喚 1 個紙人，下個自己的回合起每回合打 1","paperSpirit",1],
  spiritOrder:["式神·令",1,"讓自己場上所有式神立即各攻擊一次","spiritOrder",1],
- ash:["黑灰",0,"結算時沒有術式效果。可重抽此欄。","ash",0],
  arc:["短弧電矢",1,"打 6","hit",6,"白","魔女"],crystal:["晶塵盾",1,"得 4 盾","shield",4,"白","魔女"],
  magma:["熔岩長槍",2,"打 14","hit",14,"藍","魔女"],ring:["焦土之環",2,"打全房 6，得 3 盾","ring",6,"藍","魔女"],
  meteor:["落星術",3,"打 16，其餘怪物各受 6","meteor",16,"金","魔女"],
@@ -101,7 +100,7 @@ const cards={
  feast:["暖燈祭",2,"指定一名同格玩家回 4","heal",4,"藍","巫女"],
  offering:["稻荷供品",2,"無式神時召喚 1 個紙人；已有式神則立即各攻擊一次","offering",1,"金","巫女"],
  blade:["瓷片飛刃",1,"打 6","hit",6,"白","無色"],bandage:["應急繃帶",1,"指定一名同格玩家回 3 血","heal",3,"白","無色"],
- salt:["銀鹽罐",1,"同格怪物各受 3","area",3,"白","無色"],tonic:["強心藥",2,"指定一名同格玩家回 6 血","heal",6,"藍","無色"],
+ salt:["銀鹽罐",1,"同格怪物各受 3","area",3,"白","無色"],
  trap:["獵獸夾",1,"打 4 並施加 1 層虛弱","trap",4,"藍","無色"],
  supply:["備用護命箱",2,"同格玩家各回 4 血、得 3 盾","supply",4,"金","無色"]
 };
@@ -151,7 +150,7 @@ const supplies={
  引路粉末:{timing:"探索",cost:1,description:"先進入已揭露且安全的走廊，再可多移動 1 格。遇敵停止。"},
  搜救號角:{timing:"探索",cost:2,description:"接一位相通門後的隊友，這次免攔截，兩人各得 2 盾。"},
  鐵匠的備件:{timing:"探索",cost:1,description:"再用一次同房本輪已使用的工作台。"},
- 除咒香:{timing:"探索",cost:1,description:"移除最多 2 張黑灰，或讓一名怪物停止追擊自己。"},
+ 清障楔:{timing:"探索",cost:0,description:"清除一扇相鄰門上的碎石，全隊都能正常通過。"},
  破封錘:{timing:"探索",cost:1,description:"熄滅同房鬼火，之後可移動 1 格。"},
  疏散信號彈:{timing:"探索",cost:2,description:"撤離或崩落時，自己與最多兩名同房隊友各可移動 1 格，免攔截。"}
 };
@@ -161,7 +160,7 @@ const battleHandSize=p=>p.bag.filter(item=>item.type==="supply"&&combatSupply(it
 const canUseBattleSupply=p=>p.usedSupplyRound!==g.round;
 const craftItems={
  stone:{name:"磨刻石",effect:"強化一張未強化的單體攻擊、護盾、治療或符牌。開花牌可反覆強化。"},
- bloom:{name:"附魔器・開花",effect:"給一張單體攻擊、護盾、治療或符牌附上開花，之後可以反覆用磨刻石或工作台強化。"}
+ bloom:{name:"附魔器・開花",effect:"給一張捲軸附上開花，之後可以反覆用磨刻石或工作台強化。"}
 };
 const baseCardId=id=>id?.split(/[+~]/,1)[0];
 const flowered=id=>id.includes("~");
@@ -176,20 +175,34 @@ const sigilUpgrades={
  grand:{step:0,text:(v,level)=>"引爆同格敵人的符，每層打 "+sigilBlastDamage("grand",level)+"，每隻怪再受 "+v+" 傷"},
  thunder:{step:0,text:(v,level)=>"打 "+v+"，再引爆目標最多 4 層符，每層打 "+sigilBlastDamage("thunder",level)}
 };
+const scrollUpgrades={
+ fire:{step:2,text:v=>"下個自己的回合開始時造成 "+v+" 傷害"},
+ chant:{step:.1,text:v=>"本組術式的傷害、護盾與治療數值 ×"+v},
+ ring:{step:2,text:v=>"打全房 "+v+"，得 3 盾"},
+ meteor:{step:2,text:v=>"打 "+v+"，其餘怪物各受 6"},
+ paperSpirit:{step:1,text:v=>"召喚 1 個紙人，下個自己的回合起每回合打 "+v},
+ spiritOrder:{step:1,text:v=>"讓自己場上所有式神立即各攻擊一次"+(v>1?"，每擊額外造成 "+(v-1)+" 傷害":"")},
+ bite:{step:2,text:(v,level,id)=>id==="bite"?"需要紙人。打 "+v+"，目標 ≤4 血時打 "+(v+2):"需要紙人。立即打 "+v},
+ offering:{step:1,text:v=>"無式神時召喚每擊打 "+v+" 的紙人。已有式神則各立即攻擊一次"+(v>1?"，每擊額外造成 "+(v-1)+" 傷害":"")},
+ area:{step:2,text:v=>"同格怪物各受 "+v+" 傷"},
+ trap:{step:2,text:v=>"打 "+v+" 並施加 1 層虛弱"},
+ supply:{step:2,text:v=>"同格玩家各回 "+v+" 血、得 3 盾"}
+};
 function cardSpec(id){
  if(!id||cards[id])return cards[id];
- const [name,cost,,kind,amount,rarity,family,encore]=cards[baseCardId(id)];
- const rule=sigilUpgrades[kind],level=upgradeLevel(id),v=amount+level*(rule?.step??2);
- const added=level*(rule?.step||2);
+ const base=baseCardId(id);
+ const [name,cost,,kind,amount,rarity,family,encore]=cards[base];
+ const rule=sigilUpgrades[kind]??scrollUpgrades[kind],level=upgradeLevel(id);
+ const v=Number((amount+level*(rule?.step??2)).toFixed(2));
+ const added=Number((level*(rule?.step||2)).toFixed(2));
  const label=flowered(id)?name+"〔開花"+(added?"＋"+added:"")+"〕":name+"＋";
- const description=rule?rule.text(v,level):kind==="hit"?"打 "+v:kind==="shield"?"得 "+v+" 盾":"指定一名同格玩家回 "+v+" 血";
+ const description=rule?rule.text(v,level,base):kind==="hit"?"打 "+v:kind==="shield"?"得 "+v+" 盾":"指定一名同格玩家回 "+v+" 血";
  return [label,cost,description,kind,v,rarity,family,encore];
 }
 const cardEffectText=card=>card[2];
 const attackCardKinds=new Set(["hit","fire","ignite","tagHit","grand","thunder","trap","area","ring","meteor","bite","offering","spiritOrder"]);
 function cardType(card){
  const kind=card[3];
- if(kind==="ash")return "狀態牌";
  return attackCardKinds.has(kind)?"攻擊牌":"技能牌";
 }
 let layout,rooms,edges,hallCells,hallGroups,areas,loc,currentMap;
@@ -220,13 +233,22 @@ function movement(from,to){
  if(locked&&locked[0]!==from)return "";
  return mapMovement(currentMap,from,to);
 }
+function travelDoor(from,to){
+ const direct=edges.find(edge=>hasDoor([edge],from,to));
+ return direct??edges.find(([a,b])=>(together(from,a)&&b===to)||(together(from,b)&&a===to));
+}
+function rubbleCost(from,to){
+ return movement(from,to)==="door"&&g.rubbleDoors.has(travelDoor(from,to))?1:0;
+}
 const knownMapTile=id=>hallCells.has(id)?g.visitedHalls.has(id):get(id).seen;
-function visibleMapTiles(p){
- const visible=new Set([p.pos]);
+function rememberMapFrontier(pos){
  for(const id of Object.keys(rooms)){
-  if(knownMapTile(id)||movement(p.pos,id)||get(id).scouted||(id===g.exit&&g.mystery>=36))visible.add(id);
+  const path=movement(pos,id);
+  if(path==="door"||path==="walk")g.discoveredTiles.add(id);
  }
- return visible;
+}
+function visibleMapTiles(p){
+ return new Set([...g.discoveredTiles,p.pos,...Object.keys(rooms).filter(knownMapTile)]);
 }
 function allReachable(map){
  const tiles=Object.keys(map.rooms);
@@ -461,13 +483,13 @@ function beginFloor(players,floor,foundRelics){
  loadMap(map);
  const tiles=Object.fromEntries(Object.entries(rooms).map(([id,v])=>[id,{name:v[0],left:v[1],spawn:v[2],m:[],loot:[],ambush:v[3]?1+Math.floor(Math.random()*v[1]):0,searches:0,station:v[4],seen:id==="A"||hallCells.has(id),lamp:0}]));
  g={map,tiles,players,floor,turn:players.findIndex(active),round:1,mystery:0,marks:new Set(),foundRelics,
-  openShortcuts:[],visitedHalls:new Set(),exit:rnd(Object.keys(rooms).filter(id=>id!=="A"&&!hallCells.has(id))),
-  log:[],selected:null,target:0,playerTarget:null,lastCast:null,modal:null,phase:"play",sealBroken:false,bossStarted:false,
+  openShortcuts:[],visitedHalls:new Set(),discoveredTiles:new Set(),rubbleDoors:new Set(),exit:rnd(Object.keys(rooms).filter(id=>id!=="A"&&!hallCells.has(id))),
+  log:[],selected:null,target:0,lastCast:null,modal:null,phase:"play",sealBroken:false,bossStarted:false,
   bossDead:false,evacuationEnds:null,evacuationExpired:false,nextEvacuationCollapse:null,collapse:[],nextCollapse:48,uid:0};
  log("第 "+floor+" 層生成完成。隊伍從玄關進場。");startTurn();render();
 }
 function weaponScrolls(p){return [...p.deck,...p.hand,...p.discard];}
-function occupySlots(p){return weaponScrolls(p).filter(id=>id!=="ash").length;}
+function occupySlots(p){return weaponScrolls(p).length;}
 function rollScrolls(p){
  p.deck=shuffle(weaponScrolls(p));p.hand=[];p.discard=[];
  while(p.hand.length<3&&p.deck.length)p.hand.push(p.deck.pop());
@@ -496,15 +518,16 @@ function syncBattle(p){
 }
 function startTurn(){
  const p=player();
- p.shield=0;p.cost=TURN_COST;p.freeItemReroll=false;p.freeItemSwap=false;p.volleyPlayed=false;
- g.selected=null;g.target=0;g.playerTarget=null;g.moveMode=false;g.inspectedRoom=null;g.phase="play";
+ rememberMapFrontier(p.pos);
+ p.shield=0;p.cost=TURN_COST;p.freeItemReroll=false;p.freeItemSwap=false;p.volleyPlayed=false;p.markShieldUsed=false;
+ g.selected=null;g.target=0;g.moveMode=false;g.inspectedRoom=null;g.phase="play";
  syncBattle(p);
  const fires=p.fires.splice(0);
  for(const fire of fires){
   const m=fire.target.hp>0?fire.target:monsters(fire.room)[0];
   if(m){log(p.role+"的火球術命中"+m.name+"。");hurtMonster(m,fire.damage);}
  }
- strikeSpirits(p,monsters(p.pos)[0],1,true);
+ strikeSpirits(p,monsters(p.pos)[0],{automatic:true});
  rollScrolls(p);
 }
 const monsterSpecs={
@@ -531,6 +554,17 @@ function preview(m){
  const [name,damage,area=false]=attacks[m.step%attacks.length];
  const bonus=m.name==="守燈夫人"?(g.mystery>=48?2:g.mystery>=42?1:g.mystery>=36?0:-1):0;
  return {name,dmg:Math.round((damage+bonus)*(m.weak?.7:1)),area};
+}
+function monsterTargets(m,room){
+ const allies=g.players.filter(p=>active(p)&&together(p.pos,room));
+ return {allies,primary:allies.find(p=>p.i===m.lock)??allies[0]};
+}
+function attackForecast(m,room){
+ if(m.ready>g.round)return "準備中";
+ const attack=preview(m);
+ const {primary}=monsterTargets(m,room);
+ const target=attack.area?"全體":primary?"單體 → "+playerName(primary):"單體 · 暫無目標";
+ return (m.caughtRound===g.round?"下輪預告 · ":"")+attack.name+" · "+attack.dmg+" 傷 · "+target;
 }
 function hurtMonster(m,n){
  if(m.hp<=0)return;
@@ -587,6 +621,7 @@ function increase(n){
 }
 function reveal(id,p){
  if(hallCells.has(id))g.visitedHalls.add(id);
+ rememberMapFrontier(id);
  const t=get(id);if(t.seen)return;
  t.seen=true;if(t.spawn)addMonster(id,t.spawn).lock=p.i;
  log(p.role+"揭露"+t.name+"。");increase(3);
@@ -672,21 +707,28 @@ function move(id,confirmDoor=false){
  const p=player(),kind=movement(p.pos,id);
  if(!active(p)||g.phase!=="play"||g.reaction||g.modal||!kind)return false;
  if(kind==="walk"&&!canExplore(p))return false;
- if(kind==="door"&&(!(g.moveMode||confirmDoor)||!pay(p,1)))return false;
+ if(kind==="door"&&(!(g.moveMode||confirmDoor)||p.cost<1+rubbleCost(p.pos,id)))return false;
  g.inspectedRoom=id;
- travel(p,id);return true;
+ return travel(p,id,{doorCost:1});
 }
-function travel(p,id,{skipIntercept=false,guard=0,done=render}={}){
- if(movement(p.pos,id)==="walk"){
-  p.pos=id;reveal(id,p);syncBattle(p);g.target=0;g.playerTarget=null;done();return;
+function travel(p,id,{doorCost=0,skipIntercept=false,guard=0,done=render}={}){
+ const kind=movement(p.pos,id);
+ if(!kind)return false;
+ if(kind==="walk"){
+  p.pos=id;reveal(id,p);syncBattle(p);g.target=0;done();return true;
  }
- g.moveMode=false;
  const from=p.pos;
+ const door=travelDoor(from,id);
+ const rubble=g.rubbleDoors.has(door);
+ if(!pay(p,doorCost+Number(rubble)))return false;
+ g.moveMode=false;
  const shortcut=lockedShortcut(from,id);
  const attackers=skipIntercept?[]:monsters(from).filter(m=>m.ready<=g.round&&m.last!==g.round&&(preview(m).area||m.lock===null||m.lock===p.i));
  const finish=()=>{
   if(active(p)){
    p.pos=id;
+   for(const endpoint of door)if(hallCells.has(endpoint))g.visitedHalls.add(endpoint);
+   if(rubble){g.rubbleDoors.delete(door);log(p.role+"多花 1 Cost 通過並清開碎石門。");}
    if(shortcut){g.openShortcuts.push(shortcut);log(p.role+"從內側打開了捷徑門，現在可以雙向通行。");}
    if(!g.players.some(w=>active(w)&&together(w.pos,from))){
     for(const m of monsters(from).filter(m=>m.ready<=g.round&&m.name!=="守燈夫人")){
@@ -696,7 +738,7 @@ function travel(p,id,{skipIntercept=false,guard=0,done=render}={}){
    }
    reveal(id,p);
   }
-  syncBattle(p);g.target=0;g.playerTarget=null;settle();done();
+  syncBattle(p);g.target=0;settle();done();
  };
  const next=()=>{const m=attackers.shift();if(!m||!active(p)){finish();return;}
   m.last=g.round;const attack=preview(m);
@@ -706,11 +748,15 @@ function travel(p,id,{skipIntercept=false,guard=0,done=render}={}){
   log(m.name+"攔截，"+attack.dmg+" 傷害。");affected(p,attack.dmg,next,true);
  };
  next();
+ return true;
 }
 function addSigil(m,count,p){
  for(let i=0;i<count&&m.hp>0;i++){
+  if(weaponSpecs[p.weapon.name].perk==="markShield"&&!p.markShieldUsed){
+   p.markShieldUsed=true;p.shield+=3;
+   log(p.role+"觸發"+p.weapon.name+"，獲得 3 護盾。");
+  }
   if(m.sigils)hurtMonster(m,m.sigils);
-  else if(triggerWeapon(p,"markShield"))p.shield+=3;
   m.sigils++;
   log(m.name+"現在有 "+m.sigils+" 符。");
  }
@@ -730,34 +776,47 @@ function summonSpirit(p,damage){
  if(triggerWeapon(p,"summonShield"))p.shield+=3;
  if(useRoundRelic(p,"守門鈴"))p.shield+=2;
 }
-function strikeSpirits(p,target,multiplier=1,automatic=false){
+function strikeSpirits(p,target,{multiplier=1,automatic=false,extraDamage=0}={}){
  for(const damage of p.battle?.spirits??[]){
   const m=target?.hp>0?target:monsters(p.pos)[0];
   if(!m)break;
   log(p.role+"的紙人攻擊"+m.name+"。");
   const bonus=automatic&&triggerWeapon(p,"autoStrike")?2:0;
-  hurtMonster(m,damage*multiplier+bonus);
+  hurtMonster(m,(damage+extraDamage)*multiplier+bonus);
  }
 }
 function playScrolls(){
  const p=player();
  if(!p.hand.length||p.volleyPlayed)return false;
  p.volleyPlayed=true;
+ g.selected=null;g.moveMode=false;
  const scrolls=p.hand.splice(0);
- const multiplier=1.5**scrolls.filter(id=>cardSpec(id)[3]==="chant").length;
- let target=monsters(p.pos)[g.target];
- for(const id of scrolls){
+ const multiplier=scrolls.reduce((total,id)=>{
+  const card=cardSpec(id);
+  return card[3]==="chant"?total*card[4]:total;
+ },1);
+ resolveScrolls(p,scrolls,multiplier,monsters(p.pos)[g.target],0);
+ return true;
+}
+function resolveScrolls(p,scrolls,multiplier,target,start){
+ for(let index=start;index<scrolls.length;index++){
+  const id=scrolls[index];
   const [name,,,kind,n]=cardSpec(id);
   const list=monsters(p.pos);
   target=target?.hp>0?target:list[0];
   const m=target;
-  const ally=canTargetPlayer(p,g.players[g.playerTarget])?g.players[g.playerTarget]:p;
   const allies=g.players.filter(w=>canTargetPlayer(p,w));
-  const v=n*multiplier;
+  const v=Number((n*multiplier).toFixed(8));
+  if(targetsPlayer(kind)){
+   g.modal={scrollTarget:{name,position:index+1,total:scrolls.length,amount:v,allies,choose:ally=>{
+    showCast(p,name,[ally]);heal(ally,v);
+    resolveScrolls(p,scrolls,multiplier,target,index+1);
+   }}};
+   render();return;
+  }
   const roomAttack=["area","ring","meteor","grand","tagAll"].includes(kind);
-  if(kind==="ash"){log("黑灰沒有術式效果。");continue;}
   if((targetsMonster(kind)||roomAttack)&&!m){log(name+"沒有可結算的怪物。");continue;}
-  showCast(p,name,kind==="supply"?allies:targetsPlayer(kind)?[ally]:roomAttack||targetsMonster(kind)?[]:[p],roomAttack?list:targetsMonster(kind)?[m]:[]);
+  showCast(p,name,kind==="supply"?allies:roomAttack||targetsMonster(kind)?[]:[p],roomAttack?list:targetsMonster(kind)?[m]:[]);
   switch(kind){
    case "hit":hurtMonster(m,v);break;
    case "shield":p.shield+=v;break;
@@ -778,16 +837,18 @@ function playScrolls(){
    case "ring":list.forEach(t=>hurtMonster(t,v));p.shield+=3*multiplier;break;
    case "meteor":hurtMonster(m,v);list.filter(t=>t!==m).forEach(t=>hurtMonster(t,6*multiplier));break;
    case "paperSpirit":summonSpirit(p,v);break;
-   case "spiritOrder":strikeSpirits(p,m,multiplier);break;
-   case "offering":if(p.battle?.spirits.length)strikeSpirits(p,m,multiplier);else summonSpirit(p,v);break;
-   case "bite":if(p.battle?.spirits.length)hurtMonster(m,n===4&&m.hp<=4?6*multiplier:v);break;
-   case "heal":heal(ally,v);break;
+   case "spiritOrder":strikeSpirits(p,m,{multiplier,extraDamage:n-1});break;
+   case "offering":
+    if(p.battle?.spirits.length)strikeSpirits(p,m,{multiplier,extraDamage:n-1});else summonSpirit(p,v);
+    break;
+   case "bite":
+    if(p.battle?.spirits.length)hurtMonster(m,baseCardId(id)==="bite"&&m.hp<=4?(n+2)*multiplier:v);
+    break;
    case "supply":allies.forEach(w=>{heal(w,v);w.shield+=3*multiplier;});break;
   }
  }
  p.discard.push(...scrolls);
- g.selected=null;g.target=0;g.playerTarget=null;g.moveMode=false;
- render();return true;
+ g.target=0;render();
 }
 function searchRoom(p,bonus){
  const t=get(p.pos);if(g.evacuationExpired||!canExplore(p)||!t.left)return;
@@ -867,7 +928,7 @@ function openEquipment(p){
  g.modal={equipment:true};render();return true;
 }
 function refreshEquipment(){
- g.selected=null;g.playerTarget=null;
+ g.selected=null;
  g.modal.equipmentChanged=true;
  render();
 }
@@ -875,13 +936,12 @@ function equipWeapon(p,index,transferScrolls=false){
  const next=p.bag[index];
  if(next?.type!=="weapon"||weaponSpecs[next.name]?.role!==p.role)return false;
  const previous=p.weapon;
- const current=weaponScrolls(p);
- const equipped=current.filter(id=>id!=="ash");
+ const equipped=weaponScrolls(p);
  if(transferScrolls&&!equipped.length)return false;
  const reserve=next.scrolls;
  previous.scrolls=transferScrolls?reserve:equipped;
  p.bag[index]=previous;
- p.weapon=next;p.deck=[...(transferScrolls?equipped:reserve),...current.filter(id=>id==="ash")];p.hand=[];p.discard=[];
+ p.weapon=next;p.deck=[...(transferScrolls?equipped:reserve)];p.hand=[];p.discard=[];
  next.scrolls=[];
  log(transferScrolls?p.role+"將 "+equipped.length+" 張捲軸轉入"+next.name+"並裝備。":
   p.role+"換上"+next.name+"。");
@@ -897,17 +957,19 @@ function installScroll(p,index){
 function unloadScroll(p,pile,index){
  if(!Object.hasOwn(craftPiles,pile)||!Number.isInteger(index))return false;
  const id=p[pile][index];
- if(!id||id==="ash")return false;
+ if(!id)return false;
  p[pile].splice(index,1);p.bag.push(scrollDrop(id));
  log(p.role+"將"+choiceText(id)+"放回背包。");
  refreshEquipment();return true;
 }
-function destinationOptions(p,options={}){
+function destinationOptions(p,options={},reservedCost=0){
  return Object.keys(rooms).flatMap(id=>{
   const kind=movement(p.pos,id);
-  if(!kind)return [];
+  const extra=rubbleCost(p.pos,id);
+  if(!kind||p.cost-reservedCost<extra)return [];
   const room=get(id);
-  return [{label:room.seen?room.name:"未知房間",apply:()=>travel(p,id,options)}];
+  const name=room.seen?room.name:"未知房間";
+  return [{label:name+(extra?" · 碎石 +1 Cost":""),apply:()=>travel(p,id,options)}];
  });
 }
 function offerSupplyOptions(title,options,cancel=false){
@@ -930,7 +992,7 @@ function supplyOptions(p,name){
    if(!door.includes(p.pos)||g.openShortcuts.includes(door))continue;
    const other=door[0]===p.pos?door[1]:door[0];
    explore("撬開通往"+(get(other).seen?get(other).name:"未知房間")+"的捷徑",()=>{
-    g.openShortcuts.push(door);log("捷徑門已打開。");
+    g.openShortcuts.push(door);rememberMapFrontier(p.pos);log("捷徑門已打開。");
    });
   }
   if(!g.evacuationExpired&&room.left)explore("翻找同房 1 處 · 1 Cost",()=>searchRoom(p),1);
@@ -986,17 +1048,19 @@ function supplyOptions(p,name){
   break;
  case "照路燈":
   for(const id of Object.keys(rooms)){
-   if(movement(p.pos,id)!=="door")continue;
+   const extra=rubbleCost(p.pos,id);
+   if(movement(p.pos,id)!=="door"||p.cost<supply.cost+extra)continue;
    const safe=get(id).seen&&!monsters(id).length;
-   explore("穿門到"+(get(id).seen?get(id).name:"未知房間"),()=>travel(p,id,{
+   explore("穿門到"+(get(id).seen?get(id).name:"未知房間")+(extra?" · 碎石 +1 Cost":""),()=>travel(p,id,{
     done:()=>{if(safe&&active(p))p.shield+=3;render();}
    }));
   }
   break;
  case "引路粉末":
   for(const id of hallCells){
-   if(!movement(p.pos,id)||!get(id).seen||monsters(id).length)continue;
-   explore("移動到"+get(id).name,()=>travel(p,id,{done:()=>{
+   const extra=rubbleCost(p.pos,id);
+   if(!movement(p.pos,id)||!get(id).seen||monsters(id).length||p.cost<supply.cost+extra)continue;
+   explore("移動到"+get(id).name+(extra?" · 碎石 +1 Cost":""),()=>travel(p,id,{done:()=>{
     if(g.modal||!active(p)||monsters(p.pos).length){render();return;}
     const destinations=destinationOptions(p);
     if(destinations.length)offerSupplyOptions("引路粉末 · 再移動一格",[
@@ -1008,7 +1072,9 @@ function supplyOptions(p,name){
  case "接應繩":case "搜救號角":
   for(const w of g.players.filter(w=>active(w)&&w!==p&&movement(w.pos,p.pos)==="door")){
    const horn=name==="搜救號角";
-   explore("接應 "+playerName(w),()=>travel(w,p.pos,{
+   const extra=rubbleCost(w.pos,p.pos);
+   if(w.cost<extra)continue;
+   explore("接應 "+playerName(w)+(extra?" · 隊友付碎石 1 Cost":""),()=>travel(w,p.pos,{
     skipIntercept:horn,guard:horn?0:3,done:()=>{
      if(horn&&active(w)){p.shield+=2;w.shield+=2;}
      render();
@@ -1016,19 +1082,15 @@ function supplyOptions(p,name){
    }));
   }
   break;
- case "除咒香":{
-  const stacks=[p.hand,p.deck,p.discard];
-  if(stacks.some(stack=>stack.includes("ash")))explore("移除最多 2 張黑灰",()=>{
-   let remaining=2;
-   for(const stack of stacks){
-    while(remaining&&stack.includes("ash")){stack.splice(stack.indexOf("ash"),1);remaining--;}
-   }
-   g.selected=null;
-  });
-  for(const m of areas.flatMap(id=>monsters(id)).filter(m=>m.pursuit===p.i))
-   explore("解除"+m.name+"的追擊",()=>{m.pursuit=null;});
+ case "清障楔":
+  for(const door of g.rubbleDoors){
+   const [a,b]=door;
+   if(!together(p.pos,a)&&!together(p.pos,b))continue;
+   explore("清除通往"+get(together(p.pos,a)?b:a).name+"的碎石",()=>{
+    g.rubbleDoors.delete(door);log(p.role+"清開了碎石門。");
+   });
+  }
   break;
- }
  case "破封錘":
   if(room.lamp)explore("熄滅鬼火",()=>{
    room.lamp=0;log(p.role+"熄滅鬼火。");
@@ -1039,7 +1101,7 @@ function supplyOptions(p,name){
   });
   break;
  case "疏散信號彈":
-  if((g.bossDead||g.mystery>=48)&&allies.some(w=>destinationOptions(w).length))
+  if((g.bossDead||g.mystery>=48)&&allies.some(w=>destinationOptions(w,{},w===p?supply.cost:0).length))
    explore(supply.description,()=>evacuate([...allies.filter(w=>w===p),...allies.filter(w=>w!==p).slice(0,2)]));
   break;
  }
@@ -1160,13 +1222,12 @@ function craftMenu(p,tool,itemIndex){
   if(!id)return [];
   const base=baseCardId(id),kind=cards[base]?.[3];
   const sigil=Object.hasOwn(sigilUpgrades,kind);
-  const eligible=sigil||["hit","shield","heal"].includes(kind);
   let result=null;
-  if(eligible){
-   if(tool==="bloom"&&!flowered(id))result=base+"~"+upgradeLevel(id);
-   else if(tool!=="bloom"&&flowered(id))result=base+"~"+(upgradeLevel(id)+1);
-   else if(tool!=="bloom"&&id===base&&(tool==="stone"||sigil||roles[p.role].deck.slice(0,2).includes(id)))result=base+"+";
-  }
+  if(tool==="bloom"){
+   if(!flowered(id))result=base+"~"+upgradeLevel(id);
+  }else if(flowered(id))result=base+"~"+(upgradeLevel(id)+1);
+  else if(id===base&&(sigil||(tool==="stone"&&["hit","shield","heal"].includes(kind))||roles[p.role].deck.slice(0,2).includes(id)))
+   result=base+"+";
   return [{id,index,pile,result}];
  }).sort((a,b)=>a.id.localeCompare(b.id)));
  return {tool,itemIndex,options};
@@ -1270,13 +1331,12 @@ function enemyPhase(){
   if(!task){if(settle())render();else roundEnd();return;}
   const {id,monster:m}=task;
   if(m.hp<=0||m.ready>g.round||m.caughtRound===g.round){advance();return;}
-  const targets=g.players.filter(w=>active(w)&&together(w.pos,id));
-  if(!targets.length){advance();return;}
-  const target=targets.find(w=>w.i===m.lock)??targets[0];
+  const {allies,primary:target}=monsterTargets(m,id);
+  if(!target){advance();return;}
   const attack=preview(m);
   m.lock=target.i;m.pursuit=null;
-  log(m.name+"使用"+attack.name+"（"+attack.dmg+"）。");
-  const hits=attack.area?targets:[target];m.step++;
+  log(m.name+"對"+(attack.area?"同房全體":playerName(target))+"使用"+attack.name+"（"+attack.dmg+" 傷）。");
+  const hits=attack.area?allies:[target];m.step++;
   const run=()=>{const w=hits.shift();if(!w){advance();return;}affected(w,attack.dmg,run);};
   run();
  }
@@ -1305,14 +1365,31 @@ function roundEnd(){
  if(g.modal?.removals){g.modal.advanceRound=true;render();return;}
  nextRound();
 }
+function collapseDoors(){
+ const explored=edges.filter(([a,b])=>knownMapTile(a)&&knownMapTile(b)&&!lockedShortcut(a,b));
+ const graph=doorGraph({...currentMap,edges:explored});
+ const exitDistance=knownMapTile(g.exit)?doorDistances(graph,[area(g.exit)]):new Map();
+ const partyRoutes=[...new Set(g.players.filter(active).map(p=>area(p.pos)))]
+  .map(start=>({from:doorDistances(graph,[start]),toExit:exitDistance.get(start)}));
+ const onExitRoute=([a,b])=>partyRoutes.some(({from,toExit})=>toExit!==undefined&&
+  ((from.get(area(a))??Infinity)+1+(exitDistance.get(area(b))??Infinity)===toExit||
+   (from.get(area(b))??Infinity)+1+(exitDistance.get(area(a))??Infinity)===toExit));
+ const nearest=doorDistances(graph,g.players.filter(active).map(p=>area(p.pos)));
+ const distance=([a,b])=>Math.min(nearest.get(area(a))??edges.length,nearest.get(area(b))??edges.length);
+ const chosen=shuffle(explored.filter(door=>!g.rubbleDoors.has(door)))
+  .sort((a,b)=>Number(onExitRoute(b))-Number(onExitRoute(a))||distance(a)-distance(b)).slice(0,2);
+ for(const door of chosen)g.rubbleDoors.add(door);
+ log(chosen.length?"碎石堵住 "+chosen.length+" 扇已探索的門。首次通過每扇門額外花 1 Cost。":"沒有可新增碎石的已探索門。");
+}
 function applyCollapse(){
- if(!g.collapse.length)g.collapse=shuffle(["黑灰入肺","術式剝落","命燈熄滅"]);
- const effect=g.collapse.pop();log("全隊崩落："+effect+"。損失會延續到下一層。");
+ if(!g.collapse.length)g.collapse=shuffle(["碎石堵門","術式剝落","命燈熄滅"]);
+ const effect=g.collapse.pop();
+ log("全隊崩落："+effect+"。");
+ if(effect==="碎石堵門"){collapseDoors();return;}
+ log("損失會延續到下一層。");
  const removals=[];
  for(const p of g.players){
-  if(effect==="黑灰入肺"){
-   for(let i=0;i<2;i++)p.deck.splice(Math.floor(Math.random()*(p.deck.length+1)),0,"ash");
-  }else if(effect==="術式剝落"){
+  if(effect==="術式剝落"){
    const base=roles[p.role].deck.slice(0,2);
    const eligible=[p.deck,p.hand,p.discard].flatMap(stack=>stack.map((id,i)=>({stack,i,id})).filter(x=>base.includes(baseCardId(x.id))));
    const options=shuffle(eligible).slice(0,2);if(options.length)removals.push({p,options});
@@ -1365,13 +1442,14 @@ function renderRoomInspection(p,id,canAct){
  if(!id)return `<section class="panel full stack" aria-labelledby="room-inspect-title"><h3 id="room-inspect-title">房間檢視</h3><p>點選地圖上的格子查看資訊。</p></section>`;
  const room=get(id),known=knownMapTile(id),hall=hallCells.has(id),here=p.pos===id;
  const kind=movement(p.pos,id),locked=lockedShortcut(p.pos,id);
- const name=known||room.scouted||hall?room.name:"未知房間";
+ const extra=rubbleCost(p.pos,id),doorCost=1+extra;
+ const name=known||hall?room.name:"未知房間";
  const status=here?"目前所在":known?"已探索":room.scouted?"已偵察":"未探索";
- const path=here?"":kind==="door"?"可穿門抵達 · 1 Cost":kind==="walk"?"同一段走廊 · 免費移動":
+ const path=here?"":kind==="door"?"可穿門抵達 · "+doorCost+" Cost"+(extra?"（含碎石）":""):kind==="walk"?"同一段走廊 · 免費移動":
   locked?"捷徑門上鎖":"目前無法直接抵達";
  const fields=[];
  if(known){
-  const threats=monsters(id).map(m=>m.name+" "+m.hp+"/"+m.max+" HP");
+  const threats=monsters(id).map(m=>m.name+" "+m.hp+"/"+m.max+" HP（"+attackForecast(m,id)+"）");
   if(!hall){
    fields.push(["待翻找",room.left+" 處"],["站台",room.station?
     room.station+" · "+(stationStatus(room,p)||"可使用")+"。"+stationEffects[room.station]:"無"],
@@ -1386,8 +1464,8 @@ function renderRoomInspection(p,id,canAct){
  if(room.lamp)fields.push(["事件","鬼火"]);
  if(id===g.exit&&(known||g.mystery>=36))fields.push(["出口",g.bossDead?"已開啟":"尾王出口房"]);
  const details=fields.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join("");
- const canMove=canAct&&(kind==="door"?p.cost>=1:kind==="walk"&&canExplore(p));
- const moveLabel=kind==="door"?(monsters(p.pos).length?"撤退到此":"穿門到此")+" · 1 Cost":"移動到此 · 免費";
+ const canMove=canAct&&(kind==="door"?p.cost>=doorCost:kind==="walk"&&canExplore(p));
+ const moveLabel=kind==="door"?(monsters(p.pos).length?"撤退到此":"穿門到此")+" · "+doorCost+" Cost":"移動到此 · 免費";
  return `<section class="panel full stack" aria-labelledby="room-inspect-title"><div class="row hud">
  <div><h3 id="room-inspect-title">房間檢視</h3><h2>${name}</h2><small>${status}${path?" · "+path:""}</small></div>
  ${kind?`<button data-inspect-move="${id}" ${disable(!canMove)}>${moveLabel}</button>`:""}</div>
@@ -1404,7 +1482,6 @@ function render(){
  const stationBlocked=t.station?stationStatus(t,p):"";
  const packUsesLeft=PACK_STATION_LIMIT-(t.packStationUsers?.length??0);
  const showWeapon=active(p)&&enemies.length>0;
- const canChooseAlly=showWeapon&&p.hand.some(id=>targetsPlayer(cardSpec(id)[3]));
  const freeReroll=p.freeItemReroll||weaponReady(p,"singleReroll");
  const freeSwap=p.freeItemSwap||weaponReady(p,"swap");
  const canReroll=canAct&&(freeReroll||p.cost>=1)&&p.deck.length>0;
@@ -1413,6 +1490,7 @@ function render(){
   g.bossStarted?`王戰中 · 神祕值 ${g.mystery}（固定）`:
   `神祕值 ${g.mystery} / ${nextMark}${g.mystery>=48?" · 崩落":""}`;
  const explored=Object.keys(rooms).filter(knownMapTile);
+ const exploredAreas=new Set(explored.map(area));
  const visible=visibleMapTiles(p);
  const inspected=visible.has(g.inspectedRoom)?g.inspectedRoom:null;
  const coordinates=[...visible].map(id=>loc[id]);
@@ -1434,22 +1512,25 @@ function render(){
   const hall=hallCells.has(id);
   const type=hall?"hall":known?"":"hidden";
   const lock=lockedShortcut(p.pos,id);
-  const reachable=g.moveMode&&(kind==="walk"?canExploreNow:canBasic&&kind==="door");
-  const label=reachable?(kind==="walk"?"免費移動":"穿門 · 1 Cost"):lock&&lock[0]!==p.pos?"檢視上鎖的捷徑門":"檢視房間";
-  return `<button class="tile ${type} ${openSides} ${here?"active":""} ${inspected===id?"inspected":""} ${reachable?"reachable":""} ${event.length?"has-event":""}" data-room="${id}" aria-pressed="${inspected===id}" title="${label}" ${disable(!canAct)}><strong>${known||hall||room.scouted?room.name:"未知房間"}</strong><span class="markers">${event.length?`<span class="event-mark">${event.join(" · ")}</span>`:""}${event.length&&mark.length?" · ":""}${mark.join(" · ")}</span></button>`;
+  const extra=rubbleCost(p.pos,id);
+  const reachable=g.moveMode&&(kind==="walk"?canExploreNow:canAct&&kind==="door"&&p.cost>=1+extra);
+  const label=reachable?(kind==="walk"?"免費移動":"穿門 · "+(1+extra)+" Cost"):
+   lock&&lock[0]!==p.pos?"檢視上鎖的捷徑門":extra?"檢視碎石門 · 2 Cost":"檢視房間";
+  return `<button class="tile ${type} ${openSides} ${here?"active":""} ${inspected===id?"inspected":""} ${reachable?"reachable":""} ${event.length?"has-event":""}" data-room="${id}" aria-pressed="${inspected===id}" title="${label}" ${disable(!canAct)}><strong>${known||hall?room.name:"未知房間"}</strong><span class="markers">${event.length?`<span class="event-mark">${event.join(" · ")}</span>`:""}${event.length&&mark.length?" · ":""}${mark.join(" · ")}</span></button>`;
  }).join("");
  const doorMarkers=edges.filter(([a,b])=>visible.has(a)&&visible.has(b)&&
-  (knownMapTile(a)||knownMapTile(b)||together(p.pos,a)||together(p.pos,b))).map(([a,b])=>{
+  (exploredAreas.has(area(a))||exploredAreas.has(area(b)))).map(([a,b])=>{
   const from=loc[a],to=loc[b],row=Math.min(from.y,to.y)-top+1,col=Math.min(from.x,to.x)-left+1;
   const vertical=from.x===to.x;
   const lock=lockedShortcut(a,b),reverse=lock&&(vertical?from.y>to.y:from.x>to.x);
+  const rubble=g.rubbleDoors.has(a+b);
   const icon=lock?"M2 7h10m-3-3 3 3-3 3":"M2 7h10M4.5 4.5 2 7l2.5 2.5m5-5L12 7 9.5 9.5";
-  return `<span class="door-marker${vertical?" vertical":""}${lock?" locked":""}${reverse?" reverse":""}" data-edge="${a+b}" style="grid-area:${row} / ${col} / span ${vertical?2:1} / span ${vertical?1:2}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg></span>`;
+  const symbol=rubble?"碎":`<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>`;
+  return `<span class="door-marker${vertical?" vertical":""}${lock?" locked":""}${reverse?" reverse":""}${rubble?" rubble":""}" data-edge="${a+b}" style="grid-area:${row} / ${col} / span ${vertical?2:1} / span ${vertical?1:2}">${symbol}</span>`;
  }).join("");
  const people=g.players.map(w=>{
-  const acting=g.phase==="play"&&g.turn===w.i,targeted=g.playerTarget===w.i;
-  const choose=canAct&&canChooseAlly&&canTargetPlayer(p,w);
-  return `<button class="player-slot${acting?" current":""}${g.lastCast?.players.includes(w.i)?" received":""}" data-player-target="${w.i}" aria-pressed="${targeted}" ${disable(!choose)}><strong>${playerName(w)}${acting?' <span class="turn-label">行動中</span>':""}</strong><small>${active(w)?w.hp+"/"+w.max+" HP · Cost "+w.cost:w.escaped?"已撤離":"倒地"}${w.barrier?" · 結界 "+w.barrier:""}${w.battle?.spirits.length?" · 紙人 ×"+w.battle.spirits.length:""}</small></button>`;
+  const acting=g.phase==="play"&&g.turn===w.i;
+  return `<div class="player-slot${acting?" current":""}${g.lastCast?.players.includes(w.i)?" received":""}"><strong>${playerName(w)}${acting?' <span class="turn-label">行動中</span>':""}</strong><small>${active(w)?w.hp+"/"+w.max+" HP · Cost "+w.cost:w.escaped?"已撤離":"倒地"}${w.barrier?" · 結界 "+w.barrier:""}${w.battle?.spirits.length?" · 紙人 ×"+w.battle.spirits.length:""}</small></div>`;
  }).join("");
  const loot=t.loot.map((item,i)=>{
   const blocked=pickupBlock(p,item);
@@ -1474,8 +1555,8 @@ function render(){
   return `<div class="scroll"><button class="card ${g.selected===i?"selected":""}" data-card="${i}" aria-pressed="${g.selected===i}" ${disable(!canAct||(!canBasic&&!freeSwap))}><small>第 ${i+1} 張 · ${cardType(c)}</small><strong>${c[0]}</strong><small>${cardEffectText(c)}</small></button><button data-reroll="${i}" aria-label="重抽第 ${i+1} 張術式" ${disable(!canReroll)}>重抽 · ${freeReroll?"免費":"1 Cost"}</button></div>`;
  }).join(""):"";
  const enemyList=enemies.map((m,i)=>{
-  const a=preview(m),selected=i===(enemies[g.target]?g.target:0);
-  return `<button data-target="${i}" aria-pressed="${selected}" ${disable(!canAct)} class="${selected?"primary":""}${g.lastCast?.monsters.includes(m.id)?" received":""}">${m.name} · ${m.hp}/${m.max} HP${m.shield?" · 盾 "+m.shield:""}<small>${m.ready>g.round?"準備中":a.name+" · "+a.dmg+(a.area?" 全體":" 單體")}${m.weak?" · 虛弱 "+m.weak:""}${m.sigils?" · 符 "+m.sigils:""}</small></button>`;
+  const selected=i===(enemies[g.target]?g.target:0);
+  return `<button data-target="${i}" aria-pressed="${selected}" ${disable(!canAct)} class="${selected?"primary":""}${g.lastCast?.monsters.includes(m.id)?" received":""}">${m.name} · ${m.hp}/${m.max} HP${m.shield?" · 盾 "+m.shield:""}<small>${attackForecast(m,p.pos)}${m.weak?" · 虛弱 "+m.weak:""}${m.sigils?" · 符 "+m.sigils:""}</small></button>`;
  }).join("");
  const acting=g.phase==="enemy"?"怪物行動":playerName(player())+" 行動中";
  const state=g.phase==="over"?"本趟結束 · 無人生還":`第 ${g.floor} 層 · 第 ${g.round} 輪 · ${acting}`;
@@ -1495,7 +1576,7 @@ function render(){
  ${g.evacuationExpired?'<small class="danger">撤離時限已到。搜刮與站台已封鎖，請返回出口。</small>':""}
  <div class="progress" aria-label="神祕值"><span style="width:${Math.min(100,g.mystery/48*100)}%"></span></div>
  <div class="pills">${people}</div><div class="board" style="--cols:${right-left+1};--rows:${bottom-top+1}" aria-label="宅邸地圖">${tiles}<div class="board-doors" aria-hidden="true">${doorMarkers}</div></div>
- <small>已探索 ${explored.filter(id=>!hallCells.has(id)).length} 間房。</small>
+ <small>已探索 ${explored.filter(id=>!hallCells.has(id)).length} 間房。能直接抵達的房間會記在本層地圖上。</small>
  <small>事件會顯示在已看得見的格子。${g.bossStarted?"神祕值以王戰開始時的數值為準。":"翻找或完成一次站台使用，神祕值＋1。"}</small>
  <small>點格子檢視房間。同段走廊可免費移動，穿門需花 1 Cost。單箭頭的門須從箭頭起點先開一次。</small></section>
  <section class="panel stack"><div><h2>${t.name}</h2><p><strong class="amber" id="current-cost">剩餘 Cost ${p.cost} / ${TURN_COST}</strong> · 護盾 ${p.shield} · 結界 ${p.barrier} · 待翻找 ${t.left} 處${p.fires.length?" · 待發火球 ×"+p.fires.length:""}${p.linedCoat?" · 已備妥退路":""}</p></div>
@@ -1516,12 +1597,12 @@ function render(){
  <section class="panel full stack"><div class="row">
  <button id="movement" class="${g.moveMode?"primary":""}" aria-pressed="${!!g.moveMode}" ${disable(!canBasic)}>${g.moveMode?"取消"+(showWeapon?"撤退":"穿門"):showWeapon?"撤退":"穿門"}</button><button id="end" ${disable(!canEnd)}>結束回合</button>
  ${canExplore(p)?`<button id="equipment" ${disable(!canAct)}>整備武器</button>`:""}
- ${g.moveMode?'<small class="amber">點選穿門目的地 · 1 Cost。</small>':""}</div>
+ ${g.moveMode?'<small class="amber">點選要通過的門。標記「碎」的門額外花 1 Cost。</small>':""}</div>
  <div class="${showWeapon?"loadout":"stack"}">
  ${showWeapon?`<section class="stack" aria-label="武器與捲軸"><div class="row hud"><div><h3>${p.weapon.name}</h3><small>剩餘牌池 ${p.deck.length} 張 · ${weaponSpecs[p.weapon.name].effect}</small></div>
  <div class="row"><button id="reroll-all" ${disable(!canBasic||!p.hand.length)}>${p.hand.length===3?"重抽三張":"整組重抽"} · 1 Cost</button><button id="play" class="primary" ${disable(!canAct||!p.hand.length||p.volleyPlayed)}>打出全部 · 0 Cost</button></div></div>
- <div class="scrolls">${hand||`<small>${p.volleyPlayed?"本回合術式已結算。":"這把武器沒有裝入捲軸。"}</small>`}</div>
- ${p.hand.length?`<small>術式由左至右結算。依序點兩張可對調 · ${freeSwap?"下次免費":"1 Cost"}。${canChooseAlly?" 治療預設給自己，可點選同房隊友。":""}</small>`:""}
+ <div class="scrolls">${hand||`<small>${g.modal?.scrollTarget?"等待指定捲軸目標。":p.volleyPlayed?"本回合術式已結算。":"這把武器沒有裝入捲軸。"}</small>`}</div>
+ ${p.hand.length?`<small>術式由左至右結算。依序點兩張可對調 · ${freeSwap?"下次免費":"1 Cost"}。</small>`:""}
  ${g.selected!==null?'<small class="amber">已選第 '+(g.selected+1)+' 張，點選另一張來對調。</small>':""}
  ${g.lastCast?`<p class="amber" role="status">上次出牌 · ${g.lastCast.detail}</p>`:""}
  </section>`:""}
@@ -1535,7 +1616,6 @@ function render(){
  on("[data-reroll]",el=>sendAction("reroll",Number(el.dataset.reroll)));
  on("[data-target]",el=>sendAction("target",Number(el.dataset.target)));
  on("[data-supply]",el=>sendAction("supply",Number(el.dataset.supply)));
- on("[data-player-target]",el=>sendAction("player-target",Number(el.dataset.playerTarget)));
  $("movement").onclick=()=>sendAction("movement");
  on("[data-room]",el=>sendAction("inspect-room",el.dataset.room));
  on("[data-inspect-move]",el=>sendAction("inspect-move",el.dataset.inspectMove));
@@ -1544,6 +1624,11 @@ function render(){
  if(g.reaction){
   $("skip-reaction").onclick=()=>sendAction("skip-reaction");
   $("skip-reaction").focus?.();
+ }else if(g.modal?.scrollTarget){
+  const {name,position,total,amount,allies}=g.modal.scrollTarget;
+  const choices=allies.map(w=>`<button class="choice" data-scroll-target="${w.i}"><strong>${playerName(w)}${w===p?"（自己）":""}</strong><small>${w.hp} / ${w.max} HP</small></button>`).join("");
+  overlay(`<h2>${name} · 指定玩家</h2><p>第 ${position} / ${total} 張捲軸。選一名同房玩家回復 ${amount} 生命。</p><div class="choices">${choices}</div>`,name+" · 指定玩家");
+  on("[data-scroll-target]",el=>sendAction("scroll-target",Number(el.dataset.scrollTarget)));
  }else if(g.modal?.supplyOptions){
   const {title,supplyOptions,cancel}=g.modal;
   const choices=supplyOptions.map(({label},i)=>`<button data-supply-choice="${i}">${label}</button>`).join("");
@@ -1574,7 +1659,7 @@ function render(){
 function renderEquipment(p){
  const slots=occupySlots(p);
  const equipped=Object.keys(craftPiles).flatMap(pile=>p[pile].map((id,index)=>
-  `<button data-unload="${pile}" data-index="${index}" ${disable(id==="ash")}>卸下 ${choiceText(id)}<small>${cardEffectText(cardSpec(id))}</small></button>`
+  `<button data-unload="${pile}" data-index="${index}">卸下 ${choiceText(id)}<small>${cardEffectText(cardSpec(id))}</small></button>`
  )).join("");
  const weapons=p.bag.map((item,i)=>{
   if(item.type!=="weapon")return "";
@@ -1613,6 +1698,12 @@ function sendAction(kind,arg){
   cutCard(arg);return true;
  }
  if(g.phase!=="play")return false;
+ if(g.modal?.scrollTarget){
+  const {allies,choose}=g.modal.scrollTarget;
+  const target=kind==="scroll-target"&&Number.isInteger(arg)?allies.find(w=>w.i===arg):null;
+  if(!canTargetPlayer(p,target))return false;
+  g.modal=null;choose(target);return true;
+ }
  if(g.modal?.equipment){
   if(!canExplore(p))return false;
   if(kind==="equipment-done"){
@@ -1649,9 +1740,6 @@ function sendAction(kind,arg){
   return playScrolls();
  }
  if(kind==="target"&&Number.isInteger(arg)&&monsters(p.pos)[arg]){g.target=arg;render();return true;}
- if(kind==="player-target"&&Number.isInteger(arg)&&monsters(p.pos).length&&p.hand.some(id=>targetsPlayer(cardSpec(id)[3]))&&canTargetPlayer(p,g.players[arg])){
-  g.playerTarget=arg;render();return true;
- }
  if(kind==="movement"){g.moveMode=!g.moveMode;render();return true;}
  if(kind==="inspect-room"||kind==="inspect-move"){
   if(typeof arg!=="string"||!visibleMapTiles(p).has(arg))return false;
@@ -1675,8 +1763,8 @@ function sendAction(kind,arg){
  if(!Object.hasOwn(actions,kind))return false;
  actions[kind]();return true;
 }
-function overlay(html){
- $("app").insertAdjacentHTML("beforeend",`<div class="overlay"><div class="panel stack" role="dialog" aria-modal="true">${html}</div></div>`);
+function overlay(html,label){
+ $("app").insertAdjacentHTML("beforeend",`<div class="overlay"><div class="panel stack" role="dialog" aria-modal="true"${label?` aria-label="${label}"`:""}>${html}</div></div>`);
  document.querySelector(".overlay button")?.focus();
 }
 $("reset").onclick=()=>{if(!g||window.confirm("結束這一局並回到選角？"))boot();};
