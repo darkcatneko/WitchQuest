@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>魔女考驗｜卡牌戰鬥原型</title>
+<style>
+  :root{--bg:#17141f;--panel:#221d2e;--line:#3a3350;--text:#ece6f5;--dim:#9d93b3;--red:#e0655a;--blue:#5b9be0;--yellow:#e0b84a;--purple:#b98ae6;--green:#6fc18a;--white:#eef0f4;--gold:#f2d27a;--ok:#6fc18a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+  #app{max-width:1080px;margin:0 auto;padding:12px}
+  h1{font-size:20px;margin:4px 0 10px}
+  h2{font-size:16px;margin:0 0 8px}
+  .bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:13px;margin-bottom:8px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .card{flex:1 1 200px;background:#1b1726;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .card.active{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+  .card.target{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .card.dead{opacity:.35}
+  .enemy{cursor:pointer}
+  .name{font-weight:700}
+  .small{font-size:12.5px;color:var(--dim)}
+  .intent{margin-top:4px;font-size:13px;color:#ffb3a8}
+  .tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;margin-right:4px;border:1px solid var(--line)}
+  .c-red{color:var(--red)}.c-blue{color:var(--blue)}.c-yellow{color:var(--yellow)}.c-purple{color:var(--purple)}.c-green{color:var(--green)}.c-white{color:var(--white)}.c-none{color:var(--dim)}
+  .fight{display:grid;grid-template-columns:350px 1fr;gap:12px}
+  @media(max-width:760px){.fight{grid-template-columns:1fr}}
+  .hand{display:grid;gap:8px;padding-top:20px;justify-content:center}
+  .slot{position:relative;border:2px dashed var(--line);border-radius:10px;background:#120f1a;padding:4px 4px 6px;cursor:pointer;min-height:178px;display:flex;flex-direction:column}
+  .picking .slot{border-color:var(--gold);animation:pk .9s infinite}
+  @keyframes pk{50%{box-shadow:0 0 0 4px rgba(242,210,122,.45)}}
+  .slot.sel{box-shadow:0 0 0 3px var(--gold)}
+  .slot .no{font-size:11px;color:var(--dim);text-align:center}
+  .slot .mod{font-size:10.5px;color:var(--gold);text-align:center;min-height:16px}
+  .bl{flex:1;margin-top:3px;border:3px solid var(--line);border-radius:8px;background:#241d38;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;font-size:14px;font-weight:700;position:relative;transition:transform .16s ease-out,box-shadow .2s}
+  .bl .mech{font-size:11px;font-weight:400;color:var(--dim)}
+  .bl b{font-size:18px;color:#fff;white-space:nowrap}
+  .bl.red{border-color:var(--red)}.bl.blue{border-color:var(--blue)}.bl.yellow{border-color:var(--yellow)}.bl.purple{border-color:var(--purple)}.bl.green{border-color:var(--green)}.bl.white{border-color:var(--white)}.bl.none{border-color:#6b6480;border-style:dashed}
+  .bl.on.red{box-shadow:0 0 16px 3px var(--red),inset 0 0 12px rgba(255,255,255,.08)}
+  .hand:has(.bl.red:hover) .bl.red{transform:translateY(-16px)}
+  .bl.on.blue{box-shadow:0 0 16px 3px var(--blue),inset 0 0 12px rgba(255,255,255,.08)}
+  .hand:has(.bl.blue:hover) .bl.blue{transform:translateY(-16px)}
+  .bl.on.yellow{box-shadow:0 0 16px 3px var(--yellow),inset 0 0 12px rgba(255,255,255,.08)}
+  .hand:has(.bl.yellow:hover) .bl.yellow{transform:translateY(-16px)}
+  .bl.on.purple{box-shadow:0 0 16px 3px var(--purple),inset 0 0 12px rgba(255,255,255,.08)}
+  .hand:has(.bl.purple:hover) .bl.purple{transform:translateY(-16px)}
+  .bl.on.green{box-shadow:0 0 16px 3px var(--green),inset 0 0 12px rgba(255,255,255,.08)}
+  .hand:has(.bl.green:hover) .bl.green{transform:translateY(-16px)}
+  .bl.on.white{box-shadow:0 0 16px 3px var(--white),inset 0 0 12px rgba(255,255,255,.08)}
+  .hand:has(.bl.white:hover) .bl.white{transform:translateY(-16px)}
+  .hand:has(.bl.none:hover) .bl.none{transform:translateY(-16px)}
+  @media(max-width:760px){.hand{gap:4px}.slot{min-height:140px;padding:3px 2px 4px}.bl{font-size:11px}.bl b{font-size:13px}.bl .mech{font-size:9.5px}}
+  .pop .bl{animation:pop .3s ease-out}
+  @keyframes pop{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+  button.chant{background:#2f3f6a;border-color:#5b7fd0;font-weight:700}
+  .buff{color:#9fc0ff;font-size:12.5px;font-weight:700}
+  .bl.firing,.hand:has(.bl:hover) .bl.firing{transform:translateY(-18px) scale(1.1);box-shadow:0 0 22px 8px rgba(255,220,140,.9);z-index:2;transition:transform .1s}
+  .bl.spent{opacity:.22}
+  .card.hit{animation:hit .28s}
+  @keyframes hit{0%{background:#5a2620}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}100%{background:#1b1726}}
+  #ticker{min-height:44px;text-align:center;font-size:13.5px;color:var(--gold);margin-top:6px}
+  .skill{font-size:12.5px;margin-top:4px}
+  .skill b{color:var(--gold)}
+  .spinning,.spinning .bl{transition:transform .38s cubic-bezier(.3,.1,.2,1.15)}
+  button{font:inherit;color:var(--text);background:#352d4a;border:1px solid #57497a;border-radius:8px;padding:7px 12px;cursor:pointer}
+  button:hover:not(:disabled){background:#45395f}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.fire{background:#7a2f2a;border-color:#b8554d;font-weight:700;font-size:16px;padding:9px 20px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;justify-content:center}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+  .log{max-height:180px;overflow:auto;font-size:12.5px;color:var(--dim)}
+  .log div{border-bottom:1px dotted #2c2640;padding:2px 0}
+  .sum{font-weight:700;color:var(--gold)}
+  select,input{font:inherit;background:#120f1a;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0}
+  .hint{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ============ 資料 ============ */
+const COLOR_NAME={red:'紅',blue:'藍',yellow:'黃',purple:'紫',green:'綠',white:'白',none:'無色'};
+const COLORS=['red','blue','yellow','purple','green','white'];
+// 可調數值集中在這裡
+const TUNE={jackpot:16,red:2,redStep:1,blueEven:6,blueOdd:2,yellow:5,purple:2,purpleStep:2,greenBase:2,white:1,rageRound:4,rageStep:4,hp3:1.7,atk3:1.25,startHp:24,healBetween:4,chantCost:2,chantMul:1.5,reloadCost:2};
+// 顏色＝機制；類型＝效果。數值由顏色規則決定，再交給類型使用。
+const RULE={
+  red:{name:'共鳴',text:'基礎 '+TUNE.red+'，牌列中每有另一張紅牌 +'+TUNE.redStep},
+  blue:{name:'奇偶',text:'牌列中藍牌為雙數時數值 '+TUNE.blueEven+'，單數時數值 '+TUNE.blueOdd},
+  yellow:{name:'全黃',text:'基礎 '+TUNE.yellow+'。整列全是黃牌時，打出後追加 '+TUNE.jackpot+' 傷'},
+  purple:{name:'相鄰',text:'基礎 '+TUNE.purple+'，相鄰的格每有一張紫牌 +'+TUNE.purpleStep+'（只看左右兩格，頭尾不相連）'},
+  green:{name:'位置',text:'數值等於所在格數 +'+TUNE.greenBase+'（第 1 格是 '+(1+TUNE.greenBase)+'，越後面越高）'},
+  white:{name:'混色',text:'基礎 '+TUNE.white+'，牌列中每有一種顏色 +1（隊友餘韻的顏色也算）'}
+};
+const TYPE={
+  atk:{name:'擊',text:'對目標造成等於數值的傷害'},
+  def:{name:'盾',text:'自己得到等於數值的盾'},
+  aid:{name:'援',text:'被敵人預告鎖定的隊友得到等於數值的盾（沒有則給最虛弱的隊友）'}
+};
+const B={};
+COLORS.forEach(c=>Object.keys(TYPE).forEach(t=>{B[c+'_'+t]={name:COLOR_NAME[c]+TYPE[t].name,color:c,type:t,text:TYPE[t].text+'。'+COLOR_NAME[c]+'色'+RULE[c].name+'：'+RULE[c].text};}));
+B.tag={name:'貼符牌',color:'none',type:'tag',text:'無色。依目標現有符數造成傷害，再貼 1 符（符全隊共用）'};
+B.burst={name:'引爆牌',color:'none',type:'burst',text:'無色。每張符 3 傷並清除所有符；沒有符時 1 傷'};
+B.mend={name:'癒牌',color:'none',type:'mend',text:'無色。生命比例最低的同伴（含自己）回 2'};
+function zero(){const z={};COLORS.forEach(k=>z[k]=0);return z;}
+function chLab(e){return e.ch<0?'全黃':'第 '+(e.ch+1)+' 格';}
+
+const BASE_CAP=5;
+const MODS={
+  amp1:{name:'首位增幅',ch:0,text:'第 1 格的卡牌數值加倍'},
+  hot2:{name:'熱位',ch:1,text:'第 2 格的卡牌每次造成傷害時 +3'},
+  red3:{name:'紅刻位',ch:2,tag:['red'],text:'第 3 格的卡牌同時算作紅牌'},
+  blue4:{name:'藍刻位',ch:3,tag:['blue'],text:'第 4 格的卡牌同時算作藍牌'},
+  yellow5:{name:'黃刻位',ch:4,tag:['yellow'],text:'第 5 格的卡牌同時算作黃牌'},
+  twin6:{name:'末位連打',ch:'last',text:'最後一格的卡牌打出兩次'},
+  smooth:{name:'巧手',ch:-1,text:'每回合第一次對調不花 Cost'},
+  capA:{name:'擴充槽',ch:-1,cap:1,text:'裝填上限 +1'},
+  capB:{name:'增設槽',ch:-1,cap:1,text:'裝填上限 +1'},
+  echo:{name:'迴響',ch:-1,text:'整列打完後，第 1 格的卡牌再打出一次'},
+  prism3:{name:'稜鏡位',ch:2,tag:COLORS.slice(),text:'第 3 格的卡牌同時算作所有顏色'},
+  mid:{name:'中央增幅',ch:'mid',text:'正中間那格的有色卡牌數值 +3'},
+  pair:{name:'同色並排',ch:-1,text:'左或右有同色牌的卡牌，數值 +1'},
+  warm:{name:'預熱',ch:-1,text:'每場戰鬥的第一輪 Cost +2'},
+  ember:{name:'餘燼',ch:-1,text:'沒用完的 Cost 每點變成 2 盾'},
+  spare:{name:'備用牌',ch:-1,text:'每回合第一次換牌不花 Cost'},
+  deep:{name:'深詠',ch:-1,text:'詠唱加持的倍率改為 ×2'}
+};
+function capOf(p){return BASE_CAP+p.mods.reduce((a,m)=>a+(MODS[m].cap||0),0);}
+function modCh(p,m){const c=MODS[m].ch;return c==='last'?capOf(p)-1:c==='mid'?Math.floor((capOf(p)-1)/2):c;}
+function slotHas(p,m,i){return p.mods.includes(m)&&modCh(p,m)===i;}
+function chantMulOf(p){return p.mods.includes('deep')?2:TUNE.chantMul;}
+function repLab(e){return e.rep===2?'（迴響）':e.rep?'（連打）':'';}
+
+const CLASSES={
+  witch:{name:'魔女',desc:'紅色共鳴加藍色奇偶。紅牌越多越痛，藍牌要湊成雙數。',skill:{name:'重新詠唱',text:'每場戰鬥第一次換牌不花 Cost'},mods:['amp1','red3'],
+    deck:['red_atk','red_atk','red_atk','red_def','red_def','blue_atk','blue_atk','blue_def','blue_def','purple_atk','purple_atk','white_atk']},
+  warlock:{name:'術士',desc:'黃色全黃加紫色相鄰，另帶無色的符。黃牌單張很弱，整列全黃才爆發。',skill:{name:'先手符',text:'每場戰鬥開始時，所有敵人帶 1 張符'},mods:['hot2','twin6'],
+    deck:['yellow_atk','yellow_atk','yellow_atk','yellow_atk','yellow_def','yellow_def','yellow_def','purple_atk','purple_def','purple_def','tag','burst']},
+  miko:{name:'巫女',desc:'綠色位置加白色混色。靠對調把綠牌送到後面的格，並用多種顏色養白牌。',skill:{name:'護持',text:'出牌時每點沒用完的 Cost，也讓其他隊友各得 1 盾'},mods:['smooth','blue4'],
+    deck:['green_atk','green_atk','green_atk','green_atk','green_def','blue_def','blue_def','white_atk','white_atk','white_def','white_aid','mend']}
+};
+
+const FIGHTS=[
+  {name:'走廊的櫃妖',enemies:[
+    {name:'櫃妖甲',hp:40,pat:[{atk:15},{atk:9,all:true}]},
+    {name:'櫃妖乙',hp:40,off:1,pat:[{atk:15},{atk:9,all:true}]}]},
+  {name:'搬運偶與鬼火',enemies:[
+    {name:'搬運偶',hp:75,pat:[{atk:22},{atk:11,block:16}]},
+    {name:'鬼火',hp:31,resist:{mode:'minus',color:'red',amt:2},pat:[{atk:6,all:true}]}]},
+  {name:'守燈夫人',enemies:[
+    {name:'守燈夫人',hp:166,rot:true,pat:[{atk:15,all:true},{atk:25},{atk:0,block:21,charge:10}]}]}
+];
+const START_HP=24, TURN_COST=3, RESONANCE_CAP=1, MAX_MODS=5, MIN_DECK=8;
+
+/* ============ 規則（不碰 DOM，可在 Node 執行） ============ */
+function rnd(S){S.rs=(S.rs+0x6D2B79F5)|0;let t=S.rs;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}
+function shuffle(S,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(S)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function clone(S){return JSON.parse(JSON.stringify(S));}
+function has(p,m){return p.mods.includes(m);}
+function alive(x){return x.hp>0;}
+function say(S,t){S.log.push(t);if(S.log.length>300)S.log.shift();}
+
+function newGame(classes,seed,opts){
+  const S={rs:seed|0,opts:Object.assign({resonance:true},opts||{}),seed:seed|0,
+    players:classes.map((c,i)=>({name:(i+1)+'P '+CLASSES[c].name,cls:c,hp:TUNE.startHp,maxHp:TUNE.startHp,shield:0,barrier:0,
+      deck:CLASSES[c].deck.slice(),draw:[],discard:[],cyl:[],mods:CLASSES[c].mods.slice()})),
+    enemies:[],fight:-1,round:0,turn:-1,cost:0,spins:0,swaps:0,target:0,tgtChanged:false,
+    phase:'turn',afterglow:[],log:[],metrics:[],last:null,rw:null,t0:0};
+  startFight(S,0);
+  return S;
+}
+function startFight(S,i){
+  S.fight=i;S.round=0;S.last=null;
+  const mul=S.players.length===3?TUNE.hp3:1;
+  S.enemies=FIGHTS[i].enemies.map(e=>({name:e.name,hp:Math.round(e.hp*mul),maxHp:Math.round(e.hp*mul),block:0,tal:0,sap:0,charge:0,
+    off:e.off||0,pat:e.pat,rot:!!e.rot,resist:e.resist||null,intent:null}));
+  S.players.forEach(p=>{p.shield=0;p.barrier=0;p.draw=shuffle(S,p.deck.slice());p.discard=[];p.cyl=[];p.freeSwap=p.cls==='witch';p.chant=false;p.charged=false;});
+  if(S.players.some(p=>p.cls==='warlock'))S.enemies.forEach(e=>{e.tal=1;});
+  S.afterglow=S.players.map(()=>zero());
+  say(S,'── 第 '+(i+1)+' 戰：'+FIGHTS[i].name+' ──');
+  startRound(S);
+}
+function startRound(S){
+  S.round++;
+  S.players.forEach(p=>{p.shield=0;});
+  const live=S.players.map((p,i)=>alive(p)?i:-1).filter(i=>i>=0);
+  S.enemies.forEach(e=>{
+    if(!alive(e))return;
+    e.block=0;e.sap=0;
+    const it=e.pat[(S.round-1+e.off)%e.pat.length];
+    const am=(S.players.length===3&&it.atk>0&&!it.all)?TUNE.atk3:1;
+    const rage=it.atk>0?Math.max(0,S.round-TUNE.rageRound)*TUNE.rageStep:0;
+    e.intent={atk:Math.round((it.atk||0)*am)+rage,all:!!it.all,block:it.block||0,charge:it.charge||0,
+      target:(it.atk>0&&!it.all)?live[Math.floor(rnd(S)*live.length)]:-1};
+    if(it.block)e.block=it.block;
+    if(e.rot)e.resist={mode:'half',color:COLORS[(S.round-1)%COLORS.length]};
+  });
+  S.turn=-1;nextTurn(S);
+}
+function nextTurn(S){
+  for(let i=S.turn+1;i<S.players.length;i++){if(alive(S.players[i])){startTurn(S,i);return;}}
+  enemyPhase(S);
+}
+function drawOne(S,p){
+  if(!p.draw.length){p.draw=shuffle(S,p.discard);p.discard=[];}
+  return p.draw.length?p.draw.pop():null;
+}
+function startTurn(S,pi){
+  const p=S.players[pi];
+  S.turn=pi;S.phase='turn';
+  S.afterglow[pi]=zero();
+  p.charged=!!p.chant;p.chant=false;
+  S.cost=TURN_COST+(p.charged?TUNE.chantCost:0)+(has(p,'warm')&&S.round===1?2:0);S.spins=0;S.swaps=0;S.reloads=0;S.tgtChanged=false;
+  if(!S.enemies[S.target]||!alive(S.enemies[S.target]))S.target=S.enemies.findIndex(alive);
+  p.cyl=[];for(let i=0,n=capOf(p);i<n;i++)p.cyl.push(drawOne(S,p));
+  S.t0=Date.now();
+}
+function colorsOf(p,i){
+  const id=p.cyl[i];if(!id)return[];
+  const cs=B[id].color==='none'?[]:[B[id].color];
+  for(const m of p.mods){const d=MODS[m];if(d.tag&&modCh(p,m)===i)d.tag.forEach(c=>{if(!cs.includes(c))cs.push(c);});}
+  return cs;
+}
+function ownCounts(p){const c=zero();for(let i=0;i<p.cyl.length;i++)colorsOf(p,i).forEach(k=>c[k]++);return c;}
+function resonanceOf(S,pi){
+  const r=zero();
+  if(!S.opts.resonance)return r;
+  S.afterglow.forEach((g,q)=>{if(q!==pi)COLORS.forEach(k=>r[k]+=Math.min(RESONANCE_CAP,g[k]));});
+  return r;
+}
+function counts(S,pi){
+  const own=ownCounts(S.players[pi]),r=resonanceOf(S,pi),c={};
+  COLORS.forEach(k=>c[k]=own[k]+r[k]);
+  c.ownBlue=own.blue;c.distinct=COLORS.filter(k=>c[k]>0).length;
+  c.full=S.players[pi].cyl.every((id,i)=>id&&colorsOf(S.players[pi],i).includes('yellow'));
+  return c;
+}
+function neighbors(i,n){return[i-1,i+1].filter(j=>j>=0&&j<n);}
+// 這張牌的顏色機制目前是否生效（介面用來發光）
+function isActive(S,pi,i,cnt){
+  const p=S.players[pi],id=p.cyl[i];if(!id)return false;
+  switch(B[id].color){
+    case'red':return cnt.red>=2;
+    case'blue':return cnt.ownBlue%2===0;
+    case'yellow':return cnt.full;
+    case'purple':return neighbors(i,p.cyl.length).some(j=>colorsOf(p,j).includes('purple'));
+    case'green':return i>=p.cyl.length/2;
+    case'white':return cnt.distinct>=3;
+  }
+  return false;
+}
+function valueOf(S,pi,i,cnt){
+  const p=S.players[pi],b=B[p.cyl[i]];
+  if(b.color==='none')return 0;
+  let v=baseValue(S,pi,i,cnt);
+  if(slotHas(p,'mid',i))v+=3;
+  if(has(p,'pair')&&neighbors(i,p.cyl.length).some(j=>p.cyl[j]&&B[p.cyl[j]].color===b.color))v+=1;
+  return p.charged?Math.ceil(v*chantMulOf(p)):v;
+}
+function baseValue(S,pi,i,cnt){
+  const p=S.players[pi],b=B[p.cyl[i]];
+  switch(b.color){
+    case'red':return TUNE.red+TUNE.redStep*Math.max(0,cnt.red-1);
+    case'blue':return cnt.ownBlue%2===0?TUNE.blueEven:TUNE.blueOdd;
+    case'yellow':return TUNE.yellow;
+    case'purple':{let n=0;neighbors(i,p.cyl.length).forEach(j=>{if(colorsOf(p,j).includes('purple'))n++;});return TUNE.purple+TUNE.purpleStep*n;}
+    case'green':return TUNE.greenBase+i+1;
+    case'white':return TUNE.white+cnt.distinct;
+  }
+  return 0;
+}
+function exCost(S){return(has(S.players[S.turn],'smooth')&&S.spins===0)?0:1;}
+function canExchange(S){return S.phase==='turn'&&S.cost>=exCost(S);}
+// 對調：自選兩張交換位置
+function exchange(S,i,j){
+  const p=S.players[S.turn];
+  if(!canExchange(S)||i===j||i<0||j<0||i>=p.cyl.length||j>=p.cyl.length)return false;
+  S.cost-=exCost(S);S.spins++;
+  const t=p.cyl[i];p.cyl[i]=p.cyl[j];p.cyl[j]=t;
+  return true;
+}
+function swapFree(S){const p=S.players[S.turn];return(has(p,'spare')&&S.swaps===0)?'spare':p.freeSwap?'skill':null;}
+function swapCost(S){return swapFree(S)?0:1;}
+function canSwap(S){return S.phase==='turn'&&S.cost>=swapCost(S);}
+function swap(S,i){
+  if(!canSwap(S)||i<0||i>=S.players[S.turn].cyl.length)return false;
+  const p=S.players[S.turn],old=p.cyl[i];
+  const fr=swapFree(S);S.cost-=fr?0:1;if(fr==='skill')p.freeSwap=false;S.swaps++;
+  p.cyl[i]=drawOne(S,p);if(old)p.discard.push(old);
+  return true;
+}
+function canReload(S){return S.phase==='turn'&&S.cost>=TUNE.reloadCost;}
+function reloadAll(S){
+  if(!canReload(S))return false;
+  const p=S.players[S.turn],old=p.cyl.filter(Boolean);
+  S.cost-=TUNE.reloadCost;S.reloads++;
+  p.cyl=[];for(let i=0,n=capOf(p);i<n;i++)p.cyl.push(drawOne(S,p));
+  old.forEach(id=>p.discard.push(id));
+  return true;
+}
+function leftoverShield(S,pi){
+  const p=S.players[pi],left=S.cost;
+  const sh=left*(has(p,'ember')?2:1);
+  if(left>0){p.shield+=sh;if(p.cls==='miko')S.players.forEach((q,k)=>{if(k!==pi&&alive(q))q.shield+=left;});}
+  return sh;
+}
+function canChant(S){return S.phase==='turn'&&!S.players[S.turn].charged;}
+function chant(S){
+  if(!canChant(S))return false;
+  const pi=S.turn,p=S.players[pi],left=leftoverShield(S,pi);
+  p.chant=true;
+  S.metrics.push({fight:S.fight+1,round:S.round,player:pi,cls:p.cls,ms:Date.now()-S.t0,spins:S.spins,swaps:S.swaps,reloads:S.reloads,chant:true,charged:false,costLeft:S.cost,
+    targetChanged:S.tgtChanged,dmg:0,shield:0,cyl:p.cyl.map(id=>id?B[id].color[0]:'-').join('')});
+  say(S,'第 '+S.round+' 輪 '+p.name+' 詠唱：放棄打出'+(left?'，剩餘 Cost 轉成 '+left+' 盾':'')+'。下回合 Cost +'+TUNE.chantCost+'、有色卡牌數值 ×'+chantMulOf(p));
+  S.last=null;
+  p.cyl.forEach(id=>{if(id)p.discard.push(id);});p.cyl=[];S.cost=0;
+  nextTurn(S);
+  return true;
+}
+function setTarget(S,i){if(S.phase==='turn'&&S.enemies[i]&&alive(S.enemies[i])&&S.target!==i){S.target=i;S.tgtChanged=true;}}
+function tgt(S,ti){const e=S.enemies[ti];return(e&&alive(e))?e:(S.enemies.find(alive)||null);}
+function applyDmg(S,ti,n,color,total){
+  const e=tgt(S,ti);if(!e)return'沒有目標';
+  let note='';
+  if(e.resist&&color&&e.resist.color===color){
+    if(e.resist.mode==='minus'){n=Math.max(0,n-e.resist.amt);note='（抗'+COLOR_NAME[color]+'）';}
+    else{n=Math.floor(n/2);note='（抗'+COLOR_NAME[color]+'減半）';}
+  }
+  const blk=Math.min(e.block,n);e.block-=blk;
+  const d=Math.min(e.hp,n-blk);e.hp-=d;total.dmg+=d;
+  return e.name+' '+d+' 傷'+(blk?'（擋 '+blk+'）':'')+note+(e.hp<=0?' → 擊倒':'');
+}
+function fireAll(S,pi,ti){
+  const p=S.players[pi],cnt=counts(S,pi),ev=[],total={dmg:0,shield:0,barrier:0,heal:0};
+  const order=[];
+  for(let i=0;i<p.cyl.length;i++){if(!p.cyl[i])continue;const reps=slotHas(p,'twin6',i)?2:1;for(let r=0;r<reps;r++)order.push([i,r]);}
+  if(has(p,'echo')&&p.cyl[0])order.push([0,2]);
+  for(const [i,r] of order){
+    const id=p.cyl[i];
+    const b=B[id],m=slotHas(p,'amp1',i)?2:1;
+    {
+      const out=[],nt=[],t0=Object.assign({},total),hot=slotHas(p,'hot2',i)?3:0;
+      const c={cnt,prev:i>0?colorsOf(p,i-1):[],
+        dmg(n){out.push(applyDmg(S,ti,n*m+hot,b.color,total));},
+        shield(n){p.shield+=n*m;total.shield+=n*m;out.push('自己 +'+n*m+' 盾');},
+        barrier(n){p.barrier+=n*m;total.barrier+=n*m;out.push('自己 +'+n*m+' 結界');},
+        heal(n){
+          const q=S.players.filter(alive).sort((a,b2)=>a.hp/a.maxHp-b2.hp/b2.maxHp)[0];
+          const h=Math.min(q.maxHp-q.hp,n*m);q.hp+=h;total.heal+=h;out.push(q.name+' 回 '+h);
+        },
+        guard(n){
+          let qi=-1;
+          S.enemies.forEach(e=>{if(alive(e)&&e.intent&&e.intent.target>=0&&e.intent.target!==pi&&alive(S.players[e.intent.target])&&qi<0)qi=e.intent.target;});
+          if(qi<0){let best=null;S.players.forEach((q,k)=>{if(k!==pi&&alive(q)&&(best===null||q.hp<S.players[best].hp))best=k;});qi=best===null?pi:best;}
+          const q=S.players[qi];q.shield+=n*m;total.shield+=n*m;out.push(q.name+' +'+n*m+' 盾');
+        },
+        tag(n){
+          const e=tgt(S,ti);if(!e){out.push('沒有目標');return;}
+          if(e.tal>0)out.push(applyDmg(S,ti,e.tal*m+hot,b.color,total));
+          const e2=tgt(S,ti);if(e2){e2.tal+=n*m;nt.push('符+'+n*m);out.push(e2.name+' 符 '+e2.tal);}
+        },
+        burst(n){
+          const e=tgt(S,ti);if(!e){out.push('沒有目標');return;}
+          if(e.tal>0){const t=e.tal;e.tal=0;out.push('引爆 '+t+' 符：'+applyDmg(S,ti,n*t*m+hot,b.color,total));}
+          else out.push(applyDmg(S,ti,1*m+hot,b.color,total));
+        },
+        sap(n){const e=tgt(S,ti);if(!e){out.push('沒有目標');return;}e.sap+=n*m;nt.push('敵攻-'+n*m);out.push(e.name+' 本輪攻擊 -'+n*m);}
+      };
+      const v=valueOf(S,pi,i,cnt);
+      if(b.type==='atk')c.dmg(v);else if(b.type==='def')c.shield(v);else if(b.type==='aid')c.guard(v);
+      else if(b.type==='tag')c.tag(1);else if(b.type==='burst')c.burst(3);else if(b.type==='mend')c.heal(2);
+      ev.push({ch:i,id,nm:b.name,col:b.color,rep:r,text:out.join('；'),nt,d:{dmg:total.dmg-t0.dmg,shield:total.shield-t0.shield,barrier:total.barrier-t0.barrier,heal:total.heal-t0.heal},st:S.enemies.map(e=>[e.hp,e.block,e.tal])});
+    }
+  }
+  if(cnt.full){
+    const t0=Object.assign({},total),txt=applyDmg(S,ti,TUNE.jackpot,'yellow',total);
+    ev.push({ch:-1,id:'yellow_atk',nm:'全黃爆發',col:'yellow',rep:0,text:txt,nt:[],d:{dmg:total.dmg-t0.dmg,shield:0,barrier:0,heal:0},st:S.enemies.map(e=>[e.hp,e.block,e.tal])});
+  }
+  return{ev,total,cnt};
+}
+function preview(S){const P=clone(S);return fireAll(P,P.turn,P.target);}
+function fire(S){
+  if(S.phase!=='turn')return;
+  const pi=S.turn,p=S.players[pi],own=ownCounts(p);
+  const res=fireAll(S,pi,S.target);
+  const left=leftoverShield(S,pi);
+  S.afterglow[pi]=own;
+  S.metrics.push({fight:S.fight+1,round:S.round,player:pi,cls:p.cls,ms:Date.now()-S.t0,spins:S.spins,swaps:S.swaps,reloads:S.reloads,chant:false,charged:!!p.charged,costLeft:S.cost,
+    targetChanged:S.tgtChanged,dmg:res.total.dmg,shield:res.total.shield+res.total.barrier,cyl:p.cyl.map(id=>id?B[id].color[0]:'-').join('')});
+  say(S,'第 '+S.round+' 輪 '+p.name+' 出牌：'+res.total.dmg+' 傷、'+(res.total.shield+left)+' 盾'+(left?'（含剩餘 Cost '+left+'）':'')+'、'+res.total.barrier+' 結界');
+  S.last={who:p.name,ev:res.ev,total:res.total,left};
+  p.charged=false;
+  p.cyl.forEach(id=>{if(id)p.discard.push(id);});p.cyl=[];S.cost=0;
+  if(!S.enemies.some(alive)){endFight(S);return;}
+  nextTurn(S);
+}
+function hitPlayer(S,p,d){
+  const a=Math.min(p.shield,d);p.shield-=a;d-=a;
+  const b=Math.min(p.barrier,d);p.barrier-=b;d-=b;
+  p.hp=Math.max(0,p.hp-d);
+  return d;
+}
+function intentDmg(e){return Math.max(0,e.intent.atk+e.charge-e.sap);}
+function enemyPhase(S){
+  S.enemies.forEach(e=>{
+    if(!alive(e)||!e.intent)return;
+    const it=e.intent;
+    if(it.atk>0){
+      const d=intentDmg(e);e.charge=0;
+      let ts;
+      if(it.all)ts=S.players.filter(alive);
+      else{let q=S.players[it.target];if(!q||!alive(q)){const l=S.players.filter(alive);q=l[Math.floor(rnd(S)*l.length)];}ts=q?[q]:[];}
+      ts.forEach(q=>{const lost=hitPlayer(S,q,d);say(S,e.name+' 攻擊 '+q.name+'：'+d+'，實際扣 '+lost+' 生命'+(q.hp<=0?' → 倒地':''));});
+    }
+    if(it.charge){e.charge+=it.charge;say(S,e.name+' 蓄力，下次攻擊 +'+it.charge);}
+  });
+  if(!S.players.some(alive)){S.phase='lost';say(S,'全隊倒地。');return;}
+  startRound(S);
+}
+function endFight(S){
+  say(S,'第 '+(S.fight+1)+' 戰勝利。');
+  if(S.fight===FIGHTS.length-1){S.phase='won';return;}
+  S.players.forEach(p=>{if(p.hp<=0)p.hp=5;p.hp=Math.min(p.maxHp,p.hp+TUNE.healBetween);});
+  S.phase='reward';S.rw=makeReward(S,0);
+}
+function makeReward(S,pi){
+  const p=S.players[pi];
+  const used=p.mods.map(m=>MODS[m].ch).filter(c=>typeof c==='number'&&c>=0);
+  const mods=p.mods.length>=MAX_MODS?[]:shuffle(S,Object.keys(MODS).filter(m=>!has(p,m)&&!(typeof MODS[m].ch==='number'&&used.includes(MODS[m].ch)))).slice(0,3);
+  const bullets=shuffle(S,Object.keys(B)).slice(0,3);
+  return{pi,step:mods.length?'mod':'bullet',mods,bullets};
+}
+function pickMod(S,id){if(S.phase!=='reward'||S.rw.step!=='mod')return;if(id&&S.rw.mods.includes(id))S.players[S.rw.pi].mods.push(id);S.rw.step='bullet';}
+function nextReward(S){const n=S.rw.pi+1;if(n<S.players.length)S.rw=makeReward(S,n);else{S.rw=null;startFight(S,S.fight+1);}}
+function pickBullet(S,id){if(S.phase!=='reward'||S.rw.step!=='bullet')return;if(id&&S.rw.bullets.includes(id))S.players[S.rw.pi].deck.push(id);nextReward(S);}
+function removeBullet(S,idx){if(S.phase!=='reward'||S.rw.step!=='bullet')return;const d=S.players[S.rw.pi].deck;if(d.length>MIN_DECK&&idx>=0&&idx<d.length){d.splice(idx,1);nextReward(S);}}
+
+if(typeof module!=='undefined')module.exports={B,RULE,TYPE,MODS,CLASSES,FIGHTS,newGame,exchange,canExchange,capOf,modCh,swap,canSwap,setTarget,fire,preview,pickMod,pickBullet,removeBullet,clone,counts,ownCounts,resonanceOf,alive,exCost,swapCost,isActive,neighbors,valueOf,reloadAll,canReload,chant,canChant,TUNE};
+
+/* ============ 介面 ============ */
+if(typeof document!=='undefined'){
+  let S=null,sel=null,anim=false,skip=false,pick=false,pop=false;
+  const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const setup={n:2,cls:['witch','warlock','miko'],seed:Math.floor(Math.random()*100000),resonance:true};
+  const $=document.getElementById('app');
+  const ctag=c=>'<span class="tag c-'+c+'">'+COLOR_NAME[c]+'</span>';
+  const bname=id=>'<span class="c-'+B[id].color+'">'+B[id].name+'</span>';
+
+  window.ui={
+    setN(v){setup.n=+v;render();},
+    setCls(i,v){setup.cls[i]=v;const d=document.getElementById('cd'+i);if(d)d.innerHTML=clsDesc(v);},
+    setSeed(v){setup.seed=parseInt(v,10)||0;},
+    setRes(v){setup.resonance=v;},
+    start(){S=newGame(setup.cls.slice(0,setup.n),setup.seed,{resonance:setup.resonance});sel=null;pick=false;render();},
+    exchange(i,j){
+      if(anim||!canExchange(S))return;
+      const L=document.querySelector('.bullets'),a=L&&L.querySelector('.bl[data-ch="'+i+'"]'),b=L&&L.querySelector('.bl[data-ch="'+j+'"]');
+      if(still||!a||!b){exchange(S,i,j);sel=null;render();return;}
+      anim=true;pick=false;L.classList.add('spinning');
+      const dx=b.getBoundingClientRect().left-a.getBoundingClientRect().left;
+      a.style.zIndex=3;a.style.transform='translateX('+dx+'px) translateY(-22px)';
+      b.style.zIndex=2;b.style.transform='translateX('+(-dx)+'px) translateY(14px)';
+      setTimeout(()=>{exchange(S,i,j);sel=null;anim=false;render();},400);
+    },
+    sel(i){if(anim){skip=true;return;}if(pick){pick=false;sel=null;if(S.players[S.turn].cyl[i])swap(S,i);render();return;}if(sel!==null&&sel!==i&&canExchange(S)&&S.players[S.turn].cyl[i]&&S.players[S.turn].cyl[sel]){ui.exchange(sel,i);return;}sel=(sel===i?null:i);render();},
+    swap(){if(anim||!canSwap(S))return;if(sel!==null){swap(S,sel);sel=null;pick=false;}else pick=!pick;render();},
+    target(i){if(anim)return;setTarget(S,i);render();},
+    fire(){
+      if(anim)return;
+      const L=document.querySelector('.bullets'),tk=document.getElementById('ticker');
+      if(still||!L){fire(S);sel=null;render();return;}
+      anim=true;skip=false;sel=null;pick=false;
+      const pv=preview(S),who=S.players[S.turn];let k=0,sum=0;
+      const done=()=>{fire(S);anim=false;render();};
+      const step=()=>{
+        if(skip||k>=pv.ev.length){done();return;}
+        const e=pv.ev[k++],el=L.querySelector('.bl[data-ch="'+e.ch+'"]');
+        L.querySelectorAll('.bl.firing').forEach(b=>{b.classList.remove('firing');b.classList.add('spent');});
+        if(el){el.classList.remove('spent');void el.offsetWidth;el.classList.add('firing');}
+        sum+=e.d.dmg;
+        if(tk)tk.innerHTML=chLab(e)+' '+e.nm+repLab(e)+'：'+e.text+'<br><span class="small">累計 '+sum+' 傷　點牌列可跳過</span>';
+        e.st.forEach((st,i)=>{
+          const h=document.getElementById('eh'+i),c=document.getElementById('ec'+i);if(!h)return;
+          if(+h.dataset.hp!==st[0]&&c){c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit');if(st[0]<=0)c.classList.add('dead');}
+          h.dataset.hp=st[0];h.innerHTML=ehLine(S.enemies[i],st[0],st[1],st[2]);
+        });
+        setTimeout(step,340);
+      };
+      step();
+    },
+    mod(id){pickMod(S,id);render();},
+    bullet(id){pickBullet(S,id);render();},
+    remove(i){removeBullet(S,i);render();},
+    reload(){if(anim||!canReload(S))return;reloadAll(S);sel=null;pick=false;pop=true;render();},
+    chant(){if(anim||!canChant(S))return;chant(S);sel=null;pick=false;render();},
+    menu(){S=null;render();},
+    copy(){const t=JSON.stringify({seed:S.seed,resonance:S.opts.resonance,result:S.phase,fight:S.fight+1,metrics:S.metrics},null,1);
+      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('已複製試玩紀錄'),()=>{const w=document.getElementById('json');w.style.display='block';w.value=t;w.select();});}
+  };
+
+  function clsDesc(k){const c=CLASSES[k];return c.desc+'<br><b style="color:var(--gold)">技能・'+c.skill.name+'</b>　'+c.skill.text+'<br>起始改造：'+c.mods.map(m=>MODS[m].name+'（'+MODS[m].text+'）').join('、');}
+  function viewSetup(){
+    let h='<h1>魔女考驗｜卡牌戰鬥原型</h1><div class="panel"><h2>規則</h2><div class="hint">'+
+      '每回合自動抽滿裝填上限的卡牌（起始 '+BASE_CAP+' 張，可用改造提升），隨機排成一列，只能一次全部打出（由左到右）。出牌前有 3 Cost：對調（自選兩張交換位置）或換牌（換掉一張）各花 1，全部重抽（整列全換）花 '+TUNE.reloadCost+'，沒用完的 Cost 每點變成 1 盾。也可以選擇詠唱：這回合不打出，下回合 Cost +'+TUNE.chantCost+'、有色卡牌數值 ×'+TUNE.chantMul+'（無條件進位，不能連續詠唱）。'+
+      '位置效果屬於法杖的改造；卡牌的顏色代表機制（紅共鳴、藍奇偶、黃全黃、紫相鄰、綠位置、白混色）。隊友上次打出的顏色會留下餘韻，計入你的紅牌數量與白牌的顏色種類（每位隊友每色最多算 1 張，不影響藍牌的奇偶）。敵人在全隊行動後出手，盾在每輪開始時清除。每場戰鬥第 '+(TUNE.rageRound+1)+' 輪起，敵人攻擊每輪 +'+TUNE.rageStep+'（宅邸躁動）。</div></div>';
+    h+='<div class="panel"><h2>開局設定</h2><p>人數 <select onchange="ui.setN(this.value)">'+[2,3].map(n=>'<option'+(n===setup.n?' selected':'')+'>'+n+'</option>').join('')+'</select></p>';
+    for(let i=0;i<setup.n;i++){
+      h+='<p>'+(i+1)+'P 職業 <select onchange="ui.setCls('+i+',this.value)">'+Object.keys(CLASSES).map(k=>'<option value="'+k+'"'+(k===setup.cls[i]?' selected':'')+'>'+CLASSES[k].name+'（'+CLASSES[k].mods.map(m=>MODS[m].name).join('、')+'）</option>').join('')+'</select></p>';
+      h+='<p class="small" id="cd'+i+'" style="margin-top:-6px">'+clsDesc(setup.cls[i])+'</p>';
+    }
+    h+='<p>種子 <input type="number" value="'+setup.seed+'" onchange="ui.setSeed(this.value)" style="width:110px"> <span class="small">同種子、同職業、同操作會得到同一局，可讓不同人比較同一個牌列的打法</span></p>';
+    h+='<p><label><input type="checkbox" '+(setup.resonance?'checked':'')+' onchange="ui.setRes(this.checked)"> 啟用隊友餘韻（跨玩家顏色計數）</label> <span class="small">關掉可做對照組</span></p>';
+    h+='<button class="fire" onclick="ui.start()">開始</button></div>';
+    h+='<div class="panel"><h2>職業一覽</h2><table><tr><th>職業</th><th>定位</th><th>技能</th><th>起始改造</th><th>起始牌庫（12 張）</th></tr>'+Object.keys(CLASSES).map(k=>{const c=CLASSES[k];return'<tr><td>'+c.name+'</td><td>'+c.desc+'</td><td><b>'+c.skill.name+'</b><br>'+c.skill.text+'</td><td>'+c.mods.map(m=>MODS[m].name).join('、')+'</td><td>'+Object.entries(c.deck.reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).map(([id,n])=>bname(id)+'×'+n).join(' ')+'</td></tr>';}).join('')+'</table></div>';
+    h+='<div class="panel"><h2>顏色機制</h2><div class="hint">顏色決定卡牌的數值怎麼算，類型決定數值拿來做什麼。每張卡牌＝一種顏色＋一種類型。</div><table>'+COLORS.map(k=>'<tr><td style="white-space:nowrap">'+ctag(k)+RULE[k].name+'</td><td>'+RULE[k].text+'</td></tr>').join('')+'</table>'+
+      '<h2 style="margin-top:10px">類型</h2><table>'+Object.keys(TYPE).map(t=>'<tr><td style="white-space:nowrap">'+TYPE[t].name+'</td><td>'+TYPE[t].text+'</td></tr>').join('')+
+      ['tag','burst','mend'].map(k=>'<tr><td style="white-space:nowrap">'+B[k].name+'</td><td>'+B[k].text+'</td></tr>').join('')+'</table></div>';
+    h+='<div class="panel"><h2>改造一覽</h2><table>'+Object.keys(MODS).map(k=>'<tr><td>'+MODS[k].name+'</td><td>'+MODS[k].text+'</td></tr>').join('')+'</table></div>';
+    return h;
+  }
+  function intentText(e){
+    const it=e.intent;if(!it)return'';
+    const parts=[];
+    if(it.atk>0)parts.push('攻擊 '+(it.all?'全體':S.players[it.target]?S.players[it.target].name:'?')+' '+intentDmg(e)+(e.sap?'（已擾亂 -'+e.sap+'）':''));
+    if(it.charge)parts.push('蓄力（下次攻擊 +'+it.charge+'）');
+    return parts.join('、');
+  }
+  function ehLine(e,hp,block,tal){return'生命 '+hp+' / '+e.maxHp+(block?'　格擋 '+block:'')+(tal?'　<span class="c-yellow">符 '+tal+'</span>':'');}
+  function viewEnemies(){
+    return'<div class="row">'+S.enemies.map((e,i)=>'<div id="ec'+i+'" class="card enemy'+(alive(e)?'':' dead')+(S.phase==='turn'&&i===S.target&&alive(e)?' target':'')+'" onclick="ui.target('+i+')">'+
+      '<div class="name">'+e.name+(S.phase==='turn'&&i===S.target&&alive(e)?' ◎目標':'')+'</div>'+
+      '<div id="eh'+i+'" data-hp="'+e.hp+'">'+ehLine(e,e.hp,e.block,e.tal)+'</div>'+
+      (e.resist?'<div class="small">'+ctag(e.resist.color)+(e.resist.mode==='minus'?'牌傷害 -'+e.resist.amt:'牌傷害減半（本輪）')+'</div>':'')+
+      (alive(e)?'<div class="intent">預告：'+intentText(e)+'</div>':'')+'</div>').join('')+'</div>';
+  }
+  function viewPlayers(){
+    return'<div class="row">'+S.players.map((p,i)=>{
+      const g=S.afterglow[i]||zero();
+      const gl=COLORS.filter(k=>g[k]>0).map(k=>'<span class="c-'+k+'">'+COLOR_NAME[k]+g[k]+'</span>').join(' ');
+      return'<div class="card'+(alive(p)?'':' dead')+(S.phase==='turn'&&i===S.turn?' active':'')+'">'+
+      '<div class="name">'+p.name+(S.phase==='turn'&&i===S.turn?' ◀ 行動中':'')+(alive(p)?'':'（倒地）')+'</div>'+
+      '<div>生命 '+p.hp+' / '+p.maxHp+'　盾 '+p.shield+'　結界 '+p.barrier+'</div>'+
+      (p.chant?'<div class="buff">詠唱中：下回合 Cost +'+TUNE.chantCost+'、數值 ×'+chantMulOf(p)+'</div>':p.charged&&S.phase==='turn'&&i===S.turn?'<div class="buff">詠唱加持中</div>':'')+
+      '<div class="skill"><b>技能・'+CLASSES[p.cls].skill.name+'</b>　'+CLASSES[p.cls].skill.text+(p.cls==='witch'&&S.phase==='turn'?(p.freeSwap?'（本場尚未使用）':'（本場已使用）'):'')+'</div>'+
+      '<div class="small">'+p.mods.map(m=>'<span style="color:var(--gold)">改造・'+MODS[m].name+'</span>　'+MODS[m].text).join('<br>')+'</div>'+
+      '<div class="small">牌庫 '+p.deck.length+'（抽取堆 '+p.draw.length+'）'+(gl?'　餘韻：'+gl:'')+'</div></div>';}).join('')+'</div>';
+  }
+  function shortOf(pv,i,id){
+    const a={dmg:0,shield:0,barrier:0,heal:0},nt=[];
+    pv.ev.forEach(e=>{if(e.ch===i){for(const k in a)a[k]+=e.d[k];e.nt.forEach(x=>nt.push(x));}});
+    const r=[];
+    if(a.dmg>0||B[id].type==='atk')r.push(a.dmg+' 傷');
+    if(a.shield)r.push('+'+a.shield+' 盾');
+    if(a.barrier)r.push('+'+a.barrier+' 界');
+    if(a.heal)r.push('回 '+a.heal);
+    nt.forEach(x=>r.push(x));
+    return r.length?r.join(' '):'0';
+  }
+  function viewRing(p,pv){
+    let h='';
+    for(let i=0;i<p.cyl.length;i++){
+      const id=p.cyl[i],b=id?B[id]:null;
+      const md=p.mods.filter(m=>modCh(p,m)===i).map(m=>MODS[m].name).join(' ');
+      h+='<div class="slot'+(sel===i?' sel':'')+'" onclick="ui.sel('+i+')"><span class="no">第 '+(i+1)+' 格</span><span class="mod">'+md+'</span>'+
+        (b?'<div class="bl '+b.color+(isActive(S,S.turn,i,pv.cnt)?' on':'')+'" data-ch="'+i+'" title="'+b.text+'"><span>'+b.name+'</span><span class="mech">'+(b.color==='none'?'無色':COLOR_NAME[b.color]+'・'+RULE[b.color].name)+'</span><b>'+shortOf(pv,i,id)+'</b></div>':'')+'</div>';
+    }
+    return'<div class="hand bullets'+(pick?' picking':'')+(pop?' pop':'')+'" style="grid-template-columns:repeat('+p.cyl.length+',minmax(0,150px))">'+h+'</div>';
+  }
+  function viewTurn(){
+    const p=S.players[S.turn],pv=preview(S),res=resonanceOf(S,S.turn),own=ownCounts(p);
+    const xc=exCost(S),lp=has(p,'ember')?2:1;
+    let h='<div class="panel"><h2>'+p.name+' 填裝的卡牌</h2><div class="small">由左到右依序打出。機制生效中的牌會發光；滑鼠移到一張牌上，同色的牌會一起升起。</div>'+viewRing(p,pv)+'<div id="ticker"></div></div>'+
+      '<div class="fight"><div class="panel">'+
+      '<div style="text-align:center;margin:8px 0;font-size:13.5px">'+(sel!==null?'<b style="color:var(--gold)">已選第 '+(sel+1)+' 格：再點另一張牌就對調（'+xc+' Cost），或按換牌把它換掉</b>':'對調：先點一張牌，再點另一張（'+xc+' Cost）')+'</div><div class="btns">'+
+      '<button onclick="ui.swap()" '+(canSwap(S)?'':'disabled')+(pick?' style="border-color:var(--gold)"':'')+'>'+(pick?'取消換牌':'換牌'+(sel!==null?' 第 '+(sel+1)+' 格':'')+'（'+swapCost(S)+'）')+'</button></div>'+(pick?'<div style="text-align:center;color:var(--gold);font-weight:700">點一下要換掉的那張牌</div>':'')+
+      '<div class="btns"><button onclick="ui.reload()" '+(canReload(S)?'':'disabled')+' title="把整列全部退掉，重新隨機抽滿">全部重抽（'+TUNE.reloadCost+'）</button></div>'+
+      '<div class="btns"><button class="fire" onclick="ui.fire()">全部打出</button><button class="chant" onclick="ui.chant()" '+(canChant(S)?'':'disabled')+' title="這回合不打出。下回合 Cost +'+TUNE.chantCost+'，有色卡牌數值 ×'+chantMulOf(p)+'">詠唱</button></div>'+
+      (p.charged?'<div class="buff" style="text-align:center">詠唱加持中：本回合 Cost +'+TUNE.chantCost+'，有色卡牌數值 ×'+chantMulOf(p)+'（已算進牌列中數字）</div>':'<div class="small" style="text-align:center">詠唱：這回合不打出，下回合 Cost +'+TUNE.chantCost+'、有色卡牌數值 ×'+chantMulOf(p)+'</div>')+
+      '<div class="small" style="text-align:center">剩餘 Cost '+S.cost+'　沒用完的每點變成 '+lp+' 盾。按「換牌」再點一張牌就會換掉它，點敵人可換目標。</div></div>';
+    h+='<div class="panel"><h2>'+p.name+' 的打出預覽</h2><div class="small">牌列顏色：'+(COLORS.filter(k=>own[k]||res[k]).map(k=>'<span class="c-'+k+'">'+COLOR_NAME[k]+' '+own[k]+(res[k]?'+'+res[k]:'')+(k==='blue'&&own[k]?(own[k]%2===0?'（雙數）':'（單數）'):'')+(k==='yellow'&&pv.cnt.full?'（全黃）':'')+'</span>').join('　')||'無')+(S.opts.resonance?'　＋後為隊友餘韻':'')+'</div>'+
+      '<table>'+pv.ev.map(e=>'<tr><td style="white-space:nowrap">'+chLab(e)+''+repLab(e)+'</td><td style="white-space:nowrap" class="c-'+e.col+'">'+e.nm+'</td><td>'+e.text+'</td></tr>').join('')+'</table>'+
+      '<p class="sum">合計：'+pv.total.dmg+' 傷　'+(pv.total.shield+S.cost*lp)+' 盾　'+pv.total.barrier+' 結界'+(pv.total.heal?'　回 '+pv.total.heal:'')+'</p>'+
+      '<div class="small">'+p.cyl.filter(Boolean).map(id=>B[id].name+'：'+B[id].text).filter((v,i,a)=>a.indexOf(v)===i).join('<br>')+'</div></div></div>';
+    return h;
+  }
+  function viewLast(){
+    if(!S.last)return'';
+    return'<div class="panel"><h2>上一次打出：'+S.last.who+'</h2><div class="small">'+S.last.ev.map(e=>chLab(e)+' '+e.nm+'：'+e.text).join('<br>')+'</div></div>';
+  }
+  function viewReward(){
+    const r=S.rw,p=S.players[r.pi];
+    let h='<div class="panel"><h2>戰利品：'+p.name+'</h2>';
+    if(r.step==='mod'){
+      h+='<p>選一個法杖改造（最多 '+MAX_MODS+' 個，同一格只能有一個）。裝填上限目前 '+capOf(p)+' 張。目前：'+p.mods.map(m=>MODS[m].name).join('、')+'</p>';
+      h+=r.mods.map(m=>'<button class="opt" onclick="ui.mod(\''+m+'\')"><b>'+MODS[m].name+'</b>　'+MODS[m].text+'</button>').join('');
+      h+='<button class="opt" onclick="ui.mod(null)">跳過</button>';
+    }else{
+      h+='<p>加入一張卡牌，或移除牌庫中的一張（牌庫 '+p.deck.length+' 張，最少 '+MIN_DECK+'）。</p>';
+      h+=r.bullets.map(b=>'<button class="opt" onclick="ui.bullet(\''+b+'\')">'+ctag(B[b].color)+'<b>'+B[b].name+'</b>　'+B[b].text+'</button>').join('');
+      h+='<button class="opt" onclick="ui.bullet(null)">跳過</button><p class="small">移除：</p><div class="btns" style="justify-content:flex-start">'+
+        p.deck.map((id,i)=>'<button '+(p.deck.length>MIN_DECK?'':'disabled')+' onclick="ui.remove('+i+')"><span class="c-'+B[id].color+'">'+B[id].name+'</span></button>').join('')+'</div>';
+    }
+    return h+'</div>';
+  }
+  function viewEnd(){
+    const rows=S.players.map((p,i)=>{
+      const m=S.metrics.filter(x=>x.player===i),n=m.length||1,avg=f=>(m.reduce((a,x)=>a+f(x),0)/n);
+      return'<tr><td>'+p.name+'</td><td>'+m.length+'</td><td>'+(avg(x=>x.ms)/1000).toFixed(1)+' 秒</td><td>'+avg(x=>x.spins).toFixed(2)+'</td><td>'+avg(x=>x.swaps).toFixed(2)+'</td><td>'+avg(x=>x.reloads||0).toFixed(2)+'</td><td>'+m.filter(x=>x.chant).length+'</td><td>'+
+        Math.round(100*m.filter(x=>x.spins+x.swaps+(x.reloads||0)===0&&!x.chant&&!x.targetChanged).length/n)+'%</td><td>'+avg(x=>x.costLeft).toFixed(2)+'</td><td>'+avg(x=>x.dmg).toFixed(1)+'</td></tr>';}).join('');
+    return'<div class="panel"><h2>'+(S.phase==='won'?'守燈夫人倒下，通關。':'全隊倒地，止步第 '+(S.fight+1)+' 戰。')+'</h2>'+
+      '<p class="hint">要觀察的是：玩家出牌前有沒有停下來想。「直接出牌比例」太高代表介入動作不夠有吸引力。</p>'+
+      '<table><tr><th>玩家</th><th>回合數</th><th>平均決策時間</th><th>每回合對調</th><th>每回合換牌</th><th>每回合全換</th><th>詠唱次數</th><th>直接出牌比例</th><th>平均剩餘 Cost</th><th>平均傷害</th></tr>'+rows+'</table>'+
+      '<div class="btns" style="justify-content:flex-start"><button onclick="ui.copy()">複製試玩紀錄（JSON）</button><button onclick="ui.start()">同種子再一局</button><button onclick="ui.menu()">回設定</button></div>'+
+      '<textarea id="json" style="display:none;width:100%;height:120px"></textarea></div>';
+  }
+  function render(){
+    if(!S){$.innerHTML=viewSetup();return;}
+    let h='<div class="bar"><b style="color:var(--text)">第 '+(S.fight+1)+' / '+FIGHTS.length+' 戰　'+FIGHTS[S.fight].name+'</b><span>第 '+S.round+' 輪'+(S.round>TUNE.rageRound?'（躁動 +'+(S.round-TUNE.rageRound)*TUNE.rageStep+'）':'')+'</span><span>種子 '+S.seed+'</span><span>餘韻 '+(S.opts.resonance?'開':'關')+'</span><button onclick="ui.menu()" style="padding:2px 8px">重新設定</button></div>';
+    if(S.phase==='won'||S.phase==='lost')h+=viewEnd();
+    h+='<div class="panel">'+viewEnemies()+'</div><div class="panel">'+viewPlayers()+'</div>';
+    if(S.phase==='turn')h+=viewTurn();
+    if(S.phase==='reward')h+=viewReward();
+    h+=viewLast();
+    h+='<div class="panel"><h2>紀錄</h2><div class="log">'+S.log.slice().reverse().map(t=>'<div>'+t+'</div>').join('')+'</div></div>';
+    $.innerHTML=h;pop=false;
+  }
+  render();
+}
+</script>
+</body>
+</html>
