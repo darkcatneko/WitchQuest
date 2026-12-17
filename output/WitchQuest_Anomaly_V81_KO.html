@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마녀의 시련 · 이변의 저택 8.1</title>
+<style>:root{color-scheme:dark;--bg:#100f19;--panel:#201d2ce8;--text:#f3e8d6;--gold:#eac58a;--muted:#b5aabd;--line:#493d50;--mint:#85d7c2;--red:#ff917f;--board:min(55vh,40vw,532px);--font:"Noto Serif CJK TC","Noto Serif CJK SC","Songti TC",serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 25%,#3b2b44 0%,transparent 64%),radial-gradient(ellipse at bottom,#251d30,transparent 80%),var(--bg);color:var(--text);font:14px/1.55 system-ui,"Microsoft JhengHei",sans-serif;min-height:100vh;letter-spacing:.3px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:radial-gradient(#cfad88 0.65px,transparent 1px);background-size:23px 23px}
+button,select,input{font:inherit;color:inherit;cursor:pointer;background:#30293c;border:1px solid #55485c;border-radius:7px;padding:8px 12px;letter-spacing:.4px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover:not(:disabled),button:focus-visible{border-color:var(--gold);background:#46374b;color:#fff2d4}
+button:disabled{opacity:.47;cursor:default}
+button svg{flex-shrink:0}
+strong,h1,h2,h3{font-family:var(--font);letter-spacing:1px;margin:0}
+b{font-weight:600}p{margin:6px 0 12px}
+small,.muted{color:var(--muted);font-size:12px}
+.gold{color:var(--gold)}.good{color:var(--mint)}.bad{color:var(--red)}
+main{max-width:1320px;margin:auto;padding:0 28px 18px;position:relative}
+header,.row,.spread,h3,.actions,.team,.status,.meters,.brand,.title,.tools{display:flex;align-items:center;gap:9px}
+.spread,header,.title{justify-content:space-between}
+header{height:79px;border-bottom:1px solid #645069;margin-bottom:16px;gap:25px}
+.brand{gap:12px;color:var(--gold);white-space:nowrap}
+.brand strong{font-size:24px;line-height:1.3;letter-spacing:4px}
+.brand small{display:block;font-size:10px;letter-spacing:2.5px;color:#cfa579}
+.logo{border:1px solid #866549;border-radius:50%;display:grid;place-items:center;width:46px;height:46px;box-shadow:0 0 24px #ef974822;background:#392835}
+.actions{gap:7px;flex-wrap:wrap}
+.meters{max-width:520px;flex:1;gap:17px}
+.turn{border-right:1px solid var(--line);padding-right:17px;text-align:center;white-space:nowrap}
+.turn b{font:24px Georgia,serif;color:var(--gold)}
+.gauge{flex:1}.gauge .spread{font-size:13px}
+.track{position:relative;height:7px;background:#0f0e19;margin-top:9px;border-radius:6px;box-shadow:0 0 0 1px #443849}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#7651b3,#e1a1ff);border-radius:6px}
+.track em{position:absolute;width:8px;height:8px;transform:rotate(45deg);top:0;background:#c69bda;border:1px solid #291c3b}
+.layout{display:grid;grid-template-columns:minmax(214px,1fr) minmax(0,2.28fr) minmax(240px,1.12fr);gap:18px;align-items:stretch}
+aside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel,.handbox,.ending{border:1px solid var(--line);border-radius:12px;background:linear-gradient(155deg,#2d2739dd,#1b1926ed 75%);box-shadow:inset 0 1px #ffffff05,0 8px 22px #09071338}
+.panel{padding:14px 16px}
+.grow{flex:1;min-height:0}
+h3{font-size:16px;color:var(--gold);margin-bottom:10px}
+h3 small{margin-left:auto;font-family:system-ui;font-size:11px;font-weight:400}
+.team{width:100%;margin:4px 0;padding:7px;gap:9px;text-align:left;border:1px solid transparent;background:transparent}
+.team.active{background:linear-gradient(90deg,#2444449c,#292538);border-color:var(--pc)}
+.team .face{flex:0 0 41px;background:#151421;border-radius:50%;border:1px solid #54485b;display:flex}
+.team .face svg{width:100%}
+.team .line{flex:1;min-width:0}
+.line .spread{gap:3px}
+.hp{height:5px;background:#100d1c;border-radius:3px;margin:6px 0 4px}
+.hp div{height:100%;border-radius:3px;background:var(--pc)}
+.where{font-size:11px;color:#c6bccd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map{position:relative;max-width:100%;margin:10px auto 13px;background:radial-gradient(ellipse,#312c43,transparent 78%);height:clamp(160px,24vh,250px)}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.map .node{position:absolute;transform:translate(-50%,-50%);padding:0;width:var(--m);height:var(--m);font:bold 14px Georgia,serif;background:#282336;border:1px solid #84708a;color:var(--muted);border-radius:4px}
+.node.seen{background:#20423f;color:#9de3cc;border-color:#508e83}.node.here{background:#664933;border:2px solid var(--gold);color:#fff3b3;box-shadow:0 0 13px #ffd47647}
+.node.foe{color:#ff9887;background:#50283e;border-color:#c86468}
+.node.focus{outline:2px solid #a1e3e3;outline-offset:3px}
+.node sup{position:absolute;right:-6px;top:-7px;padding:3px 4px;background:#d75558;color:white;font:10px system-ui;border-radius:10px}
+.key{display:flex;justify-content:space-around;font-size:11px;gap:3px;color:var(--muted)}
+.stage{display:flex;align-items:center;flex-direction:column;justify-content:center;min-width:0}
+.title{gap:14px;justify-content:center}
+.title h2{font-size:22px;font-weight:600}
+.title:before,.title:after{content:"";width:50px;height:1px;background:linear-gradient(90deg,transparent,#b99569)}
+.title:after{transform:rotate(180deg)}
+.status{font-size:12px;color:var(--mint);margin:5px auto 12px;gap:16px}
+.status b{color:var(--gold);font-family:Georgia;font-size:16px}
+.frame{width:var(--board);height:var(--board);position:relative;margin:10px 0 12px;box-shadow:0 0 0 3px #110f19,0 0 0 5px #82614b,0 0 0 9px #2c202a,0 0 0 11px #5a4240,0 15px 55px #080710b3}
+.board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);height:100%;background-color:#423747;background-image:radial-gradient(ellipse,#71606555,transparent 75%),repeating-linear-gradient(0deg,#80635415 0px,#80635415 3px,transparent 4px,transparent 9px)}
+.board:after{content:"";pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 38px 12px #0f091a88}
+.tile{min-width:0;min-height:0;position:relative;isolation:auto;border:none;border-right:1px solid #241d2c77;border-bottom:1px solid #231b2bbb;box-shadow:inset 1px 1px #ffe4bd1c;background:transparent;display:grid;grid-template:100%/100%;border-radius:0;padding:0;place-items:center}
+.tile:nth-child(2n){background-color:#1c18242b}
+.tile.rug{background:#873b4e80;box-shadow:inset 0 0 0 2px #e3906138,inset 0 0 0 4px #38213170}
+.tile:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--gold);background:#ffd68b22}
+.tile .sprite{position:relative;width:94%;height:94%;filter:drop-shadow(0 4px 1px #130f1aba);z-index:2;pointer-events:none}
+.tile .unit{filter:drop-shadow(0 0 7px var(--pc));width:100%;height:100%;z-index:3}
+.tile.selected{box-shadow:inset 0 0 0 2px var(--mint);background-color:#3e867966}
+.tile.danger{background:repeating-linear-gradient(135deg,#a6384866,#a6384866 5px,#67253777 5px,#67253777 10px);box-shadow:inset 0 0 0 2px #e36c69}
+.tile.aim{box-shadow:inset 0 0 0 2px #ffcf76;background-color:#c6924f55}
+.tile.future:before,.tile.aim:before{content:"";position:absolute;inset:12%;border:2px dashed #ffbd76;border-radius:100%;z-index:3}
+.tile .badge{position:absolute;bottom:1px;right:2px;font-size:11px;padding:0 4px;line-height:16px;color:white;background:#1e1629;border:1px solid var(--pc);border-radius:6px;z-index:4}
+.tile .spark{position:absolute;right:7%;top:3%;z-index:4;color:#ffe09b;text-shadow:0 0 7px #ffc13c;font-size:17px}
+.tile .used{opacity:.48}.tile .down{transform:rotate(84deg);opacity:.55}
+.gate{position:absolute;z-index:5;padding:0;border:none;background:transparent;filter:drop-shadow(0 0 11px #f39537ab);width:14.29%;height:14.29%;border-radius:48% 48% 0 0}
+.gate .sprite{width:100%;height:100%}
+.gate:hover:not(:disabled){background:transparent;filter:drop-shadow(0 0 12px #fff4bb)}
+.gate span{position:absolute;bottom:-4%;padding:1px 6px;background:#392223ed;border:1px solid #bb8254;font-size:11px;border-radius:5px;color:#ffe09b;max-width:140%;white-space:nowrap}
+.g0{top:-4%;left:42.86%}.g1{right:-6%;top:42.86%}.g2{bottom:-4%;left:42.86%}.g3{left:-6%;top:42.86%}
+.gate.block{filter:grayscale(1)}
+.brazier{position:absolute;width:15%;height:15%;pointer-events:none;z-index:3;filter:drop-shadow(0 0 12px #ffb655ad)}
+.tip{margin:10px 0 0;min-height:22px;color:#e4c898;font-size:13px;text-align:center}
+.info{border:1px solid #634b4b;background:radial-gradient(ellipse at top right,#53333c,#26202f 80%)}
+.info b{color:#efce9c}
+.hr{height:1px;margin:10px 0;background:var(--line)}
+.full{width:100%}.stack>*+*{margin-top:6px}
+.feed{overflow-y:auto;height:clamp(105px,17vh,230px);font-size:12px;color:#d1c5d5}
+.feed div{display:flex;gap:8px;margin-bottom:8px}
+.feed b{color:var(--gold);font:14px/1.5 Georgia;min-width:19px}
+.list{max-height:165px;overflow:auto}
+.list button{width:100%;justify-content:space-between;padding:5px;font-size:12px;margin-top:4px}
+.bottom{display:grid;grid-template-columns:1fr minmax(210px,22%);margin-top:14px;gap:14px}
+.handbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px}
+.card{border:1px solid #655167;border-radius:8px;position:relative;display:flex;gap:0;background:linear-gradient(110deg,#422f47,#292334);overflow:hidden}
+.card.active{border-color:var(--gold);box-shadow:inset 0 0 12px #f8b56844}
+.card.used{opacity:.45}
+.spell{flex:1;text-align:left;justify-content:flex-start;gap:12px;padding:12px;background:transparent;border:0;min-width:0}
+.spell strong{font-size:15px;display:block;color:#ffdfa7}
+.sigil{width:44px;height:44px;flex-shrink:0;border:1px solid currentColor;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 16px #ffc87314;background:#251c30}
+.roll{position:absolute;top:6px;right:6px;border:0;background:#140f2066;color:#d0b2d1;padding:5px}
+.ending{padding:10px;display:grid;align-items:center;gap:5px}
+.ending .actions{flex-wrap:nowrap}
+.ending .actions button{flex:1;font-size:12px;padding:4px}
+.primary{background:linear-gradient(120deg,#f1cf90,#dca56b);color:#2d1920;font-weight:700;border-color:#fee2ad}
+.primary:hover:not(:disabled){color:#2d1920;background:#ffdf9a}
+dialog{background:linear-gradient(135deg,#342838,#1b1927);color:var(--text);width:min(430px,94vw);max-height:88dvh;padding:24px;border:1px solid #957660;border-radius:13px;box-shadow:0 22px 100px #05050b}
+dialog::backdrop{background:#090612a6;backdrop-filter:blur(4px)}
+dialog h2{color:var(--gold);font-size:21px}
+dialog label{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+dialog button{margin-top:6px}dialog input,dialog select{width:55%;min-width:0}
+dialog .close{padding:4px;margin:0}
+blockquote{font:18px/1.9 var(--font);color:#ffdbac;margin:18px 0;padding:14px;border-left:2px solid #be956c;background:#211b29}
+#toast{position:fixed;left:50%;top:12%;transform:translate(-50%,-15px);opacity:0;pointer-events:none;transition:.18s;z-index:10;padding:10px 18px;border-radius:8px;background:#352936;color:#ffdda7;border:1px solid #937055;box-shadow:0 8px 28px #12101a88;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+@media(max-height:810px) and (min-width:901px){
+ :root{--board:min(52vh,39vw)}
+ header{height:62px;margin-bottom:10px}.brand strong{font-size:20px}.team{margin:0;padding:4px}
+ .panel{padding:10px 12px}h3{margin-bottom:5px}.map{height:21vh}.feed{height:14vh}
+ .bottom{margin-top:8px}.status{margin:2px auto 10px}.team .face{flex-basis:35px}.title h2{font-size:19px}
+ .spell{padding:9px}.handbox,.ending{padding:7px}
+}
+@media(max-width:1080px){main{padding:0 14px 12px}.layout{gap:10px}.tools button{padding:7px;font-size:12px}.sigil{width:34px;height:34px}.spell{gap:7px;padding:7px}.brand small{letter-spacing:1px}.team{gap:5px}.panel{padding:10px}}
+@media(max-width:900px){
+ :root{--board:min(83vw,47vh,475px)}
+ main{display:flex;flex-direction:column;gap:10px;max-width:650px}
+ header{flex-wrap:wrap;height:auto;gap:9px;padding:10px 0;margin:0}.brand strong{font-size:19px}.brand small{font-size:9px}
+ .logo{width:34px;height:34px}.logo svg{width:25px}.meters{order:3;flex-basis:100%;max-width:none;gap:12px}.turn b{font-size:19px}
+ .tools button{font-size:0;gap:0}.tools{gap:5px}
+ .layout,.left,.right{display:contents}
+ .party{order:1;display:flex;padding:4px}.team{margin:0;flex:1;min-width:0;padding:5px}.team .face,.team .where,.party h3{display:none}.team .line{font-size:12px}.line small{font-size:10px}.hp{margin:3px 0 0}
+ .stage{order:2}.title h2{font-size:17px}.status{margin:2px auto 11px}.tip{font-size:12px}
+ .bottom{order:3;display:block;margin:0}.handbox{padding:4px;gap:4px}
+ .spell{display:block;text-align:center;padding:6px 1px;width:100%}.spell strong{font-size:13px}.sigil{margin:auto;width:25px;height:25px}.sigil svg{width:18px}.spell small{font-size:10px}
+ .roll{top:0;right:0}.ending{margin-top:6px;display:flex;gap:6px;padding:5px}.ending>*{flex:1}.ending button{padding:7px}
+ .info{order:4}.carto{order:5}.map{height:210px}.alerts{order:6}.records{order:7}
+ #toast{width:90%}.gate span{font-size:10px}.tile .badge{font-size:10px;line-height:13px}
+}
+.gate.away{width:9%;height:9%}
+.gate.away.g0{left:45.5%;top:-9%}.gate.away.g2{left:45.5%;bottom:-9%}
+.gate.away.g1{top:45.5%;right:-9%}.gate.away.g3{top:45.5%;left:-9%}
+.gate.away span{display:none}
+.stage.open{padding-block:0}
+.stage.open .frame{margin-block:calc(var(--board)*.09)}
+.tile.walkable:after{content:"";width:9%;height:9%;position:absolute;border-radius:50%;background:#91d1bc88}
+.tile.danger:after{background:#ffa091}
+@media(min-width:901px){.stage.open{--board:min(50vh,36vw,504px)}}
+@media(max-width:900px){.stage.open{--board:min(79vw,43vh,450px)}}
+
+:root{--font:"Noto Serif CJK KR","Nanum Myeongjo","Batang",serif}
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",system-ui,sans-serif;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}
+strong,h1,h2,h3,button,select,input{letter-spacing:0}
+.brand strong{letter-spacing:1.5px}
+.brand small{letter-spacing:1.8px}
+.status{gap:13px}
+.status span,.tools button,.alerts button span,.team small,.gauge b{white-space:nowrap}
+.info,.feed,dialog p,.tip{line-height:1.65}
+.tip{font-size:13px;text-wrap:pretty}
+.list button{text-align:left;gap:8px}
+.feed div{margin-bottom:10px}
+.spell{padding-right:33px}
+.card .spell strong{font-size:14px}
+dialog{width:min(480px,94vw)}
+dialog h3{margin-top:16px}
+.turn b{margin-right:4px}
+@media(min-width:901px) and (max-width:1150px){
+  .team .line .spread,.carto h3{flex-wrap:wrap;gap:4px}
+  .spell{padding-right:22px}
+  .sigil{width:30px;height:30px}
+  .roll{padding:4px;right:3px;top:4px}
+  .card .spell small{font-size:10px}
+  .spell .sigil svg{width:20px;height:20px}
+}
+@media(max-width:900px){
+  .brand strong{letter-spacing:0}
+  .spell{padding:6px 0}
+  .card .spell strong{font-size:13px}
+  .team .line .spread{flex-wrap:wrap;justify-content:center;gap:0 5px}
+  .status{gap:9px;font-size:11px}
+  .tip{font-size:12px;max-width:96%}
+  .title h2{text-align:center}
+  .team{padding-inline:2px}
+  .line{font-size:12px}
+}
+@media(max-width:370px){
+  .status{gap:6px;font-size:10px}
+  .brand{gap:6px}
+  .brand small{letter-spacing:1px}
+  .team .line .spread{flex-direction:column}
+}
+</style>
+<body>
+<div id="art"></div>
+<main id="app"></main>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+<script>"use strict";const LAN=false;
+const atlas = [{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["4vKcine5Ib","kfq2cnL1Bm","wks0dxK2nj","wE9FaGgqHm","fFAKGnezHB","ugb2Ge6qmj","wuvFaiG5LM","7A8KyGe6HC","EsvK2tnLHb","wA08Ktn6hj","E4v0cinIMm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j","fs0xyiGDHb","kEF0a821Hj","7ufv8neMmj"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["wfE48K2n5z","7wu49p0561","AxKieLgMbC","kEdKcteILb","9v0dxMcqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC","4fad8iezhm","uE9FxGzqBC"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["sFd2tGneIC","74paAxtDCj","7kfE9AacgC","wkvAxciLCj","u6xctD5gbj","kEvF9xyD5M","uadxKctI6j","ufs9p2Lg1j","7sA8yGezgC","7fA0tneMCj","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm","w49A8MhBmj","wm7E4vDgMb"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["m9FdxKnqHb","7wu4EfpK6b","fp2ine5I1C","74Ev9ciLqh","uEFa2Mt16q","kv8KyiGzBm","7u4p8ie6hB","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["us9Ax1qBCj","7u2tnIMHBC","E0xycGiIHB","w9ptneI6MB","kuKGDeqhmj","7Ad8DeLghB","7kvayiG6Bm","EF0teD6MhC","wEsp8261BC","a8KieLgHBj","w9Fp2ie5gM","4EpK2tG5hB","ukfsteDMHb","4E0dK2tn6b","4s9x8KtHhb","w78xGne56j","fv0GeIz6Cj","k492GDI5qb","Aa0Mtn5qhm"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["wu4fAxtiLz","0adq2ytMHB","7k4A2iIMHC","k0dtnILzhm","74vF0xinbC","wvAd8ceDgH","vpnDeL1BCj","ud2cyGqhmC","sgvGneD6qb","ksFpti1BmC","4bA8K5qhBm","u0AaxKynLh","kuvAdciDLB","wkFKtHhmCj","udytiGILBj","7w9AKteL6H","4vd2iDLzgC","f4v0aqG61H","kE49pa56Bm"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["E0aKGne5mC","kFMe5L1HBC","7EvFpcIgHC","f490K2t6Hj","74EdxyIhCj","wfsAp5g1Bb","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["ksbac1zqmC","kpx2yiGezg","kEs9F8L6Mb","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["74d2yD56Hb","7u49KiG5bj","k4sF8nz61h","2Ge5Lzgqmj","fvpaqct561","u9v0FegqhB","74pA8itnIb","49F0p8tIHh","wfEFdiGz1B","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["ufA0dcDMhC","w4pdxtGe6h","fs48ct1zgM","u9F2iG6hBb","74sf0ie5gH","EvdctGeLCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b","uEvp2GD5Ib","wE4sAdDMhb"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["ayte5zgMCj","4fvAinD6MB","wf40DeIgMC","9paKctiLzg","4qGe5Iz6Mm","wEv8t61HmC","wupAd8igmj","kv9AapKtDI","w0aGnegqhb","u46kKt5Lgj","fEvtiD5zqb","fsvG1D5zqm","wFpdcnDMhj","7EadKegHmj","vFbAKt6HmC","kp2GDIL1Hj","4svpdiGzMH","pycnD56HBC","7AayLzgBbC"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["wAdxKcDLMH","ws0dtez6bj","7wg9aD6MHj","74s0K2Lz1B","uE4iGIzHhb","fsF08iDg1h","wmEA2ne61b","4g0d2Gz6hB","f40dKyDL6C","k9AxtILgHm","FAcin5gBbj","wusAiezgBC","7fv0KiG5zh","798KcyGI6j","7uEfvdeI6M","uk9v0AKMeq","7wvacGneIq","7upx2ie5zh","wfAK5Lqhmj"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["w90xytD6mC","Es2cGzMHhb","7wfs9p8cG6","74FdKiG6qb","4vF8ynIgHC","usvpAyce5z","K2tDLgMhBC","uk9A0xDHhC","wkuvtneMhB","w7kE02cnBj","ufspxKigMH","EpdxiGneHb","74EvxtL6mC","vadxiGIzhm","7wkFpA25MC","sg9AaD561h","u9F0pHBmCj","ws9Mi1Iqbj","fEpine5qBC"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["7ufp02G6Bm","wkfvFpa8nC","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj","wmu4KyILMb"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["wudynzg1Bj","9va8ynDI6b","kuF0xt6mCj","wuF2cn5MHB","4pqKtGDLMj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb","7wfE2nIMBj","7k49F8KgHj"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["wkEaGD56bC","sb8xD5z1Bm","wk4uaKtIzh","wEsKtne5Lz","wEs9KcGneD","4sv0pdyGMh","w74Fp0dxI6","6v0acy5Lgh","Es9FAfc1hb","0aqxtDL1Hm","9dx8tDhbCj","7uEfvFiD6h","ksAd2nDLz1","kEAKctiDmC","w7kugptDz6","w70teDLMhb","wEa8KtGDhj","wuk9A8itnI","wkEKcngBmj"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["w9F0dKinBC","7k690IghBm","7kE9FnD6Bm","wF08KytGD5","7E9bye5qmC","9FadKycz6b","kbA0dnLgmj","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["7uA8iIqBCj","usF8x2gbCj","uEkv0atL1h","7usvKnDIMH","saKitGnIzb","s9paAxtLhC","wEvp2GIL1j","wEfA0xcD6H","w0AdxKnDqB","7us0821Mhj","kuspd8nqHb","v0qiGLMhbj","kfFa8egqhB","fEpK2cGBmC","wfaxcn5gqB","0p8cG5zHhC","u4EFacyIMm","wEsvpn5LIb","kf49Fp5ghb"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["wA8K5LgMHh","Aa8ynDgHBj","E2cty5IgHC","uE8xKcI6Bm","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj","u6svdKcgMj","70d2yDMHBj"]},{"name":"장미 정원","start":8,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5],[3,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[3,6],[4,5],[4,7],[5,8],[6,10],[7,8],[7,11],[8,9],[9,10],[10,12],[11,13],[12,16],[13,14],[14,15],[14,17],[15,16],[16,18]],"walls":["v8cyeMHBbj","kuadinL61m","E9F2cti1Iq","f4E0xyD51H","p8Kqc56MCj","7w40A8GnDg","wkfKytDIBb","w7ufApctGz","4Evd2yneqB","faxcynDIMj","4a8McnDL1h","wAMyie1hCj","kpaGnDeLBC","u9xKtGe61b","wf9vxILz1b","w7usv9p5Mj","f9FxqiIg1b","wuAbKGDz6m","uE0ytG5gbj"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["4vKcine5Ib","kfq2cnL1Bm","wks0dxK2nj","wE9FaGgqHm","fFAKGnezHB","ugb2Ge6qmj","wuvFaiG5LM","7A8KyGe6HC","EsvK2tnLHb","wA08Ktn6hj","E4v0cinIMm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j","fs0xyiGDHb","kEF0a821Hj","7ufv8neMmj","Eax2neD5MC","k4fAp02qBC"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["wfE48K2n5z","7wu49p0561","AxKieLgMbC","kEdKcteILb","9v0dxMcqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC","4fad8iezhm","uE9FxGzqBC","wd8iteLgMH","4pqxtn1gMB"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["sFd2tGneIC","74paAxtDCj","7kfE9AacgC","wkvAxciLCj","u6xctD5gbj","kEvF9xyD5M","uadxKctI6j","ufs9p2Lg1j","7sA8yGezgC","7fA0tneMCj","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm","w49A8MhBmj","wm7E4vDgMb","usFAdKcinb","490xGqHhbC"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["m9FdxKnqHb","7wu4EfpK6b","fp2ine5I1C","74Ev9ciLqh","uEFa2Mt16q","kv8KyiGzBm","7u4p8ie6hB","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj","4spMDe56qC","7f9pax8nMC"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["us9Ax1qBCj","7u2tnIMHBC","E0xycGiIHB","w9ptneI6MB","kuKGDeqhmj","7Ad8DeLghB","7kvayiG6Bm","EF0teD6MhC","wEsp8261BC","a8KieLgHBj","w9Fp2ie5gM","4EpK2tG5hB","ukfsteDMHb","4E0dK2tn6b","4s9x8KtHhb","w78xGne56j","fv0GeIz6Cj","k492GDI5qb","Aa0Mtn5qhm","sv9A0aigBj","wmEcnDI6qb"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["wu4fAxtiLz","0adq2ytMHB","7k4A2iIMHC","k0dtnILzhm","74vF0xinbC","wvAd8ceDgH","vpnDeL1BCj","ud2cyGqhmC","sgvGneD6qb","ksFpti1BmC","4bA8K5qhBm","u0AaxKynLh","kuvAdciDLB","wkFKtHhmCj","udytiGILBj","7w9AKteL6H","4vd2iDLzgC","f4v0aqG61H","kE49pa56Bm","7Fa8Ki5IBm","wfF0dKegBb"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["E0aKGne5mC","kFMe5L1HBC","7EvFpcIgHC","f490K2t6Hj","74EdxyIhCj","wfsAp5g1Bb","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB","u0dGneLhCj","7uF0GnD5zh"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["ksbac1zqmC","kpx2yiGezg","kEs9F8L6Mb","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB","7wfFAciqmj","s0Aa8Kxy6m"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["74d2yD56Hb","7u49KiG5bj","k4sF8nz61h","2Ge5Lzgqmj","fvpaqct561","u9v0FegqhB","74pA8itnIb","49F0p8tIHh","wfEFdiGz1B","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj","k4vFpd8tnm","9FAqGz1HhB"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["ufA0dcDMhC","w4pdxtGe6h","fs48ct1zgM","u9F2iG6hBb","74sf0ie5gH","EvdctGeLCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b","uEvp2GD5Ib","wE4sAdDMhb","7faM2tGqHC","9F0a2DezqB"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["ayte5zgMCj","4fvAinD6MB","wf40DeIgMC","9paKctiLzg","4qGe5Iz6Mm","wEv8t61HmC","wupAd8igmj","kv9AapKtDI","w0aGnegqhb","u46kKt5Lgj","fEvtiD5zqb","fsvG1D5zqm","wFpdcnDMhj","7EadKegHmj","vFbAKt6HmC","kp2GDIL1Hj","4svpdiGzMH","pycnD56HBC","7AayLzgBbC","w7kELMHhbj","EsFayeLMbC"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["wAdxKcDLMH","ws0dtez6bj","7wg9aD6MHj","74s0K2Lz1B","uE4iGIzHhb","fsF08iDg1h","wmEA2ne61b","4g0d2Gz6hB","f40dKyDL6C","k9AxtILgHm","FAcin5gBbj","wusAiezgBC","7fv0KiG5zh","798KcyGI6j","7uEfvdeI6M","uk9v0AKMeq","7wvacGneIq","7upx2ie5zh","wfAK5Lqhmj","w9dxtGL6Bj","uE408ci5qH"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["w90xytD6mC","Es2cGzMHhb","7wfs9p8cG6","74FdKiG6qb","4vF8ynIgHC","usvpAyce5z","K2tDLgMhBC","uk9A0xDHhC","wkuvtneMhB","w7kE02cnBj","ufspxKigMH","EpdxiGneHb","74EvxtL6mC","vadxiGIzhm","7wkFpA25MC","sg9AaD561h","u9F0pHBmCj","ws9Mi1Iqbj","fEpine5qBC","f4paine6Mm","4FAdin56hb"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["7ufp02G6Bm","wkfvFpa8nC","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj","wmu4KyILMb","qKtinDLMHm","fEs0GIL51j"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["wudynzg1Bj","9va8ynDI6b","kuF0xt6mCj","wuF2cn5MHB","4pqKtGDLMj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb","7wfE2nIMBj","7k49F8KgHj","7sxGnDzgHB","7EsI5MBmCj"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["wkEaGD56bC","sb8xD5z1Bm","wk4uaKtIzh","wEsKtne5Lz","wEs9KcGneD","4sv0pdyGMh","w74Fp0dxI6","6v0acy5Lgh","Es9FAfc1hb","0aqxtDL1Hm","9dx8tDhbCj","7uEfvFiD6h","ksAd2nDLz1","kEAKctiDmC","w7kugptDz6","w70teDLMhb","wEa8KtGDhj","wuk9A8itnI","wkEKcngBmj","9p8K2yigBb","k49vaKyLhb"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["w9F0dKinBC","7k690IghBm","7kE9FnD6Bm","wF08KytGD5","7E9bye5qmC","9FadKycz6b","kbA0dnLgmj","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj","wf0aMGIL6q","EpMiGe6qBm"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["7uA8iIqBCj","usF8x2gbCj","uEkv0atL1h","7usvKnDIMH","saKitGnIzb","s9paAxtLhC","wEvp2GIL1j","wEfA0xcD6H","w0AdxKnDqB","7us0821Mhj","kuspd8nqHb","v0qiGLMhbj","kfFa8egqhB","fEpK2cGBmC","wfaxcn5gqB","0p8cG5zHhC","u4EFacyIMm","wEsvpn5LIb","kf49Fp5ghb","74EyneIqBj","usvdK2czqB"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["wA8K5LgMHh","Aa8ynDgHBj","E2cty5IgHC","uE8xKcI6Bm","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj","u6svdKcgMj","70d2yDMHBj","vp0A2egHBm","7kfvaxeLHm"]},{"name":"침묵의 두 별관","start":20,"boss":9,"points":[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3],[0,4],[2,4],[4,4]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,7],[3,8],[4,5],[4,9],[5,6],[6,7],[6,10],[7,8],[7,11],[8,12],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,18],[14,15],[15,16],[15,19],[16,17],[17,20],[13,9]],"walls":["v8cyeMHBbj","kuadinL61m","E9F2cti1Iq","f4E0xyD51H","p8Kqc56MCj","7w40A8GnDg","wkfKytDIBb","w7ufApctGz","4Evd2yneqB","faxcynDIMj","4a8McnDL1h","wAMyie1hCj","kpaGnDeLBC","u9xKtGe61b","wf9vxILz1b","w7usv9p5Mj","f9FxqiIg1b","wuAbKGDz6m","uE0ytG5gbj","7sd8yGDezq","kvA8nD51hC"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["4vKcine5Ib","kfq2cnL1Bm","wks0dxK2nj","wE9FaGgqHm","fFAKGnezHB","ugb2Ge6qmj","wuvFaiG5LM","7A8KyGe6HC","EsvK2tnLHb","wA08Ktn6hj","E4v0cinIMm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j","fs0xyiGDHb","kEF0a821Hj","7ufv8neMmj","Eax2neD5MC","k4fAp02qBC"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["wfE48K2n5z","7wu49p0561","AxKieLgMbC","kEdKcteILb","9v0dxMcqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC","4fad8iezhm","uE9FxGzqBC","wd8iteLgMH","4pqxtn1gMB"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["sFd2tGneIC","74paAxtDCj","7kfE9AacgC","wkvAxciLCj","u6xctD5gbj","kEvF9xyD5M","uadxKctI6j","ufs9p2Lg1j","7sA8yGezgC","7fA0tneMCj","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm","w49A8MhBmj","wm7E4vDgMb","usFAdKcinb","490xGqHhbC"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["m9FdxKnqHb","7wu4EfpK6b","fp2ine5I1C","74Ev9ciLqh","uEFa2Mt16q","kv8KyiGzBm","7u4p8ie6hB","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj","4spMDe56qC","7f9pax8nMC"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["us9Ax1qBCj","7u2tnIMHBC","E0xycGiIHB","w9ptneI6MB","kuKGDeqhmj","7Ad8DeLghB","7kvayiG6Bm","EF0teD6MhC","wEsp8261BC","a8KieLgHBj","w9Fp2ie5gM","4EpK2tG5hB","ukfsteDMHb","4E0dK2tn6b","4s9x8KtHhb","w78xGne56j","fv0GeIz6Cj","k492GDI5qb","Aa0Mtn5qhm","sv9A0aigBj","wmEcnDI6qb"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["wu4fAxtiLz","0adq2ytMHB","7k4A2iIMHC","k0dtnILzhm","74vF0xinbC","wvAd8ceDgH","vpnDeL1BCj","ud2cyGqhmC","sgvGneD6qb","ksFpti1BmC","4bA8K5qhBm","u0AaxKynLh","kuvAdciDLB","wkFKtHhmCj","udytiGILBj","7w9AKteL6H","4vd2iDLzgC","f4v0aqG61H","kE49pa56Bm","7Fa8Ki5IBm","wfF0dKegBb"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["E0aKGne5mC","kFMe5L1HBC","7EvFpcIgHC","f490K2t6Hj","74EdxyIhCj","wfsAp5g1Bb","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB","u0dGneLhCj","7uF0GnD5zh"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["ksbac1zqmC","kpx2yiGezg","kEs9F8L6Mb","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB","7wfFAciqmj","s0Aa8Kxy6m"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["74d2yD56Hb","7u49KiG5bj","k4sF8nz61h","2Ge5Lzgqmj","fvpaqct561","u9v0FegqhB","74pA8itnIb","49F0p8tIHh","wfEFdiGz1B","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj","k4vFpd8tnm","9FAqGz1HhB"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["ufA0dcDMhC","w4pdxtGe6h","fs48ct1zgM","u9F2iG6hBb","74sf0ie5gH","EvdctGeLCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b","uEvp2GD5Ib","wE4sAdDMhb","7faM2tGqHC","9F0a2DezqB"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["ayte5zgMCj","4fvAinD6MB","wf40DeIgMC","9paKctiLzg","4qGe5Iz6Mm","wEv8t61HmC","wupAd8igmj","kv9AapKtDI","w0aGnegqhb","u46kKt5Lgj","fEvtiD5zqb","fsvG1D5zqm","wFpdcnDMhj","7EadKegHmj","vFbAKt6HmC","kp2GDIL1Hj","4svpdiGzMH","pycnD56HBC","7AayLzgBbC","w7kELMHhbj","EsFayeLMbC"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["wAdxKcDLMH","ws0dtez6bj","7wg9aD6MHj","74s0K2Lz1B","uE4iGIzHhb","fsF08iDg1h","wmEA2ne61b","4g0d2Gz6hB","f40dKyDL6C","k9AxtILgHm","FAcin5gBbj","wusAiezgBC","7fv0KiG5zh","798KcyGI6j","7uEfvdeI6M","uk9v0AKMeq","7wvacGneIq","7upx2ie5zh","wfAK5Lqhmj","w9dxtGL6Bj","uE408ci5qH"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["w90xytD6mC","Es2cGzMHhb","7wfs9p8cG6","74FdKiG6qb","4vF8ynIgHC","usvpAyce5z","K2tDLgMhBC","uk9A0xDHhC","wkuvtneMhB","w7kE02cnBj","ufspxKigMH","EpdxiGneHb","74EvxtL6mC","vadxiGIzhm","7wkFpA25MC","sg9AaD561h","u9F0pHBmCj","ws9Mi1Iqbj","fEpine5qBC","f4paine6Mm","4FAdin56hb"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["7ufp02G6Bm","wkfvFpa8nC","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj","wmu4KyILMb","qKtinDLMHm","fEs0GIL51j"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["wudynzg1Bj","9va8ynDI6b","kuF0xt6mCj","wuF2cn5MHB","4pqKtGDLMj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb","7wfE2nIMBj","7k49F8KgHj","7sxGnDzgHB","7EsI5MBmCj"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["wkEaGD56bC","sb8xD5z1Bm","wk4uaKtIzh","wEsKtne5Lz","wEs9KcGneD","4sv0pdyGMh","w74Fp0dxI6","6v0acy5Lgh","Es9FAfc1hb","0aqxtDL1Hm","9dx8tDhbCj","7uEfvFiD6h","ksAd2nDLz1","kEAKctiDmC","w7kugptDz6","w70teDLMhb","wEa8KtGDhj","wuk9A8itnI","wkEKcngBmj","9p8K2yigBb","k49vaKyLhb"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["w9F0dKinBC","7k690IghBm","7kE9FnD6Bm","wF08KytGD5","7E9bye5qmC","9FadKycz6b","kbA0dnLgmj","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj","wf0aMGIL6q","EpMiGe6qBm"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["7uA8iIqBCj","usF8x2gbCj","uEkv0atL1h","7usvKnDIMH","saKitGnIzb","s9paAxtLhC","wEvp2GIL1j","wEfA0xcD6H","w0AdxKnDqB","7us0821Mhj","kuspd8nqHb","v0qiGLMhbj","kfFa8egqhB","fEpK2cGBmC","wfaxcn5gqB","0p8cG5zHhC","u4EFacyIMm","wEsvpn5LIb","kf49Fp5ghb","74EyneIqBj","usvdK2czqB"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["wA8K5LgMHh","Aa8ynDgHBj","E2cty5IgHC","uE8xKcI6Bm","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj","u6svdKcgMj","70d2yDMHBj","vp0A2egHBm","7kfvaxeLHm"]},{"name":"영원한 밤의 저택","start":9,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4],[3,4],[1,5]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],[4,5],[4,8],[5,6],[5,9],[6,7],[6,10],[7,11],[8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,14],[13,17],[14,15],[14,18],[15,19],[16,17],[17,18],[17,20],[18,19]],"walls":["v8cyeMHBbj","kuadinL61m","E9F2cti1Iq","f4E0xyD51H","p8Kqc56MCj","7w40A8GnDg","wkfKytDIBb","w7ufApctGz","4Evd2yneqB","faxcynDIMj","4a8McnDL1h","wAMyie1hCj","kpaGnDeLBC","u9xKtGe61b","wf9vxILz1b","w7usv9p5Mj","f9FxqiIg1b","wuAbKGDz6m","uE0ytG5gbj","7sd8yGDezq","kvA8nD51hC"]},{"name":"쌍둥이 우물 회랑","start":14,"boss":12,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["fvFK2cn5Ib","fdqynIz1Bm","ws0xGn56bj","wFaxcG5I1B","wF8x2G6qhB","E46AaeLgHB","fFdKGnez6m","vFa8yG5MHh","7us9p8tghC","7E8yGe6HbC","vK2tne61Hb","wsFA08tnhj","E4v0KcinIm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j"]},{"name":"쌍둥이 우물 회랑","start":2,"boss":4,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["w7u90paL61","74F0pMy2qj","FceIL5MHBb","w6AxKiGgbC","k9dytceILb","E9v0xcDqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC"]},{"name":"쌍둥이 우물 회랑","start":3,"boss":1,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["Fp2tneI6bC","w7uFMceDqC","749paAxtgj","fAadxcy6MC","wkvitLMbCj","EvF9axyD5M","uEs9k0d1Hh","ufs6p2egCj","7kEA8GezgC","f4A0tnegCj","wm9xKneI6b","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm"]},{"name":"쌍둥이 우물 회랑","start":4,"boss":7,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["k9F0KnLz6M","7u40KteILz","wE4fpe61bC","uEF82y1zqB","7kvKiGzMBm","k4up8xie6h","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj"]},{"name":"쌍둥이 우물 회랑","start":10,"boss":7,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["7sbxKGzMBm","uytGnIHhBC","EF0pciyIHB","wu9tGneDI6","us9Aa8Lg1h","4fE0tne6hC","wEp2ytD1BC","a8KieLgHBj","wk9Fyie5gH","Egp2yne56H","s9a82inLmj","E4p2ytGe5b","uaK2iMhBbj","4s90d8xtnb","w7xKtG6Hhj","f8xGne56MC","4v02GDIzqj","498c5Iz1bC"]},{"name":"쌍둥이 우물 회랑","start":12,"boss":8,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["4sF8KytDgC","uE40A2i1gq","wkf0dxytLz","FAaq2ytMHB","vF0yILz6Mh","7w4v0xiebC","vAd8cDLgHj","p2GnDeL1BC","udqcGIMhmC","gviGneD6qb","spdtiD1BmC","4bA8G56qhm","uvxcye5IzC","uEkvaxcnDB","wvFAyihmCj","7wuFdxitIH","ks9FAdKyte","fAa8KxieDH"]},{"name":"쌍둥이 우물 회랑","start":16,"boss":2,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["u48KyI6MHj","wfsgpA561b","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB","u0dGneLhCj","7uF0GnD5zh","f49FApigqj"]},{"name":"쌍둥이 우물 회랑","start":4,"boss":10,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["sFpxyiGezg","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB","7wfFAciqmj"]},{"name":"쌍둥이 우물 회랑","start":12,"boss":7,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["7f2cGegMHb","2ye5Lz6qmj","fvaqct561H","v9cIz6qBmj","74A8itILHb","4E9f0p8tIh","wkEiG1LzMB","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj","k4vFpd8tnm"]},{"name":"쌍둥이 우물 회랑","start":11,"boss":14,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["kf0AxcGDeh","w4sfFpd8tg","492ciGLz1B","us02ieMHhb","7f4p085LgH","mFAiGezqHb","EvdctGegCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b"]},{"name":"쌍둥이 우물 회랑","start":14,"boss":1,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["wfAynDIgBC","4f0deILgqH","wE4F8G61mC","90apMGegqh","wu4tn5Lgbj","wsv0qiGez1","7Epd8KeLHB","gFxKtGe61B","mvApdG6HbC","wupx2MDI1j","svFpGnDzHC","7EaitIz6bC","AadytzgBbC","7kEsaLHhbj","7v8ctyG6qb","E4ApxyeHmC","mAtiDeLMhb","kFp8ycIg1b"]},{"name":"쌍둥이 우물 회랑","start":15,"boss":14,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["wkAKc1ILMH","wkb0tGe6qm","u90GD5LHBj","79axciGnzB","7E4F02z1Bb","f08iG1IgMh","w40dx2nzhB","kf02yGDLgC","4fE9AKILgm","k4sxKtGiMH","kfu9AxKzBj","7wus2iezgM","7fadKeIz6M","wfvqGezMhC","0d8iGnLz6h","7E98KGnI56","w0dtIHhmCj","wu48K2tiMj"]},{"name":"쌍둥이 우물 회랑","start":8,"boss":15,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["wsFd2tHhmC","7s9FdcGzhb","wfspa8qxtM","74vyGnIqHC","EAd8cnLghC","7k49FpyeMj","u9Apx2ez61","usv2cD56hC","wukFctnehB","7uf0dx2nBj","fspxKinegH","vpxyiGLHbC","u4vFM1I5qH","gd8q2iz6Mb","u90aDLg1HC","9pctD6hBmj","f4pine5LBC","f4padine6m"]},{"name":"쌍둥이 우물 회랑","start":10,"boss":8,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["f9FA2yzqBm","7wuf0pGn6m","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj"]},{"name":"쌍둥이 우물 회랑","start":17,"boss":3,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["wuE8nDIzBb","u9vatnMmCj","7u08ytGz6h","w4A82L61bC","wuF2cy51HB","4p8KtGDLqj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb"]},{"name":"쌍둥이 우물 회랑","start":0,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["uv9ad2n6Mb","E9ciyGDI56","s8xycDz1Bb","wk4uaKzMhm","w4sv0pdyIh","74vp0dxI6j","s9v0aAc61h","mE08tDL1Hb","7k8tiDLMhj","ufsvA21DMh","w9aq2ytnzM","ks9FditMmC","w7uF0teghb","wka8KctMhb","E9x2ctGDbj","wuFAain1hb","wuE98tnIBm","Fb8K2cygmj"]},{"name":"쌍둥이 우물 회랑","start":16,"boss":11,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["w9F0dyingB","7k9dDI6BmC","0xG5IgBmCj","FaKcez6qbC","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj","wf0aMGIL6q","EpMiGe6qBm"]},{"name":"쌍둥이 우물 회랑","start":13,"boss":16,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["7u4A8igqBC","Fx82iIzqhm","us8x2zgMCj","ukfvxnI6qH","sa8x2nIqHm","sKitGnIzqb","kE9FtGngqB","s9paAxtLhC","wEvp2GIL1j","wEfA0xcD6H","w0AdxKnDqB","7us0821Mhj","kuspd8nqHb","v0qiGLMhbj","kfFa8egqhB","fEpK2cGBmC","wfaxcn5gqB","0p8cG5zHhC"]},{"name":"쌍둥이 우물 회랑","start":3,"boss":5,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["kAKnD5gHhB","E02cn5IHhC","uE9vqxLMbj","E8xKcI56Bm","kfpK2ctiMH","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj"]},{"name":"쌍둥이 우물 회랑","start":17,"boss":1,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[1,3],[2,3],[3,3],[4,3]],"edges":[[0,1],[0,5],[1,2],[2,3],[2,6],[3,4],[4,7],[5,8],[6,10],[7,12],[8,9],[8,13],[9,10],[9,14],[10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[14,15],[15,16],[16,17]],"walls":["mvcnL1HBbj","wE9pctiILb","7Ap0GD5gqC","wkd2tiDeIz","k4p0qezMBm","7usva2ycnL","w4Aay61hCj","kEpadiGeDC","u9xtGneMBb","uf6adqegMH","wf68ILzgBm","f9vdxnLg1b","ws9Fdx8DIH","mkf9AKiDqb","wuE0GLzgMb","7uptnD5gbj","u4GDe5IzhC","kEvq2tnDe1"]},{"name":"세 갈래 별관","start":14,"boss":13,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["fvFK2cn5Ib","fdqynIz1Bm","ws0xGn56bj","wFaxcG5I1B","wF8x2G6qhB","E46AaeLgHB","fFdKGnez6m","vFa8yG5MHh","7us9p8tghC","7E8yGe6HbC","vK2tne61Hb","wsFA08tnhj","E4v0KcinIm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j"]},{"name":"세 갈래 별관","start":3,"boss":2,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["w7u90paL61","74F0pMy2qj","FceIL5MHBb","w6AxKiGgbC","k9dytceILb","E9v0xcDqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC"]},{"name":"세 갈래 별관","start":3,"boss":0,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["Fp2tneI6bC","w7uFMceDqC","749paAxtgj","fAadxcy6MC","wkvitLMbCj","EvF9axyD5M","uEs9k0d1Hh","ufs6p2egCj","7kEA8GezgC","f4A0tnegCj","wm9xKneI6b","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm"]},{"name":"세 갈래 별관","start":4,"boss":7,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["k9F0KnLz6M","7u40KteILz","wE4fpe61bC","uEF82y1zqB","7kvKiGzMBm","k4up8xie6h","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj"]},{"name":"세 갈래 별관","start":10,"boss":7,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["7sbxKGzMBm","uytGnIHhBC","EF0pciyIHB","wu9tGneDI6","us9Aa8Lg1h","4fE0tne6hC","wEp2ytD1BC","a8KieLgHBj","wk9Fyie5gH","Egp2yne56H","s9a82inLmj","E4p2ytGe5b","uaK2iMhBbj","4s90d8xtnb","w7xKtG6Hhj","f8xGne56MC","4v02GDIzqj","498c5Iz1bC"]},{"name":"세 갈래 별관","start":8,"boss":17,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["7s8KytDgCj","u4E0M2i1gq","wf4A0dxtLz","FAaq2ytMHB","vF0yILz6Mh","7w4v0xiebC","vAd8cDLgHj","p2GnDeL1BC","udqcGIMhmC","gviGneD6qb","spdtiD1BmC","4bA8G56qhm","uvxcye5IzC","uEkvaxcnDB","wvFAyihmCj","7wuFdxitIH","ks9FAdKyte","fAa8KxieDH"]},{"name":"세 갈래 별관","start":2,"boss":17,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["kFMe5L1HBC","7EvFpcIgHC","f490K2t6Hj","74EdxyIhCj","wfsAp5g1Bb","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB"]},{"name":"세 갈래 별관","start":4,"boss":12,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["sFpxyiGezg","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB","7wfFAciqmj"]},{"name":"세 갈래 별관","start":12,"boss":7,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["7f2cGegMHb","2ye5Lz6qmj","fvaqct561H","v9cIz6qBmj","74A8itILHb","4E9f0p8tIh","wkEiG1LzMB","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj","k4vFpd8tnm"]},{"name":"세 갈래 별관","start":11,"boss":14,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["kf0AxcGDeh","w4sfFpd8tg","492ciGLz1B","us02ieMHhb","7f4p085LgH","mFAiGezqHb","EvdctGegCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b"]},{"name":"세 갈래 별관","start":1,"boss":17,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["uE0K2tDe5j","kfAinDIgBC","w4f0deILgH","69cite5Izg","90apMGegqh","wu4tn5Lgbj","wsv0qiGez1","7Epd8KeLHB","gFxKtGe61B","mvApdG6HbC","wupx2MDI1j","svFpGnDzHC","7EaitIz6bC","AadytzgBbC","7kEsaLHhbj","7v8ctyG6qb","E4ApxyeHmC","mAtiDeLMhb"]},{"name":"세 갈래 별관","start":15,"boss":14,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["wkAKc1ILMH","wkb0tGe6qm","u90GD5LHBj","79axciGnzB","7E4F02z1Bb","f08iG1IgMh","w40dx2nzhB","kf02yGDLgC","4fE9AKILgm","k4sxKtGiMH","kfu9AxKzBj","7wus2iezgM","7fadKeIz6M","wfvqGezMhC","0d8iGnLz6h","7E98KGnI56","w0dtIHhmCj","wu48K2tiMj"]},{"name":"세 갈래 별관","start":8,"boss":14,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["wsFd2tHhmC","7s9FdcGzhb","wfspa8qxtM","74vyGnIqHC","EAd8cnLghC","7k49FpyeMj","u9Apx2ez61","usv2cD56hC","wukFctnehB","7uf0dx2nBj","fspxKinegH","vpxyiGLHbC","u4vFM1I5qH","gd8q2iz6Mb","u90aDLg1HC","9pctD6hBmj","f4pine5LBC","f4padine6m"]},{"name":"세 갈래 별관","start":9,"boss":11,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["f9FA2yzqBm","7wuf0pGn6m","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj"]},{"name":"세 갈래 별관","start":17,"boss":1,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["wuE8nDIzBb","u9vatnMmCj","7u08ytGz6h","w4A82L61bC","wuF2cy51HB","4p8KtGDLqj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb"]},{"name":"세 갈래 별관","start":0,"boss":7,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["uv9ad2n6Mb","E9ciyGDI56","s8xycDz1Bb","wk4uaKzMhm","w4sv0pdyIh","74vp0dxI6j","s9v0aAc61h","mE08tDL1Hb","7k8tiDLMhj","ufsvA21DMh","w9aq2ytnzM","ks9FditMmC","w7uF0teghb","wka8KctMhb","E9x2ctGDbj","wuFAain1hb","wuE98tnIBm","Fb8K2cygmj"]},{"name":"세 갈래 별관","start":16,"boss":12,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["w9F0dyingB","7k9dDI6BmC","0xG5IgBmCj","FaKcez6qbC","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj","wf0aMGIL6q","EpMiGe6qBm"]},{"name":"세 갈래 별관","start":13,"boss":15,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["7u4A8igqBC","Fx82iIzqhm","us8x2zgMCj","ukfvxnI6qH","sa8x2nIqHm","sKitGnIzqb","kE9FtGngqB","s9paAxtLhC","wEvp2GIL1j","wEfA0xcD6H","w0AdxKnDqB","7us0821Mhj","kuspd8nqHb","v0qiGLMhbj","kfFa8egqhB","fEpK2cGBmC","wfaxcn5gqB","0p8cG5zHhC"]},{"name":"세 갈래 별관","start":4,"boss":2,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["kAKnD5gHhB","E02cn5IHhC","uE9vqxLMbj","E8xKcI56Bm","kfpK2ctiMH","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj"]},{"name":"세 갈래 별관","start":17,"boss":0,"points":[[0,0],[2,0],[4,0],[0,1],[2,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[0,3],[2,3],[4,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,3],[1,4],[2,5],[3,6],[4,8],[5,10],[6,7],[6,11],[7,8],[8,9],[8,12],[9,10],[10,13],[11,14],[12,16],[14,15],[15,16],[16,17]],"walls":["mvcnL1HBbj","wE9pctiILb","7Ap0GD5gqC","wkd2tiDeIz","k4p0qezMBm","7usva2ycnL","w4Aay61hCj","kEpadiGeDC","u9xtGneMBb","uf6adqegMH","wf68ILzgBm","f9vdxnLg1b","ws9Fdx8DIH","mkf9AKiDqb","wuE0GLzgMb","7uptnD5gbj","u4GDe5IzhC","kEvq2tnDe1"]},{"name":"굽이진 저택","start":13,"boss":14,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["fvFK2cn5Ib","fdqynIz1Bm","ws0xGn56bj","wFaxcG5I1B","wF8x2G6qhB","E46AaeLgHB","fFdKGnez6m","vFa8yG5MHh","7us9p8tghC","7E8yGe6HbC","vK2tne61Hb","wsFA08tnhj","E4v0KcinIm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j"]},{"name":"굽이진 저택","start":2,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["w7u90paL61","74F0pMy2qj","FceIL5MHBb","w6AxKiGgbC","k9dytceILb","E9v0xcDqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC"]},{"name":"굽이진 저택","start":3,"boss":0,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["Fp2tneI6bC","w7uFMceDqC","749paAxtgj","fAadxcy6MC","wkvitLMbCj","EvF9axyD5M","uEs9k0d1Hh","ufs6p2egCj","7kEA8GezgC","f4A0tnegCj","wm9xKneI6b","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm"]},{"name":"굽이진 저택","start":4,"boss":7,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["k9F0KnLz6M","7u40KteILz","wE4fpe61bC","uEF82y1zqB","7kvKiGzMBm","k4up8xie6h","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj"]},{"name":"굽이진 저택","start":10,"boss":7,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["7sbxKGzMBm","uytGnIHhBC","EF0pciyIHB","wu9tGneDI6","us9Aa8Lg1h","4fE0tne6hC","wEp2ytD1BC","a8KieLgHBj","wk9Fyie5gH","Egp2yne56H","s9a82inLmj","E4p2ytGe5b","uaK2iMhBbj","4s90d8xtnb","w7xKtG6Hhj","f8xGne56MC","4v02GDIzqj","498c5Iz1bC"]},{"name":"굽이진 저택","start":8,"boss":17,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["7s8KytDgCj","u4E0M2i1gq","wf4A0dxtLz","FAaq2ytMHB","vF0yILz6Mh","7w4v0xiebC","vAd8cDLgHj","p2GnDeL1BC","udqcGIMhmC","gviGneD6qb","spdtiD1BmC","4bA8G56qhm","uvxcye5IzC","uEkvaxcnDB","wvFAyihmCj","7wuFdxitIH","ks9FAdKyte","fAa8KxieDH"]},{"name":"굽이진 저택","start":2,"boss":17,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["kFMe5L1HBC","7EvFpcIgHC","f490K2t6Hj","74EdxyIhCj","wfsAp5g1Bb","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB"]},{"name":"굽이진 저택","start":4,"boss":13,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["sFpxyiGezg","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB","7wfFAciqmj"]},{"name":"굽이진 저택","start":12,"boss":7,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["7f2cGegMHb","2ye5Lz6qmj","fvaqct561H","v9cIz6qBmj","74A8itILHb","4E9f0p8tIh","wkEiG1LzMB","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj","k4vFpd8tnm"]},{"name":"굽이진 저택","start":11,"boss":15,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["kf0AxcGDeh","w4sfFpd8tg","492ciGLz1B","us02ieMHhb","7f4p085LgH","mFAiGezqHb","EvdctGegCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b"]},{"name":"굽이진 저택","start":1,"boss":17,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["uE0K2tDe5j","kfAinDIgBC","w4f0deILgH","69cite5Izg","90apMGegqh","wu4tn5Lgbj","wsv0qiGez1","7Epd8KeLHB","gFxKtGe61B","mvApdG6HbC","wupx2MDI1j","svFpGnDzHC","7EaitIz6bC","AadytzgBbC","7kEsaLHhbj","7v8ctyG6qb","E4ApxyeHmC","mAtiDeLMhb"]},{"name":"굽이진 저택","start":14,"boss":15,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["wkAKc1ILMH","wkb0tGe6qm","u90GD5LHBj","79axciGnzB","7E4F02z1Bb","f08iG1IgMh","w40dx2nzhB","kf02yGDLgC","4fE9AKILgm","k4sxKtGiMH","kfu9AxKzBj","7wus2iezgM","7fadKeIz6M","wfvqGezMhC","0d8iGnLz6h","7E98KGnI56","w0dtIHhmCj","wu48K2tiMj"]},{"name":"굽이진 저택","start":8,"boss":15,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["wsFd2tHhmC","7s9FdcGzhb","wfspa8qxtM","74vyGnIqHC","EAd8cnLghC","7k49FpyeMj","u9Apx2ez61","usv2cD56hC","wukFctnehB","7uf0dx2nBj","fspxKinegH","vpxyiGLHbC","u4vFM1I5qH","gd8q2iz6Mb","u90aDLg1HC","9pctD6hBmj","f4pine5LBC","f4padine6m"]},{"name":"굽이진 저택","start":10,"boss":8,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["f9FA2yzqBm","7wuf0pGn6m","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj"]},{"name":"굽이진 저택","start":17,"boss":5,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["wuE8nDIzBb","u9vatnMmCj","7u08ytGz6h","w4A82L61bC","wuF2cy51HB","4p8KtGDLqj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb"]},{"name":"굽이진 저택","start":0,"boss":7,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["uv9ad2n6Mb","E9ciyGDI56","s8xycDz1Bb","wk4uaKzMhm","w4sv0pdyIh","74vp0dxI6j","s9v0aAc61h","mE08tDL1Hb","7k8tiDLMhj","ufsvA21DMh","w9aq2ytnzM","ks9FditMmC","w7uF0teghb","wka8KctMhb","E9x2ctGDbj","wuFAain1hb","wuE98tnIBm","Fb8K2cygmj"]},{"name":"굽이진 저택","start":16,"boss":13,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["w9F0dyingB","7k9dDI6BmC","0xG5IgBmCj","FaKcez6qbC","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj","wf0aMGIL6q","EpMiGe6qBm"]},{"name":"굽이진 저택","start":13,"boss":16,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["7u4A8igqBC","Fx82iIzqhm","us8x2zgMCj","ukfvxnI6qH","sa8x2nIqHm","sKitGnIzqb","kE9FtGngqB","s9paAxtLhC","wEvp2GIL1j","wEfA0xcD6H","w0AdxKnDqB","7us0821Mhj","kuspd8nqHb","v0qiGLMhbj","kfFa8egqhB","fEpK2cGBmC","wfaxcn5gqB","0p8cG5zHhC"]},{"name":"굽이진 저택","start":3,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["kAKnD5gHhB","E02cn5IHhC","uE9vqxLMbj","E8xKcI56Bm","kfpK2ctiMH","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj"]},{"name":"굽이진 저택","start":17,"boss":0,"points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[4,1],[5,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[1,2],[2,3],[3,4],[4,5],[4,6],[5,7],[6,7],[6,12],[7,13],[8,9],[8,14],[9,10],[9,15],[10,11],[11,12],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["mvcnL1HBbj","wE9pctiILb","7Ap0GD5gqC","wkd2tiDeIz","k4p0qezMBm","7usva2ycnL","w4Aay61hCj","kEpadiGeDC","u9xtGneMBb","uf6adqegMH","wf68ILzgBm","f9vdxnLg1b","ws9Fdx8DIH","mkf9AKiDqb","wuE0GLzgMb","7uptnD5gbj","u4GDe5IzhC","kEvq2tnDe1"]},{"name":"체스판 안뜰","start":14,"boss":13,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["fvFK2cn5Ib","fdqynIz1Bm","ws0xGn56bj","wFaxcG5I1B","wF8x2G6qhB","E46AaeLgHB","fFdKGnez6m","vFa8yG5MHh","7us9p8tghC","7E8yGe6HbC","vK2tne61Hb","wsFA08tnhj","E4v0KcinIm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j"]},{"name":"체스판 안뜰","start":2,"boss":5,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["w7u90paL61","74F0pMy2qj","FceIL5MHBb","w6AxKiGgbC","k9dytceILb","E9v0xcDqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC"]},{"name":"체스판 안뜰","start":3,"boss":2,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["Fp2tneI6bC","w7uFMceDqC","749paAxtgj","fAadxcy6MC","wkvitLMbCj","EvF9axyD5M","uEs9k0d1Hh","ufs6p2egCj","7kEA8GezgC","f4A0tnegCj","wm9xKneI6b","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm"]},{"name":"체스판 안뜰","start":4,"boss":8,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["k9F0KnLz6M","7u40KteILz","wE4fpe61bC","uEF82y1zqB","7kvKiGzMBm","k4up8xie6h","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj"]},{"name":"체스판 안뜰","start":10,"boss":8,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["7sbxKGzMBm","uytGnIHhBC","EF0pciyIHB","wu9tGneDI6","us9Aa8Lg1h","4fE0tne6hC","wEp2ytD1BC","a8KieLgHBj","wk9Fyie5gH","Egp2yne56H","s9a82inLmj","E4p2ytGe5b","uaK2iMhBbj","4s90d8xtnb","w7xKtG6Hhj","f8xGne56MC","4v02GDIzqj","498c5Iz1bC"]},{"name":"체스판 안뜰","start":12,"boss":9,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["4sF8KytDgC","uE40A2i1gq","wkf0dxytLz","FAaq2ytMHB","vF0yILz6Mh","7w4v0xiebC","vAd8cDLgHj","p2GnDeL1BC","udqcGIMhmC","gviGneD6qb","spdtiD1BmC","4bA8G56qhm","uvxcye5IzC","uEkvaxcnDB","wvFAyihmCj","7wuFdxitIH","ks9FAdKyte","fAa8KxieDH"]},{"name":"체스판 안뜰","start":16,"boss":3,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["u48KyI6MHj","wfsgpA561b","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB","u0dGneLhCj","7uF0GnD5zh","f49FApigqj"]},{"name":"체스판 안뜰","start":4,"boss":11,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["sFpxyiGezg","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB","7wfFAciqmj"]},{"name":"체스판 안뜰","start":12,"boss":8,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["7f2cGegMHb","2ye5Lz6qmj","fvaqct561H","v9cIz6qBmj","74A8itILHb","4E9f0p8tIh","wkEiG1LzMB","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj","k4vFpd8tnm"]},{"name":"체스판 안뜰","start":11,"boss":15,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["kf0AxcGDeh","w4sfFpd8tg","492ciGLz1B","us02ieMHhb","7f4p085LgH","mFAiGezqHb","EvdctGegCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b"]},{"name":"체스판 안뜰","start":14,"boss":2,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["wfAynDIgBC","4f0deILgqH","wE4F8G61mC","90apMGegqh","wu4tn5Lgbj","wsv0qiGez1","7Epd8KeLHB","gFxKtGe61B","mvApdG6HbC","wupx2MDI1j","svFpGnDzHC","7EaitIz6bC","AadytzgBbC","7kEsaLHhbj","7v8ctyG6qb","E4ApxyeHmC","mAtiDeLMhb","kFp8ycIg1b"]},{"name":"체스판 안뜰","start":14,"boss":15,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["wkAKc1ILMH","wkb0tGe6qm","u90GD5LHBj","79axciGnzB","7E4F02z1Bb","f08iG1IgMh","w40dx2nzhB","kf02yGDLgC","4fE9AKILgm","k4sxKtGiMH","kfu9AxKzBj","7wus2iezgM","7fadKeIz6M","wfvqGezMhC","0d8iGnLz6h","7E98KGnI56","w0dtIHhmCj","wu48K2tiMj"]},{"name":"체스판 안뜰","start":8,"boss":17,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["wsFd2tHhmC","7s9FdcGzhb","wfspa8qxtM","74vyGnIqHC","EAd8cnLghC","7k49FpyeMj","u9Apx2ez61","usv2cD56hC","wukFctnehB","7uf0dx2nBj","fspxKinegH","vpxyiGLHbC","u4vFM1I5qH","gd8q2iz6Mb","u90aDLg1HC","9pctD6hBmj","f4pine5LBC","f4padine6m"]},{"name":"체스판 안뜰","start":10,"boss":9,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["f9FA2yzqBm","7wuf0pGn6m","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj"]},{"name":"체스판 안뜰","start":17,"boss":4,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["wuE8nDIzBb","u9vatnMmCj","7u08ytGz6h","w4A82L61bC","wuF2cy51HB","4p8KtGDLqj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb"]},{"name":"체스판 안뜰","start":0,"boss":7,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["uv9ad2n6Mb","E9ciyGDI56","s8xycDz1Bb","wk4uaKzMhm","w4sv0pdyIh","74vp0dxI6j","s9v0aAc61h","mE08tDL1Hb","7k8tiDLMhj","ufsvA21DMh","w9aq2ytnzM","ks9FditMmC","w7uF0teghb","wka8KctMhb","E9x2ctGDbj","wuFAain1hb","wuE98tnIBm","Fb8K2cygmj"]},{"name":"체스판 안뜰","start":16,"boss":12,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["w9F0dyingB","7k9dDI6BmC","0xG5IgBmCj","FaKcez6qbC","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj","wf0aMGIL6q","EpMiGe6qBm"]},{"name":"체스판 안뜰","start":9,"boss":14,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["7u4A8ingqB","mkfsadxcHb","x8M2iGIzqh","uEs8x2zgCj","fvaxynI6qH","Esad82nIqm","KyitnGIzqb","kEs9MtngqB","w9xi5LzMbj","79paK2DHCj","s9Aax2tLhC","wvp0dGIL1j","wEfAdxcDqH","wk0AxKnDhB","7us08K21hj","v0iGeLqhbj","wfEp2cGBmC","4adxqt6Mmj"]},{"name":"체스판 안뜰","start":3,"boss":6,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["kAKnD5gHhB","E02cn5IHhC","uE9vqxLMbj","E8xKcI56Bm","kfpK2ctiMH","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj"]},{"name":"체스판 안뜰","start":17,"boss":2,"points":[[0,0],[1,0],[2,0],[3,0],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[3,4]],"edges":[[0,1],[1,2],[1,4],[2,3],[2,5],[3,6],[4,5],[4,8],[5,6],[5,9],[6,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[11,12],[11,14],[12,13],[12,15],[13,16],[14,15],[15,16],[16,17]],"walls":["mvcnL1HBbj","wE9pctiILb","7Ap0GD5gqC","wkd2tiDeIz","k4p0qezMBm","7usva2ycnL","w4Aay61hCj","kEpadiGeDC","u9xtGneMBb","uf6adqegMH","wf68ILzgBm","f9vdxnLg1b","ws9Fdx8DIH","mkf9AKiDqb","wuE0GLzgMb","7uptnD5gbj","u4GDe5IzhC","kEvq2tnDe1"]},{"name":"다리로 이어진 두 뜰","start":12,"boss":17,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["vK2cyne5Ib","kfdqn1IMBm","ws0xGn56bj","wFaxcG5I1B","wF8x2G6qhB","E46AaeLgHB","fFdKGnez6m","vFa8yG5MHh","7us9p8tghC","7E8yGe6HbC","vK2tne61Hb","wsFA08tnhj","E4v0KcinIm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j"]},{"name":"다리로 이어진 두 뜰","start":3,"boss":2,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["w7u90paL61","74F0pMy2qj","FceIL5MHBb","w6AxKiGgbC","k9dytceILb","E9v0xcDqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC"]},{"name":"다리로 이어진 두 뜰","start":1,"boss":17,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["p2ytGneI6C","4paAxtDgCj","wkvAxiLMCj","u6xctD5gbj","kEvF9xyD5M","uadxKctI6j","ufs9p2Lg1j","7sA8yGezgC","7fA0tneMCj","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm","w49A8MhBmj","wm7E4vDgMb"]},{"name":"다리로 이어진 두 뜰","start":5,"boss":3,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["k9F0KnLz6M","7u40KteILz","wE4fpe61bC","uEF82y1zqB","7kvKiGzMBm","k4up8xie6h","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj"]},{"name":"다리로 이어진 두 뜰","start":10,"boss":3,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["7sbxKGzMBm","uytGnIHhBC","EF0pciyIHB","wu9tGneDI6","us9Aa8Lg1h","4fE0tne6hC","wEp2ytD1BC","a8KieLgHBj","wk9Fyie5gH","Egp2yne56H","s9a82inLmj","E4p2ytGe5b","uaK2iMhBbj","4s90d8xtnb","w7xKtG6Hhj","f8xGne56MC","4v02GDIzqj","498c5Iz1bC"]},{"name":"다리로 이어진 두 뜰","start":8,"boss":13,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["7s8KytDgCj","u4E0M2i1gq","wf4A0dxtLz","FAaq2ytMHB","vF0yILz6Mh","7w4v0xiebC","vAd8cDLgHj","p2GnDeL1BC","udqcGIMhmC","gviGneD6qb","spdtiD1BmC","4bA8G56qhm","uvxcye5IzC","uEkvaxcnDB","wvFAyihmCj","7wuFdxitIH","ks9FAdKyte","fAa8KxieDH"]},{"name":"다리로 이어진 두 뜰","start":2,"boss":16,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["kFMe5L1HBC","7EvFpcIgHC","f490K2t6Hj","74EdxyIhCj","wfsAp5g1Bb","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB"]},{"name":"다리로 이어진 두 뜰","start":4,"boss":9,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["sFpxyiGezg","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB","7wfFAciqmj"]},{"name":"다리로 이어진 두 뜰","start":12,"boss":3,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["7f2cGegMHb","2ye5Lz6qmj","fvaqct561H","v9cIz6qBmj","74A8itILHb","4E9f0p8tIh","wkEiG1LzMB","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj","k4vFpd8tnm"]},{"name":"다리로 이어진 두 뜰","start":12,"boss":11,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["kf0AxcGDeh","w4sfFpd8tg","492ciGLz1B","us02ieMHhb","7f4p085LgH","mFAiGezqHb","EvdctGegCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b"]},{"name":"다리로 이어진 두 뜰","start":1,"boss":13,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["uE0K2tDe5j","kfAinDIgBC","w4f0deILgH","69cite5Izg","90apMGegqh","wu4tn5Lgbj","wsv0qiGez1","7Epd8KeLHB","gFxKtGe61B","mvApdG6HbC","wupx2MDI1j","svFpGnDzHC","7EaitIz6bC","AadytzgBbC","7kEsaLHhbj","7v8ctyG6qb","E4ApxyeHmC","mAtiDeLMhb"]},{"name":"다리로 이어진 두 뜰","start":15,"boss":11,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["wkAKc1ILMH","wkb0tGe6qm","u90GD5LHBj","79axciGnzB","7E4F02z1Bb","f08iG1IgMh","w40dx2nzhB","kf02yGDLgC","4fE9AKILgm","k4sxKtGiMH","kfu9AxKzBj","7wus2iezgM","7fadKeIz6M","wfvqGezMhC","0d8iGnLz6h","7E98KGnI56","w0dtIHhmCj","wu48K2tiMj"]},{"name":"다리로 이어진 두 뜰","start":8,"boss":11,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["wsFd2tHhmC","7s9FdcGzhb","wfspa8qxtM","74vyGnIqHC","EAd8cnLghC","7k49FpyeMj","u9Apx2ez61","usv2cD56hC","wukFctnehB","7uf0dx2nBj","fspxKinegH","vpxyiGLHbC","u4vFM1I5qH","gd8q2iz6Mb","u90aDLg1HC","9pctD6hBmj","f4pine5LBC","f4padine6m"]},{"name":"다리로 이어진 두 뜰","start":10,"boss":4,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["f9FA2yzqBm","7wuf0pGn6m","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj"]},{"name":"다리로 이어진 두 뜰","start":17,"boss":1,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["wuE8nDIzBb","u9vatnMmCj","7u08ytGz6h","w4A82L61bC","wuF2cy51HB","4p8KtGDLqj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb"]},{"name":"다리로 이어진 두 뜰","start":0,"boss":3,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["uv9ad2n6Mb","E9ciyGDI56","s8xycDz1Bb","wk4uaKzMhm","w4sv0pdyIh","74vp0dxI6j","s9v0aAc61h","mE08tDL1Hb","7k8tiDLMhj","ufsvA21DMh","w9aq2ytnzM","ks9FditMmC","w7uF0teghb","wka8KctMhb","E9x2ctGDbj","wuFAain1hb","wuE98tnIBm","Fb8K2cygmj"]},{"name":"다리로 이어진 두 뜰","start":16,"boss":9,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["w9F0dyingB","7k9dDI6BmC","0xG5IgBmCj","FaKcez6qbC","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj","wf0aMGIL6q","EpMiGe6qBm"]},{"name":"다리로 이어진 두 뜰","start":14,"boss":12,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["7u4A8igqBC","Fx82iIzqhm","us8x2zgMCj","ukfvxnI6qH","sa8x2nIqHm","sKitGnIzqb","kE9FtGngqB","s9paAxtLhC","wEvp2GIL1j","wEfA0xcD6H","w0AdxKnDqB","7us0821Mhj","kuspd8nqHb","v0qiGLMhbj","kfFa8egqhB","fEpK2cGBmC","wfaxcn5gqB","0p8cG5zHhC"]},{"name":"다리로 이어진 두 뜰","start":4,"boss":2,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["kAKnD5gHhB","E02cn5IHhC","uE9vqxLMbj","E8xKcI56Bm","kfpK2ctiMH","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj"]},{"name":"다리로 이어진 두 뜰","start":1,"boss":14,"points":[[0,0],[1,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3]],"edges":[[0,1],[0,4],[1,5],[2,3],[2,8],[3,9],[4,5],[4,10],[5,6],[5,11],[6,7],[7,8],[8,9],[8,12],[9,13],[10,11],[10,14],[11,15],[12,13],[12,16],[13,17],[14,15],[16,17]],"walls":["mvcnL1HBbj","wE9pctiILb","7Ap0GD5gqC","wkd2tiDeIz","k4p0qezMBm","7usva2ycnL","w4Aay61hCj","kEpadiGeDC","u9xtGneMBb","uf6adqegMH","wf68ILzgBm","f9vdxnLg1b","ws9Fdx8DIH","mkf9AKiDqb","wuE0GLzgMb","7uptnD5gbj","u4GDe5IzhC","kEvq2tnDe1"]},{"name":"풍차 저택","start":14,"boss":12,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["fvFK2cn5Ib","fdqynIz1Bm","ws0xGn56bj","wFaxcG5I1B","wF8x2G6qhB","E46AaeLgHB","fFdKGnez6m","vFa8yG5MHh","7us9p8tghC","7E8yGe6HbC","vK2tne61Hb","wsFA08tnhj","E4v0KcinIm","ufvKGeDgqh","f4vdiGILMB","w4g90ti6Hh","wEitnez6Mb","w0axye5I6j"]},{"name":"풍차 저택","start":2,"boss":4,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["w7u90paL61","74F0pMy2qj","FceIL5MHBb","w6AxKiGgbC","k9dytceILb","E9v0xcDqHb","7v90dqiDMh","7wuv0Ad8Gg","kuytnDzMBj","74a8Ki5IHh","w9bpcteqmj","w7Es9paIbj","kfsd2tiILz","fE0x2tneDL","7uEfpa2tHh","4gvxq15z6M","kfu2ctGeqh","f8yn5g1hBC"]},{"name":"풍차 저택","start":3,"boss":1,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["Fp2tneI6bC","w7uFMceDqC","749paAxtgj","fAadxcy6MC","wkvitLMbCj","EvF9axyD5M","uEs9k0d1Hh","ufs6p2egCj","7kEA8GezgC","f4A0tnegCj","wm9xKneI6b","wk9cGnezgC","u40pitnemj","7k4x2MDIqj","7spAdciLMj","7k02iD5LzB","9pxtGn561b","fvAMiGezqm"]},{"name":"풍차 저택","start":4,"boss":7,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["k9F0KnLz6M","7u40KteILz","wE4fpe61bC","uEF82y1zqB","7kvKiGzMBm","k4up8xie6h","fadinehBmC","74fs0ayiLh","u9Aapxycg1","w9ad2ytG6h","uE9Aa8eMHj","fvdyiGLhBj","ukEvdiDeLB","90pxKcieHm","k9F8DzqhBj","7s8ctiIgqj","ufF08t5gqH","kEusFpdgbj"]},{"name":"풍차 저택","start":10,"boss":7,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["7sbxKGzMBm","uytGnIHhBC","EF0pciyIHB","wu9tGneDI6","us9Aa8Lg1h","4fE0tne6hC","wEp2ytD1BC","a8KieLgHBj","wk9Fyie5gH","Egp2yne56H","s9a82inLmj","E4p2ytGe5b","uaK2iMhBbj","4s90d8xtnb","w7xKtG6Hhj","f8xGne56MC","4v02GDIzqj","498c5Iz1bC"]},{"name":"풍차 저택","start":12,"boss":8,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["4sF8KytDgC","uE40A2i1gq","wkf0dxytLz","FAaq2ytMHB","vF0yILz6Mh","7w4v0xiebC","vAd8cDLgHj","p2GnDeL1BC","udqcGIMhmC","gviGneD6qb","spdtiD1BmC","4bA8G56qhm","uvxcye5IzC","uEkvaxcnDB","wvFAyihmCj","7wuFdxitIH","ks9FAdKyte","fAa8KxieDH"]},{"name":"풍차 저택","start":16,"boss":2,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["u48KyI6MHj","wfsgpA561b","w4pKyGIz6j","w7uEAiG5qH","k4uatD5IMC","ws0axyt5Bb","k6FaMeg1mC","upKcGeL6BC","w6AdyGegqC","fvxyD5z6bj","fE940axtig","uf49AytqmC","Es9diGe6qB","wkEsA8KtLz","7w9pq2nMHB","u0dGneLhCj","7uF0GnD5zh","f49FApigqj"]},{"name":"풍차 저택","start":4,"boss":10,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["sFpxyiGezg","fAx8ieIqBm","8cit5z6hBm","EvaxieD5zh","74svF8ytD5","k9FA0G56Mm","Ef0ainqBmC","Es0d8q61hm","74vd2nzMmC","F8KGD5I6Mm","7ktGnIqmCj","9vFcygqHhb","7u9vKn56Hj","wEv9yG61HC","4EpAKGDHhb","7kfvF0x1mj","7kfp2cngHB","7wfFAciqmj"]},{"name":"풍차 저택","start":12,"boss":7,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["7f2cGegMHb","2ye5Lz6qmj","fvaqct561H","v9cIz6qBmj","74A8itILHb","4E9f0p8tIh","wkEiG1LzMB","sv0aAx2e5C","w9p8KG5Hhm","wEs98D6HbC","70pd2G61Cj","k90adyGHBb","kvaxiGIBCj","42yM5I1HBC","9FcyDgMHCj","kfvaGez6MC","k9vaez6MBj","k4vFpd8tnm"]},{"name":"풍차 저택","start":11,"boss":14,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["kf0AxcGDeh","w4sfFpd8tg","492ciGLz1B","us02ieMHhb","7f4p085LgH","mFAiGezqHb","EvdctGegCj","Ev9pc5zg1b","u4vF0dxKBm","wf48xiGzBm","uksvyt5L61","kf9A0ytGHj","7pMynILz6q","FAiGeLz6MH","w40aKGDLhm","wkf9vF8M1H","wk0dGngHCj","7w60aiIg1b"]},{"name":"풍차 저택","start":14,"boss":1,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["wfAynDIgBC","4f0deILgqH","wE4F8G61mC","90apMGegqh","wu4tn5Lgbj","wsv0qiGez1","7Epd8KeLHB","gFxKtGe61B","mvApdG6HbC","wupx2MDI1j","svFpGnDzHC","7EaitIz6bC","AadytzgBbC","7kEsaLHhbj","7v8ctyG6qb","E4ApxyeHmC","mAtiDeLMhb","kFp8ycIg1b"]},{"name":"풍차 저택","start":15,"boss":14,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["wkAKc1ILMH","wkb0tGe6qm","u90GD5LHBj","79axciGnzB","7E4F02z1Bb","f08iG1IgMh","w40dx2nzhB","kf02yGDLgC","4fE9AKILgm","k4sxKtGiMH","kfu9AxKzBj","7wus2iezgM","7fadKeIz6M","wfvqGezMhC","0d8iGnLz6h","7E98KGnI56","w0dtIHhmCj","wu48K2tiMj"]},{"name":"풍차 저택","start":8,"boss":15,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["wsFd2tHhmC","7s9FdcGzhb","wfspa8qxtM","74vyGnIqHC","EAd8cnLghC","7k49FpyeMj","u9Apx2ez61","usv2cD56hC","wukFctnehB","7uf0dx2nBj","fspxKinegH","vpxyiGLHbC","u4vFM1I5qH","gd8q2iz6Mb","u90aDLg1HC","9pctD6hBmj","f4pine5LBC","f4padine6m"]},{"name":"풍차 저택","start":10,"boss":8,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["f9FA2yzqBm","7wuf0pGn6m","ufEgnD56bC","w9ptine5Lm","kfv2e5gHCj","EvFAeLMHhB","9Fp8xqtezM","wf08yiGIhj","9axK25qhmj","4p2ctneLBm","kvFp2yLgMB","Fpa0GeDIzb","w4spxKHhBj","wfvFpe51BC","kfsvF0atqB","wEsFxgMHbj","mkfd8I6qbC","7s0tGnI1Cj"]},{"name":"풍차 저택","start":17,"boss":3,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["wuE8nDIzBb","u9vatnMmCj","7u08ytGz6h","w4A82L61bC","wuF2cy51HB","4p8KtGDLqj","pKinD5I61b","4ExKneI1Hj","7v0ceILHBj","gAx2te6hBC","46ayc5gqHC","wfsq2n5MHm","w4sfpqin1C","79vAxyGeMm","uEsaKiDzqC","w74f0D5Lmj","uk0xcGLgMB","w4vF08yhBb"]},{"name":"풍차 저택","start":0,"boss":6,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["uv9ad2n6Mb","E9ciyGDI56","s8xycDz1Bb","wk4uaKzMhm","w4sv0pdyIh","74vp0dxI6j","s9v0aAc61h","mE08tDL1Hb","7k8tiDLMhj","ufsvA21DMh","w9aq2ytnzM","ks9FditMmC","w7uF0teghb","wka8KctMhb","E9x2ctGDbj","wuFAain1hb","wuE98tnIBm","Fb8K2cygmj"]},{"name":"풍차 저택","start":16,"boss":11,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["w9F0dyingB","7k9dDI6BmC","0xG5IgBmCj","FaKcez6qbC","7spycnDeMH","k4Fp82iD1B","7Ap2yi5IMC","E8K2I5zgqB","wfsaxcG5L1","sctG1D5qhC","kus92cMLqm","k4v8ineMHb","w74vp2GMHC","sx2ieLMhbj","wmk4F0teHb","7sFd8iLMBj","wf0aMGIL6q","EpMiGe6qBm"]},{"name":"풍차 저택","start":13,"boss":16,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["7u4A8igqBC","Fx82iIzqhm","us8x2zgMCj","ukfvxnI6qH","sa8x2nIqHm","sKitGnIzqb","kE9FtGngqB","s9paAxtLhC","wEvp2GIL1j","wEfA0xcD6H","w0AdxKnDqB","7us0821Mhj","kuspd8nqHb","v0qiGLMhbj","kfFa8egqhB","fEpK2cGBmC","wfaxcn5gqB","0p8cG5zHhC"]},{"name":"풍차 저택","start":3,"boss":5,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["kAKnD5gHhB","E02cn5IHhC","uE9vqxLMbj","E8xKcI56Bm","kfpK2ctiMH","EqKGnL61Hh","6vFqKG5gMm","kf0K2GLqbj","mu4fFAiMbC","7fpdqI6Mhm","mFp0xKin6b","uvGILz61hC","u0pyictebj","uEf2tGnBbC","waxyGn1DMj","E9FaytGDzC","702ycGzHbC","7ufpcti5Mj"]},{"name":"풍차 저택","start":17,"boss":1,"points":[[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[0,3],[1,3],[2,3],[3,3],[0,4],[1,4],[2,4]],"edges":[[0,1],[0,4],[1,2],[1,5],[2,6],[3,4],[3,8],[4,5],[4,9],[5,6],[5,10],[7,8],[7,11],[8,9],[8,12],[9,10],[9,13],[10,14],[11,12],[11,15],[12,13],[12,16],[13,14],[13,17],[15,16],[16,17]],"walls":["mvcnL1HBbj","wE9pctiILb","7Ap0GD5gqC","wkd2tiDeIz","k4p0qezMBm","7usva2ycnL","w4Aay61hCj","kEpadiGeDC","u9xtGneMBb","uf6adqegMH","wf68ILzgBm","f9vdxnLg1b","ws9Fdx8DIH","mkf9AKiDqb","wuE0GLzgMb","7uptnD5gbj","u4GDe5IzhC","kEvq2tnDe1"]}];
+if(typeof module!=="undefined") module.exports=atlas
+
+// A deterministic state machine shared by the standalone page and the LAN host.
+function createRules(atlas) {
+const entries = [
+ ['손자를 기다리는 할머니',1,'수프는 아직 따뜻한데 문에는 십 년 묵은 먼지가 쌓여 있다.'],
+ ['시간을 지키는 우체부',1,'봉투에 내일 날짜가 적혀 있다.'],
+ ['책장 사이에 잠든 사람',1,'한 장 넘길 때마다 먼 곳에서 하품 소리가 들린다.'],
+ ['우산을 빌리는 아이',1,'이 방에서는 우산 안에만 비가 내린다.'],
+ ['달의 시계공',1,'초침이 한 칸 나아갈 때마다 뒤를 돌아본다.'],
+ ['침대 밑 친구',2,'너도 혼자 있는 건 싫지?','alone',3,'visit','single'],
+ ['발걸음을 거두는 구두장이',2,'구두 굽 소리는 여전한데 발걸음은 이미 사라졌다.','doors',3,'visit','lock'],
+ ['거꾸로 흐르는 선율의 무희',2,'이제 막 춤곡이 시작됐는데 그녀는 벌써 무대 인사를 마쳤다.','roll',3,'visit','single'],
+ ['그림자를 심는 정원사',2,'화단의 그림자들이 일제히 당신에게 허리를 숙인다.'],
+ ['부칠 수 없는 편지',2,'받는 사람은 어떻게든 찾아내기 마련이지.','trade',4,'visit','single'],
+ ['친구를 기다리는 인형',2,'탁자 옆에 조그만 의자 하나가 비어 있다.','loot',4,'visit','escape'],
+ ['하얀 병상',2,'진료 기록 맨 뒷장에 당신의 서명이 있다.','hurt',3,'visit','single'],
+ ['침묵의 도서관',3,'정숙해 주세요. 사서가 일하고 있습니다.','roll',4,'scroll','curse'],
+ ['탐욕스러운 수집가',3,'당신이 처음으로 잃어버린 장난감이 장롱 안에 있다.','break',3,'item','conditional'],
+ ['빈 접시를 든 급사',3,'은쟁반에는 방금 당신이 먹어 치운 음식만 놓여 있다.','eat',3,'item','escape'],
+ ['끝없이 늘어나는 짐',3,'문을 열었을 때보다 가방이 하나 더 늘었다.','loot',4,'visit','lock'],
+ ['회랑의 화가',3,'누군가 캔버스에 그려진 문을 안쪽에서 밀고 있다.','doors',4,'visit','spread'],
+ ['관객 없는 무대',4,'곧 3막이 시작됩니다. 자리를 떠나지 마십시오.','kill',4,'duo','spread'],
+ ['자애로운 어머니',4,'아이들은 그저 같이 놀 친구를 찾고 있단다.','kill',5,'two','periodic'],
+ ['거울에 비치지 않는 손님',4,'거울 속에는 다가오는 신발 한 켤레만 보인다.','roll',5,'visit','escape'],
+ ['한 사람만 잠드는 침대',4,'둘이 누워도 깨어나는 건 한 사람뿐이다.','alone',4,'duo','curse'],
+ ['열세 번째 식탁 의자',5,'오늘 저녁 메인 요리가 제 발로 걸어 들어왔군.','eat',3,'three','escape'],
+ ['거꾸로 가는 시계',5,'종이 울릴 때마다 누군가 무언가를 하나씩 잊는다.','doors',5,'duo','clock'],
+ ['밤사냥의 주인',5,'문 너머로 사냥개가 당신의 냄새를 맡는 소리가 들린다.','kill',6,'visit','escape']
+]
+const taboo={alone:'라운드 종료 시 혼자 남은 대원이 있음',doors:'한 라운드에 팀 전체가 문 3개 통과',trade:'물품 교환',roll:'주문서 다시 뽑기',loot:'가구 수색',hurt:'대원 부상',kill:'적 처치',eat:'물약 사용',break:'수색 가능한 가구 파괴'}
+const request={visit:'방 주인 찾아가기',duo:'행동 가능한 대원 2명 모이기',scroll:'예비 주문서 1장 바치기',item:'물약 1병 바치기',two:'물약 2병 바치기',three:'물약 3병 바치기'}
+const penalty={single:'대원 곁에 권속 소환',silent:'방 이용 중단',escape:'주인이 탈출해 저택을 배회',periodic:'두 라운드마다 권속 소환',conditional:'수색할 때마다 권속 소환',curse:'다시 뽑기 비용 +1',lock:'문 하나 봉쇄',spread:'침식 확산, 매 라운드 HP −2',clock:'전원 이동력 −1, 매 라운드 신비도 추가 +1'}
+const roles=['마녀','술사','무녀','점성술사']
+const colors=['#65e0d2','#ffb96a','#d5a0ff','#8bbfff']
+const spells={
+ bolt:['마력 방출','직선',5,'마법 피해 4를 줍니다.','star'],
+ ward:['보호막','자신',0,'이번 라운드에 보호막 3을 얻습니다.','shield'],
+ bomb:['산탄','지점',3,'십자 범위에 물리 피해 2를 줍니다.','burst'],
+ push:['충격탄','직선',4,'보호막을 3 깎고 물리 피해 2를 준 뒤 1칸 밀어냅니다.','arrow'],
+ pull:['인력탄','직선',4,'마법 피해 3을 주고 1칸 끌어당깁니다.','swirl'],
+ fire:['화염구','지점',5,'다음 라운드 시작 시 지정한 칸에 마법 피해 10을 줍니다.','flame'],
+ amp:['증폭 영창','자신',0,'이번 라운드에 이후 시전하는 주문의 피해, 보호막, 회복량이 1.5배가 됩니다.','star'],
+ ring:['잿불 고리','지점',3,'십자 범위에 마법 피해 4를 줍니다. 세 번째 주문이면 피해가 6이 됩니다.','flame'],
+ mark:['쇠약부','적',4,'1라운드간 쇠약을 걸고 기존 부적 수만큼 마법 피해를 준 뒤 부적 1장을 붙입니다.','seal'],
+ pop:['폭발부','적',4,'부적 1장당 마법 피해 5를 줍니다. 적이 살아남으면 부적 1장이 남습니다.','burst'],
+ pet:['종이 식신','자신',0,'다음 라운드부터 매번 마법 피해 1을 주는 식신을 소환합니다. 최대 3마리.','seal'],
+ order:['식신 명령','적',4,'모든 종이 식신이 즉시 한 번씩 공격합니다.','arrow'],
+ combo:['연계탄','직선',5,'물리 피해 3을 줍니다. 첫 주문으로 피해를 준 뒤 두 번째로 쓰면 피해가 5가 됩니다.','arrow'],
+ guard:['수호 각인','자신',0,'보호막 2와 라운드가 지나도 남는 결계 1을 얻습니다.','shield'],
+ cover:['엄호 결계','아군',4,'이번 라운드에 아군에게 보호막 3을 부여합니다.','shield'],
+ heal:['치유의 빛','아군',4,'쓰러지지 않은 아군의 HP를 2 회복합니다.','heal']
+}
+const R=q=>Math.floor(q/49), X=q=>q%7,Y=q=>Math.floor(q%49/7),D=[-7,1,7,-1], edge=[3,27,45,21]
+const cells=id=>Array.from({length:49},(_,i)=>id*49+i)
+const heroList=(s,id)=>s.party.filter(p=>p.hp>0&&(id==null||R(p.q)===id))
+const enemies=(s,id)=>s.mobs.filter(e=>e.hp>0&&(id==null||R(e.q)===id))
+const on=(s,q)=>s.party.find(p=>p.q===q)||s.mobs.find(e=>e.q===q&&e.hp>0)||s.props[q]
+const dist=(a,b)=>R(a)===R(b)?Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b)):Infinity
+const near=(a,b)=>dist(a,b)===1
+const adj=q=>D.map(d=>q+d).filter(b=>near(q,b))
+const log=(s,t)=>{s.log.unshift([s.turn,t]);s.log.length=Math.min(65,s.log.length)}
+const random=s=>(s.rng=(Math.imul(s.rng,1664525)+1013904223)>>>0)/4294967296
+function shuffle(s,list){
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(random(s)*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ return list
+}
+function check(c,msg){if(!c)throw new Error(msg)}
+function draw(s,p){if(!p.deck.length)p.deck=shuffle(s,p.discard.splice(0));return p.deck.pop()}
+const has=(s,k)=>s.rooms.some(a=>a.failed&&a.fail===k)
+const count=(s,k)=>s.rooms.filter(a=>a.failed&&a.fail===k).length
+const locked=(s,i,j)=>s.rooms.some(a=>a.block&&a.block.includes(i)&&a.block.includes(j))
+const links=(s,i)=>s.rooms[i].to.filter(j=>j>=0&&!locked(s,i,j))
+function freeSpot(s,id,q,skipDoors=true){
+ return cells(id).filter(t=>!on(s,t)&&(!skipDoors||!edge.includes(t%49))).sort((a,b)=>dist(a,q)-dist(b,q))[0]
+}
+function init(seed=27,n=3,layout=0){
+ check(Number.isInteger(n)&&n>=1&&n<=4&&Number.isInteger(seed)&&atlas[layout*20],'시작 설정을 확인해 주세요.')
+ const m=atlas[layout*20+Math.abs(seed)%20]
+ const s={seed,rng:seed>>>0,layout,name:m.name,start:m.start,boss:m.boss,turn:1,party:[],props:{},mobs:[],rooms:[],log:[],future:[],uid:0,phase:'play',meter:0,doors:0,activeBoss:false,dark:0,stats:{settled:0,fail:0,answered:0,loot:0,kills:0},events:[[12,'새벽'],[25,'정오'],[40,'황혼'],[65,'자정'],[105,'붕괴']]}
+ for(const [i,pair] of [[10,25],[30,45],[50,65]].entries()){
+  let [x,y]=shuffle(s,pair);s.events.push([x,'호명',i+1],[y,'소등'])
+ }
+ s.events.sort((a,b)=>a[0]-b[0])
+ const weights={18:[4,6,3,2,1],19:[4,6,3,3,1],21:[5,6,4,3,1]}[m.points.length]
+ const picks=shuffle(s,weights.flatMap((n,i)=>shuffle(s,entries.filter(e=>e[1]===i+1)).slice(0,n)))
+ m.points.forEach(([x,y],id)=>{
+  const start=id===s.start
+  const [name,tier,hint,key=null,max=0,need='visit',fail='silent']=start?['달그림자 현관',0,'등불이 당신을 저택 안으로 이끈다.']:id===s.boss?['등불지기 부인의 침실',6,'문 너머에서 등불지기 부인이 당신이 마지막 등불을 끄길 기다리고 있다.']:picks.pop()
+  s.rooms.push({id,x,y,to:[-1,-1,-1,-1],name,tier,hint,key,max,left:max,need,fail,seen:start,clear:start,rest:0})
+  const indexes=[...m.walls[id]].map(k=>'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLM'.indexOf(k))
+  indexes.forEach((v,i)=>{
+   let kind=['chest','desk','shelf','box','shelf','table','plant','box','chair','books'][i%10]
+   if(start)kind=['shelf','plant','shelf','table','chest','desk','plant','books','box','chair'][i%10]
+   const q=id*49+v, hp=kind==='shelf'?7:kind==='chest'?5:3
+   s.props[q]={q,kind,hp,max:hp,search:['chest','desk','box'].includes(kind)}
+  })
+ })
+ for(const [a,b] of m.edges){
+  const u=s.rooms[a],v=s.rooms[b],k=u.x<v.x?1:u.x>v.x?3:u.y<v.y?2:0
+  u.to[k]=b;v.to[(k+2)%4]=a
+ }
+ for(let j=0;j<n;j++){
+  const deck=shuffle(s,['bolt','bolt','ward','push','bomb','heal','cover',...[
+   ['fire','amp','pull'],['mark','pop','combo'],['pet','order','guard'],['ring','pull','guard']][j]])
+  const p={id:j,kind:'hero',name:roles[j],q:freeSpot(s,s.start,s.start*49+[24,23,25,31][j]),hp:24,max:24,shield:0,ward:0,mp:5,cost:3,done:false,amp:1,pets:0,potions:2,scrolls:1,deck,discard:[],hand:[],history:[],relic:0}
+  p.hand=['bolt',deck.splice(deck.indexOf(['fire','mark','pet','ring'][j]),1)[0],'ward']
+  for(const t of ['bolt','ward'])deck.splice(deck.indexOf(t),1)
+  s.party.push(p)
+ }
+ log(s,'탐색 시작 · '+s.name+'. 빛나는 문을 눌러 문 너머의 소리에 귀를 기울여 보세요.')
+ return s
+}
+// Paths stop at the room boundary. Only allies can be crossed, never occupied.
+function reach(s,q,allies=true){
+ const ds=new Map([[q,0]])
+ for(const [a,d] of ds)for(const b of adj(a)){
+  if(ds.has(b))continue
+  const u=on(s,b);if(!u||(allies&&u.kind==='hero'))ds.set(b,d+1)
+ }
+ return ds
+}
+function ray(s,q,k,len,ignore=-1){
+ const path=[]
+ for(let i=0;i<len;i++){
+  if(q%49===edge[k]){
+   const r=s.rooms[R(q)],to=r.to[k]
+   if(to<0||!s.rooms[to].seen||locked(s,r.id,to))break
+   q=to*49+edge[(k+2)%4]
+  }else if(near(q,q+D[k]))q+=D[k]
+  else break
+  path.push(q);if(on(s,q)&&q!==ignore)break
+ }
+ return path
+}
+const combat=(s,p)=>p.engaged||enemies(s,R(p.q)).length>0||links(s,R(p.q)).some(id=>enemies(s,id).some(e=>e.aim?.kind==='line'&&zone(s,e).some(t=>R(t)===R(p.q))))
+function stepCost(s,p,q){
+ const d=reach(s,p.q).get(q)
+ return d==null?Infinity:combat(s,p)?d:0
+}
+function targets(s,p,c){
+ if(!c)return []
+ const [,type,len]=spells[c]
+ if(type==='자신')return [p.q]
+ if(type==='직선')return D.flatMap((_,k)=>ray(s,p.q,k,len)).filter(t=>on(s,t)?.kind!=='hero')
+ return cells(R(p.q)).filter(q=>dist(q,p.q)<=len&&(type==='지점'||(type==='아군'?on(s,q)?.kind==='hero'&&on(s,q).hp:on(s,q)?.kind==='enemy')))
+}
+function issue(s,a,source){
+ a.ask={source,due:s.turn+2};log(s,a.name+'・'+source+' · '+a.ask.due+'라운드가 끝나기 전에 응답하세요.')
+}
+function trigger(s,key,except=-1){
+ if(s.activeBoss)return
+ for(const a of s.rooms){
+  if(!a.clear||!a.key||a.id===except||a.key!==key||a.failed||a.ask||a.rest>=s.turn||a.ticked===s.turn)continue
+  a.ticked=s.turn
+  if(--a.left===0)issue(s,a,'금기')
+ }
+}
+function recover(s,a,reset=true){
+ a.failed=false;a.block=null;a.area=null;a.ask=null;a.rest=s.turn+2
+ if(reset)a.left=a.max
+ log(s,a.name+' 안정화 완료. 두 라운드 동안 보호됩니다.')
+}
+const services=['따뜻한 수프 · HP 8 회복','소포 · 물약과 주문서 획득','서재 · 예비 주문서 2장 획득','비 피하기 · 결계 5 획득','시계 맞추기 · 이동력 3 회복','휴식 · HP 5 회복 및 코스트 충전']
+function serviceKind(a){
+ if(a.tier===1)return entries.findIndex(t=>t[0]===a.name)
+ return ({alone:3,loot:1,roll:2,doors:4,hurt:0,eat:0})[a.key]??5
+}
+function settle(s,a,p){
+ if(a.clear||a.tier===6)return
+ a.clear=true;s.stats.settled++;s.meter+=a.tier<=1?0:a.tier<=3?1:2
+ const owner=heroList(s,a.id)[0]||p||heroList(s)[0]
+ if(!owner)return
+ let t=''
+ if(a.tier>=4){owner.relic++;t=' · 별모래 유물 획득 (매 라운드 결계 +1)'}
+ else if(a.tier===3){owner.scrolls++;t=' · 예비 주문서 획득'}
+ else if(a.tier===2){owner.potions++;t=' · 물약 획득'}
+ a.quest=s.stats.settled+2
+ log(s,a.name+' 안정화'+t)
+}
+function hurt(s,u,amt,physical=false,from=null){
+ if(!u||!u.hp)return 0
+ let n=Math.max(0,Math.floor(amt)-(physical?u.def||0:u.res||0))
+ if(u.kind==='hero'){
+  for(const k of ['shield','ward']){const v=Math.min(u[k],n);u[k]-=v;n-=v}
+  if(n)trigger(s,'hurt')
+ }
+ n=Math.min(u.hp,n);u.hp-=n
+ if(u.hp)return n
+ if(u.kind==='hero'){u.done=true;log(s,u.name+' 쓰러짐. 옆 칸에서 코스트 2를 써서 구조하세요.');return n}
+ if(u.kind!=='enemy'){
+  if(u.search&&!u.used)trigger(s,'break')
+  delete s.props[u.q];return n
+ }
+ s.stats.kills++;trigger(s,'kill',u.source??-1)
+ if(u.job==='boss'){s.phase='win';log(s,'등불이 꺼지고, 일행은 저택을 빠져나왔다.')}
+ const a=s.rooms[u.source]
+ if(u.job==='guard'&&!s.mobs.some(e=>e.hp&&e.job==='guard'&&e.source===u.source))settle(s,a,from)
+ if(['run','seal','single'].includes(u.job)&&!s.mobs.some(e=>e.hp&&e.job===u.job&&e.source===u.source))recover(s,a)
+ return n
+}
+function zone(s,e){
+ const t=e.aim
+ if(!t||!e.hp)return []
+ if(t.kind==='line')return ray(s,e.q,t.k,e.range)
+ if(t.kind==='ring')return adj(e.q)
+ if(t.kind==='blast')return [t.q,...adj(t.q)]
+ return [t.q]
+}
+function predict(s,e){
+ const h=heroList(s,R(e.q)).sort((a,b)=>dist(a.q,e.q)-dist(b.q,e.q)||a.hp-b.hp)[0]
+ e.aim=null
+ if(e.style==='line'){
+  for(let k=0;k<4;k++)if(ray(s,e.q,k,e.range).some(q=>on(s,q)?.kind==='hero'&&on(s,q).hp)){e.aim={kind:'line',k};return}
+ }
+ if(!h)return
+ if(e.style==='ring'&&near(h.q,e.q))e.aim={kind:'ring'}
+ else if(dist(e.q,h.q)<=e.range)e.aim={kind:e.style==='line'?'tile':e.style,q:h.q}
+}
+function walkEnemy(s,e){
+ if(e.job==='boss'){
+  e.style=['blast','line','tile'][s.turn%3]
+  e.range=6;e.dmg=e.hp<=e.max/2?8:6
+ }
+ const id=R(e.q),h=heroList(s,id)
+ if(e.job==='run'&&!h.length){
+  const routes=roomPaths(s,id,true)
+  const goal=heroList(s).filter(p=>routes.has(R(p.q))).sort((a,b)=>routes.get(R(a.q)).length-routes.get(R(b.q)).length)[0]
+  if(goal){
+   const next=routes.get(R(goal.q))[0]
+   if(next!=null){const q=freeSpot(s,next,next*49+24);if(q!=null){e.q=q;log(s,e.name+' 배회 중 → '+s.rooms[next].name)}}
+  }
+ }else if(h.length){
+  const ds=reach(s,e.q,false)
+  const rank=q=>Math.min(...h.map(p=>dist(q,p.q)*3-(e.style==='line'&&(X(q)===X(p.q)||Y(q)===Y(p.q))?2:0)))
+  const opts=[...ds.keys()].filter(q=>ds.get(q)<=e.speed&&(!on(s,q)||q===e.q)&&!edge.includes(q%49))
+  e.q=opts.sort((u,v)=>rank(u)-rank(v)||ds.get(u)-ds.get(v))[0]??e.q
+ }
+ predict(s,e)
+}
+function spawn(s,id,job,source,name,hp,dmg,style='tile',at=id*49+24){
+ const q=freeSpot(s,id,at)
+ if(q==null)return
+ const e={uid:++s.uid,q,name,hp,max:hp,kind:'enemy',job,source,style,dmg,range:style==='ring'?1:style==='line'?5:4,speed:2,weak:0,marks:0,def:0,res:0}
+ s.mobs.push(e);predict(s,e);return e
+}
+function summon(s,a){
+ const n=s.mobs.filter(u=>u.hp&&u.source===a.id&&['single','pet'].includes(u.job)).length
+ if(n>=4)return
+ const h=heroList(s).sort((p,t)=>heroList(s,R(p.q)).length-heroList(s,R(t.q)).length||p.hp-t.hp)[0]
+ if(!h)return
+ const amount=a.tier===2?1:2
+ for(let i=0;i<Math.min(4-n,amount);i++)spawn(s,R(h.q),a.fail==='single'?'single':'pet',a.id,'그림자 권속',3,3,'ring',h.q)
+ log(s,a.name+'의 권속 소환 → '+h.name)
+}
+function reveal(s,a,p){
+ a.seen=true;s.meter++;log(s,p.name+' 입장 → '+a.name)
+ if(a.tier===1)return settle(s,a,p)
+ const z=a.tier
+ if(z===6){s.activeBoss=true;spawn(s,a.id,'boss',a.id,'등불지기 부인',65*s.party.length,6,'blast');log(s,'보스전 시작. 새 요구는 멈추지만 기존 요구와 시련은 계속됩니다.');return}
+ const e=spawn(s,a.id,'guard',a.id,z===2?'책벌레':a.name,[0,0,2,9,14,20][z],z+1,['','','tile','line','blast','line'][z])
+ if(z===2)e.res=1
+ if(z>=3){
+  if(a.key==='roll')e.res=1
+  if(a.key==='loot')e.speed=3
+  if(a.key==='eat')e.drain=true
+  if(a.key==='doors')e.range=6
+  if(a.key==='alone')e.dmg++
+  if(a.key==='kill')e.style='blast'
+  predict(s,e)
+ }
+ if(z>=4){
+  e.def=1
+  spawn(s,a.id,'guard',a.id,'등불 인형',z===4?6:9,3,'ring')
+  spawn(s,a.id,'guard',a.id,'종이 그림자',z===4?4:8,3,'line')
+ }
+}
+function roomPaths(s,start,all=false){
+ const paths=new Map([[start,[]]])
+ for(const [i,route] of paths){
+  if(!all&&i!==start&&enemies(s,i).length)continue
+  for(const j of links(s,i))if(!paths.has(j)&&s.rooms[j].seen)paths.set(j,route.concat(j))
+ }
+ return paths
+}
+function failRoom(s,a){
+ a.ask=null;a.failed=true;a.since=s.turn;s.stats.fail++
+ log(s,a.name+' 격리 실패 · '+penalty[a.fail])
+ if(a.fail==='silent')return
+ if(a.fail==='single'){summon(s,a);return}
+ if(a.fail==='escape'){spawn(s,a.id,'run',a.id,a.name,4*a.tier,4,'line');return}
+ if(a.fail==='periodic')summon(s,a)
+ if(a.fail==='spread')a.area=[a.id]
+ if(a.fail==='lock'){
+  const before=roomPaths(s,a.id,true).size
+  for(const j of links(s,a.id)){
+   if(!s.rooms[j].seen)continue
+   a.block=[a.id,j]
+   if(roomPaths(s,a.id,true).size===before)break
+   a.block=null
+  }
+ }
+ spawn(s,a.id,'seal',a.id,'폭주한 '+a.name,a.tier*3,4,'blast')
+}
+function nextRound(s){
+ for(const e of enemies(s)){
+  const z=zone(s,e)
+  for(const q of e.style==='line'&&e.aim?.kind==='line'?z.slice(-1):z){
+   const u=on(s,q);if(!u||u.kind==='enemy')continue
+   const d=hurt(s,u,e.dmg*(e.weak?.7:1))
+   if(u.kind==='hero'&&d&&e.drain)e.hp=Math.min(e.max,e.hp+2)
+   if(u.kind==='hero'&&d)log(s,e.name+' 공격 → '+u.name+' −'+d)
+  }
+  e.weak=Math.max(0,e.weak-1)
+ }
+ const h=heroList(s)
+ if(!h.length){s.phase='lost';return}
+ if(h.some(p=>heroList(s,R(p.q)).length===1))trigger(s,'alone')
+ for(const a of s.rooms){
+  if(a.area){
+   for(const p of heroList(s))if(a.area.includes(R(p.q)))hurt(s,p,2)
+   const j=a.area.flatMap(i=>links(s,i)).find(i=>s.rooms[i].seen&&!a.area.includes(i))
+   if(j!=null)a.area.push(j)
+  }
+  if(a.failed&&a.fail==='periodic'&&(s.turn-a.since)%2===0)summon(s,a)
+  if(a.ask&&a.ask.due<=s.turn)failRoom(s,a)
+ }
+ if(!heroList(s).length){s.phase='lost';return}
+ s.meter+=1+count(s,'clock')
+ while(s.events[0]?.[0]<=s.meter){
+  const [,type,n]=s.events.shift()
+  if(type==='붕괴'){s.phase='collapse';return}
+  if(type==='호명'){
+   if(s.activeBoss)continue
+   const pool=s.rooms.filter(a=>a.clear&&a.tier&&!a.failed&&!a.ask&&a.rest<s.turn)
+   for(const a of shuffle(s,pool).slice(0,Math.min(n,s.party.length)))issue(s,a,'호명')
+  }else if(type==='소등'){
+   s.dark=2;log(s,'소등. 다음 두 라운드 동안 이동력 −1.')
+  }else{
+   const z=['새벽','정오','황혼','자정'].indexOf(type)
+   const targets=shuffle(s,heroList(s))
+   for(const p of targets.slice(0,1+Math.floor(z/2))){
+    spawn(s,R(p.q),'trial',-1,type+['의 파수 까마귀','의 망나니','의 종소리 짐승','의 얼굴 없는 주교'][z],[5,10,13,20][z],z+3,['tile','line','ring','blast'][z],p.q)
+   }
+   log(s,type+'의 시련이 시작됩니다.')
+  }
+ }
+ s.turn++;s.doors=0
+ for(const p of s.party){
+  p.done=!p.hp;p.engaged=false;p.freeMoved=false;p.shield=0;p.ward=Math.min(6,p.ward+p.relic)
+  p.amp=1;p.history=[];p.mp=Math.max(1,5-Number(!!s.dark)-count(s,'clock'));p.cost=3
+  p.discard.push(...p.hand.filter(Boolean));p.hand=[draw(s,p),draw(s,p),draw(s,p)]
+ }
+ if(s.dark)s.dark--
+ for(const f of s.future.splice(0)){
+  const u=on(s,f.q)
+  if(u?.kind!=='hero')hurt(s,u,f.dmg,false,s.party[f.id])
+ }
+ for(const p of heroList(s))for(let j=0;j<p.pets;j++)hurt(s,enemies(s,R(p.q))[0],1,false,p)
+ s.mobs=enemies(s)
+ for(const e of s.mobs)walkEnemy(s,e)
+}
+function cast(s,p,i,q){
+ const c=p.hand[i]
+ check(c&&targets(s,p,c).includes(q),'사거리 밖이거나 공격 경로가 막혀 있습니다.')
+ check(R(q)===R(p.q)||!p.freeMoved,'이동력을 쓰지 않고 움직인 라운드에는 문 너머를 공격할 수 없습니다.')
+ if(R(q)!==R(p.q))p.engaged=true
+ const u=on(s,q),scale=x=>Math.floor(x*p.amp)
+ let damage=0
+ const hit=(a,n,physical=false)=>{if(a?.kind!=='hero')damage+=hurt(s,a,scale(n),physical,p)}
+ switch(c){
+  case 'bolt':hit(u,4);break
+  case 'amp':p.amp*=1.5;break
+  case 'fire':s.future.push({q,id:p.id,dmg:scale(10)});break
+  case 'ward':p.shield+=scale(3);break
+  case 'guard':p.shield+=scale(2);p.ward=Math.min(6,p.ward+scale(1));break
+  case 'heal':u.hp=Math.min(u.max,u.hp+scale(2));break
+  case 'cover':u.shield+=scale(3);break
+  case 'combo':hit(u,p.history.length===1&&p.history[0]?5:3,true);break
+  case 'pet':p.pets=Math.min(3,p.pets+1);break
+  case 'order':for(let v=0;v<p.pets;v++)hit(u,1);break
+  case 'mark':u.weak++;hit(u,u.marks);u.marks++;break
+  case 'pop':hit(u,u.marks*5);u.marks=1;break
+  case 'bomb':case 'ring':
+   for(const v of [q,...adj(q)])hit(on(s,v),c==='bomb'?2:p.history.length===2?6:4,c==='bomb')
+   break
+  case 'pull':case 'push':{
+   const k=D.findIndex((_,k)=>ray(s,p.q,k,5).includes(q))
+   if(c==='push'&&u)u.shield=Math.max(0,(u.shield||0)-3)
+   hit(u,c==='pull'?3:2,c==='push')
+   if(u?.kind==='enemy'&&u.hp){
+    const t=q+D[k]*(c==='pull'?-1:1)
+    if(near(t,q)&&!on(s,t)&&!edge.includes(t%49))u.q=t
+    else damage+=hurt(s,u,1,false,p)
+   }
+  }
+ }
+ p.history.push(damage);p.discard.push(c);p.hand[i]=null
+ log(s,p.name+' 시전 · '+spells[c][0]+(damage?' · 피해 '+damage+'.':'.'))
+}
+function gate(s,p,id){
+ const here=R(p.q),r=s.rooms[here],k=r.to.indexOf(id)
+ check(k>=0&&!locked(s,here,id),'이 문으로는 갈 수 없습니다.')
+ const entry=id*49+edge[(k+2)%4]
+ const steps=stepCost(s,p,here*49+edge[k])+1
+ check(steps<=p.mp,'이동력이 부족합니다. 먼저 문 쪽으로 이동하세요.')
+ let q=entry,cost=steps
+ if(on(s,q)){
+  check(on(s,q).kind==='hero','입구가 막혔습니다.')
+  const choices=[...reach(s,q)].filter(([v])=>!on(s,v))
+  check(choices.length,'입구에 빈칸이 없습니다.')
+  q=choices[0][0];if(enemies(s,id).length||!s.rooms[id].seen)cost+=choices[0][1]
+ }
+ check(p.mp>=cost,'입구에 동료가 있어 이동력이 더 필요합니다.')
+ const battle=combat(s,p)
+ p.mp-=cost;p.q=q
+ if(battle)p.engaged=true
+ if(++s.doors===3)trigger(s,'doors')
+ if(!s.rooms[id].seen)reveal(s,s.rooms[id],p)
+ for(const e of enemies(s,id))if(!e.aim)predict(s,e)
+}
+function apply(s,id,cmd){
+ const p=s.party[id]
+ check(s.phase==='play'&&p&&cmd.turn===s.turn,'라운드가 바뀌었습니다.')
+ check(p.hp&&!p.done,'이미 행동을 마친 대원입니다.')
+ const i=cmd.i,q=cmd.q,a=s.rooms[R(p.q)],u=on(s,q)
+ if(i!=null)check(Number.isSafeInteger(i)&&i>=0,'잘못된 번호입니다.')
+ if(q!=null)check(Number.isSafeInteger(q)&&q>=0&&q<49*s.rooms.length,'잘못된 칸입니다.')
+ switch(cmd.type){
+  case 'move':{
+   check(!u&&dist(p.q,q)<Infinity,'이 칸에는 설 수 없습니다.')
+   const need=stepCost(s,p,q);check(need<=p.mp,'이동력이 부족하거나 경로가 막혔습니다.')
+   p.mp-=need;p.q=q;if(!need)p.freeMoved=true
+   break
+  }
+  case 'door':gate(s,p,i);break
+  case 'travel':{
+   check(!combat(s,p),'전투 중에는 문을 하나씩 통과하세요.')
+   const route=roomPaths(s,a.id).get(i)
+   check(route?.length&&route.length<=p.mp,'현재 이동력으로 갈 수 있는 탐색 경로가 없습니다.')
+   const idOfPlayer=id,copy=JSON.parse(JSON.stringify(s))
+   for(const id of route){
+    check(!combat(copy,copy.party[idOfPlayer]),'경로에 있는 적부터 처치하세요.')
+    gate(copy,copy.party[idOfPlayer],id)
+   }
+   Object.assign(s,copy)
+   log(s,p.name+' 이동 · 문 '+route.length+'개 통과 → '+s.rooms[i].name)
+   break
+  }
+  case 'cast':cast(s,p,i,q);break
+  case 'roll':{
+   const cost=1+count(s,'curse')
+   check(i<3&&p.hand[i]&&p.cost>=cost,'코스트가 부족하거나 이미 사용한 주문서입니다.')
+   const old=p.hand[i];p.hand[i]=draw(s,p);p.discard.push(old);p.cost-=cost;trigger(s,'roll');break
+  }
+  case 'search':{
+   check(u?.search&&!u.used&&a.id===R(q),'이미 수색했거나 파괴된 가구입니다.')
+   check(p.cost>=1,'수색하려면 코스트 1이 필요합니다.')
+   const possible=adj(q).filter(t=>!on(s,t)||t===p.q).map(v=>[v,stepCost(s,p,v)]).sort((b,c)=>b[1]-c[1])
+   check(possible.length&&possible[0][1]<=p.mp,'지금은 닿지 않습니다. 먼저 이동하세요.')
+   const [v,cost]=possible[0];if(v!==p.q&&!cost)p.freeMoved=true
+   p.mp-=cost;p.q=v;p.cost--;u.used=true;s.meter++;s.stats.loot++
+   const rare=u.kind==='chest'
+   if(rare||u.kind==='desk')p.scrolls++
+   if(rare||u.kind==='box')p.potions++
+   log(s,p.name+' 획득 · '+(rare?'예비 주문서와 물약':u.kind==='desk'?'예비 주문서':'물약'))
+   trigger(s,'loot')
+   for(const room of s.rooms)if(room.failed&&room.fail==='conditional')summon(s,room)
+   break
+  }
+  case 'potion':
+   check(p.hp<p.max&&p.potions>0,'물약이 없거나 HP가 가득 찼습니다.')
+   p.hp=Math.min(p.max,p.hp+6);p.potions--;trigger(s,'eat');break
+  case 'rescue':
+   check(p.cost>=2&&u?.kind==='hero'&&!u.hp&&near(p.q,q),'쓰러진 동료 옆에서 코스트 2를 써서 부활시킬 수 있습니다.')
+   p.cost-=2;u.hp=3;u.done=true;log(s,u.name+' 부활. 다음 라운드부터 행동할 수 있습니다.');break
+  case 'give':{
+   check(u?.kind==='hero'&&near(p.q,q)&&['potions','scrolls'].includes(cmd.item)&&p[cmd.item]>0,'동료 옆으로 이동하고 물품이 있는지 확인하세요.')
+   p[cmd.item]--;u[cmd.item]++;trigger(s,'trade');log(s,p.name+' 물품 전달 → '+u.name);break
+  }
+  case 'answer':{
+   check(a.ask,'이 방에는 들어줄 요구가 없습니다.')
+   const price={item:1,two:2,three:3}[a.need]||0
+   check(p.potions>=price&&(a.need!=='scroll'||p.scrolls)&&(a.need!=='duo'||heroList(s,a.id).length>=Math.min(2,s.party.length)),request[a.need])
+   p.potions-=price;if(a.need==='scroll')p.scrolls--
+   s.stats.answered++;recover(s,a,a.ask.source==='금기');break
+  }
+  case 'service':
+   check(a.tier&&a.clear&&!a.failed&&!a.service,'지금은 이용할 수 없습니다.')
+   switch(serviceKind(a)){
+    case 0:check(p.hp<p.max,'HP가 가득 찼습니다.');p.hp=Math.min(p.max,p.hp+8);break
+    case 1:p.potions++;p.scrolls++;break
+    case 2:p.scrolls+=2;break
+    case 3:check(p.ward<6,'결계가 가득 찼습니다.');p.ward=Math.min(6,p.ward+5);break
+    case 4:check(p.mp<5,'이동력이 가득 찼습니다.');p.mp=Math.min(5,p.mp+3);break
+    default:check(p.hp<p.max||p.cost<3,'HP와 코스트가 모두 가득 찼습니다.');p.cost=3;p.hp=Math.min(p.max,p.hp+5)
+   }
+   a.service=true;log(s,a.name+' 이용 · '+services[serviceKind(a)]);break
+  case 'quest':
+   check(a.quest&&s.stats.settled>=a.quest&&!a.failed,'다른 방을 더 안정화한 뒤 돌아오세요.')
+   a.quest=null;p.scrolls++;p.potions++;s.meter++;log(s,'재방문 의뢰 완료. 물약과 예비 주문서를 얻었습니다.');break
+  case 'refill':
+   check(p.scrolls&&p.cost<3,'코스트가 가득 찼거나 예비 주문서가 없습니다.')
+   p.scrolls--;p.cost=3;break
+  case 'end':
+   p.done=true
+   if(heroList(s).every(h=>h.done))nextRound(s)
+   break
+  default:throw Error('알 수 없는 행동입니다.')
+ }
+ return s
+}
+return {services,serviceKind,atlas,entries,roles,colors,taboo,request,penalty,spells,init,apply,stepCost,links,locked,combat,targets,zone,on,enemies,heroList,reach,roomPaths,R,X,Y,dist,near,edge,cells,count}
+}
+if(typeof module!=='undefined')module.exports=createRules
+
+// Original miniature illustrations. Reused with SVG symbols on the grid and in the party list.
+const glyph={
+ moon:'M18 17A9 9 0 0 1 8 4a9 9 0 1 0 10 13ZM16 2v8m-4-4h8m-1 4v6m-3-3h6',
+ map:'M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2ZM8 3v15M16 6v15',
+ book:'M12 6Q6 2 2 5v14q6-2 10 1 4-3 10-1V5q-4-3-10 1v14',
+ heart:'M12 21 3 12C-2 4 8 0 12 7 16 0 26 4 21 12Z',
+ star:'M12 1l2.5 8.5L23 12l-8.5 2.5L12 23l-2.5-8.5L1 12l8.5-2.5ZM4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ shield:'M12 2 3 6l1 8q2 5 8 8 6-3 8-8l1-8ZM12 6v11m-5-7h10',
+ burst:'M2 2l8 6 2-6 2 6 8-6-6 9 6 1-6 2 5 8-8-5-2 5-2-6-7 5 5-8-5-1 6-2Z',
+ flame:'M10 2c-1 6-6 8-6 13a8 8 0 0 0 16 0c0-4-1-5-2-7l-3 4Q16 6 10 2ZM12 13q-6 8 0 9 6-1 0-9Z',
+ arrow:'M3 21 21 3M10 6l11-3-3 11M7 11l-4 4v6h6l4-4',
+ swirl:'M14 12a2 2 0 1 1-4 0 4 4 0 0 1 8 0 6 6 0 0 1-12 0 8 8 0 0 1 16 0 10 10 0 0 1-20 0',
+ heal:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z',
+ seal:'M6 2h12v20H6ZM12 5v14m-4-8 4-3 4 3-4 4Z',
+ step:'M3 7l6-4 4 7-5 3ZM9 16l5-3 2 4-5 3Zm7-12 4 2-1 5-4-1Z',
+ rotate:'M21 4v6h-6M3 20v-6h6M21 10A9 9 0 0 0 4 8m-1 6a9 9 0 0 0 17 2',
+ bag:'M8 7 5 2h14l-3 5q13 14-4 15Q-5 21 8 7Zm0 0h8m-4 4v7m-3-4h6',
+ bell:'M3 18h18l-2-3v-5a7 7 0 0 0-14 0v5ZM9 20q3 4 6 0M12 1v2',
+ eye:'M1 12Q12-4 23 12 12 28 1 12ZM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+ next:'M3 12h17m-6-7 7 7-7 7',
+ close:'M5 5l14 14M5 19 19 5',
+ door:'M4 21V3h16v18M8 21V7l8-2v17ZM13 13h1'
+}
+const icon=(k,w=19)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyph[k]+'"/></svg>'
+const art=(k,style='')=>'<svg class="sprite '+style+'" viewBox="0 0 64 64" aria-hidden="true"><use href="#art-'+k+'"/></svg>'
+function artwork(){
+ const shapes={}
+ const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>'
+ const path=(d,c,b='none',w=2)=>'<path d="'+d+'" fill="'+c+'" stroke="'+b+'" stroke-width="'+w+'" stroke-linejoin="round"/>'
+ const orb=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+ const wood='#392638',trim='#b27251',gold='#ffdc8c',ink='#181423',red='#9f404a'
+ const plank=(x,y,w,h)=>rect(x,y,w,h,wood,2)+rect(x+2,y,w-4,h-3,'#744237')+rect(x,y,w,2,trim)
+ const candle=(x,y)=>orb(x,y,19,'url(#goldglow)')+rect(x-4,y+10,9,3,gold)+rect(x-2,y,5,11,'#f4c784')+path('M'+x+' '+y+'q-5-3 1-10q6 10-1 10','#fff7ae')
+ const books=(x,y,n)=>Array.from({length:n},(_,i)=>rect(x+i*5,y+(i%3),4,11-i%3,['#9d5051','#b17a4b','#427576','#69547a','#c3955d'][i%5])+rect(x+i*5,y+6,4,1,gold)).join('')
+ shapes.shelf=plank(9,8,46,51)+rect(14,11,36,43,ink)+[12,27,42].map(y=>books(15,y,7)+plank(10,y+11,44,4)).join('')+plank(6,5,52,6)+plank(6,54,52,6)
+ shapes.table=plank(10,37,7,20)+plank(47,37,7,20)+plank(4,22,56,24)+rect(6,24,52,17,'#995942')+rect(24,23,16,24,red)+rect(26,23,2,22,gold)+candle(37,18)
+ shapes.desk=plank(8,26,48,30)+rect(12,35,40,14,ink)+plank(13,36,38,13)+rect(29,39,6,3,gold)+plank(4,17,56,18)+rect(20,18,22,12,'#eac998')+rect(30,18,2,12,trim)+candle(48,12)
+ shapes.chair=plank(17,36,6,23)+plank(42,36,6,23)+plank(16,12,32,32)+rect(21,15,22,24,red,4)+plank(12,36,40,12)+rect(14,36,36,7,'#c45e52')+orb(18,10,3,gold)+orb(46,10,3,gold)
+ shapes.books=plank(13,44,37,10)+rect(15,45,34,5,'#dfb781')+rect(17,35,36,9,'#437776')+rect(19,36,32,5,'#e4d79b')+rect(10,26,38,9,red)+rect(12,27,34,5,'#dab58b')+candle(22,15)
+ shapes.chest=orb(32,28,31,'url(#goldglow)')+path('M7 53V26Q7 14 20 14H44Q57 14 57 26V53Z','#954128',ink,4)+rect(9,20,46,6,'#d47136')+rect(8,32,48,19,'#753328')+rect(9,31,46,3,gold)+rect(13,16,5,37,'#dfa349')+rect(46,16,5,37,'#dfa349')+rect(9,49,46,4,'#d89346')+rect(26,29,12,11,gold,2)+rect(30,32,4,6,wood)
+ shapes.box=plank(11,19,42,37)+rect(16,23,31,27,wood)+path('M17 24l30 26m-30 0 30-26','none',trim,5)+plank(9,16,46,6)+plank(9,50,46,6)
+ shapes.plant=path('M19 40h26l-4 18H23Z','#a85e49',ink)+plank(15,36,34,7)+[[-58,'#3e795e'],[60,'#428765'],[-32,'#66ae79'],[29,'#78ae6d'],[0,'#396d5d']].map(([k,c])=>'<g transform="rotate('+k+' 32 37)">'+path('M32 40Q15 22 33 5Q45 19 32 40',c,ink,1)+path('M32 39V16','none','#a4c080',1)+'</g>').join('')
+ shapes.candle=candle(32,25)
+ for(let j=0;j<4;j++){
+  const c=['#65e0d2','#ffb96a','#d5a0ff','#8bbfff'][j],robe=['#215c69','#894330','#744393','#375599'][j]
+  const hat=[path('M4 28L16 20L23 6L42 1L37 8L46 20L56 27L38 31Z',robe,ink)+path('M17 18L42 16L45 21H15Z',gold)+orb(28,19,3,'#65e0d2'),path('M12 28L11 12L21 18L32 6L43 17L50 11L47 28Z',robe,ink)+rect(15,21,31,4,gold)+orb(30,17,4,c),path('M12 27L4 7L19 12L29 7L41 12L55 6L48 29Z',robe,ink)+path('M28 12l5 6-5 6-5-6Z',gold),path('M9 28Q12 4 29 5Q47 4 51 28Z',robe,ink)+orb(30,15,6,gold)+orb(33,13,5,robe)][j]
+  shapes['hero'+j]=rect(18,52,9,9,ink)+rect(34,52,9,9,ink)+path('M11 55L19 34H41L50 55L33 59L24 56Z',robe,ink,3)+path('M13 51L25 42L30 56L35 42L47 51','none',c,3)+orb(30,29,19,ink)+rect(16,23,28,16,'#302139',6)+rect(22,28,4,6,c,1)+rect(34,28,4,6,c,1)+hat+path('M20 40l10 7 10-7','none',gold)+orb(30,46,3,c)+path('M49 56l6-30','none','#f4c681',3)+orb(54,25,11,'url(#goldglow)')+path('M55 16l5 8-6 8-4-8Z',c,ink,1)
+ }
+ shapes.enemy=path('M8 58L13 38L8 9L25 18L38 16L54 6L49 32L56 57L43 51L37 59L23 52Z','#782e4b',ink,3)+path('M14 13L21 20L13 26ZM50 13L42 21L48 23Z','#fa947c')+rect(16,25,30,15,ink,6)+path('M19 27l9 4-1 4-7-2ZM43 27l-9 4 1 4 7-2Z','#ff745d')+path('M24 43L30 49L38 42','none','#e0a563')
+ shapes.boss=shapes.enemy+path('M15 23L9 4L24 13L32 0L40 13L55 4L48 23Z','#eeac51',ink)+orb(32,15,4,red)
+ shapes.door=path('M7 60V28A25 25 0 0 1 57 28V60Z','#654337',ink,3)+path('M12 59V29A20 20 0 0 1 52 29V59Z','#382638','#ebb766',3)+path('M17 59V30A15 15 0 0 1 47 30V59Z','#71412e','#a0643a')+rect(31,15,2,44,gold)+rect(17,34,30,3,wood)+rect(17,51,30,3,wood)+orb(32,35,14,'url(#goldglow)')+orb(32,35,4,gold)+rect(4,56,56,5,trim)
+ return '<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="goldglow"><stop stop-color="#ffc553" stop-opacity=".84"/><stop offset="1" stop-color="#ffa433" stop-opacity="0"/></radialGradient>'+Object.entries(shapes).map(([k,v])=>'<symbol id="art-'+k+'" viewBox="0 0 64 64">'+v+'</symbol>').join('')+'</defs></svg>'
+}
+
+const A=createRules(atlas)
+const {R,dist,edge,colors,on,links,enemies,heroList,spells,roles,taboo,request,penalty}=A
+const $=id=>document.getElementById(id)
+$('art').innerHTML=artwork()
+const app=$('app'),modal=$('modal')
+const korean=document.documentElement.lang==='ko'
+const saveKey='witchquest.81.1'+(korean?'.ko':''),sessionKey='wq81token'
+const apiRoot=korean?'/ko/':'/'
+let s,me=0,view,chosen=null,flash,serverSeat=null,token,rev=-1,lobby=null,waiting=false
+const nameOf={shelf:'책장',chest:'금테 보물 상자',books:'책 더미',table:'촛대 탁자',desk:'책상',chair:'안락의자',plant:'화분',box:'나무 상자'}
+const roman=['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','보스']
+const dir=['북','동','남','서']
+const btn=(act,label,i='',cl='',disabled=false,hint='')=>`<button data-act="${act}" data-i="${i}" class="${cl}" ${hint?'title="'+hint+'" aria-label="'+hint+'"':''} ${disabled?'disabled':''}>${label}</button>`
+function show(text){
+ const output=modal.open?$('warn'):$('toast')
+ if(!output)return
+ output.textContent=text;output.className=modal.open?'bad':'show'
+ clearTimeout(flash);flash=setTimeout(()=>{output.className='';output.textContent=''},3000)
+}
+function dialog(title,html,canClose=true){
+ modal.innerHTML=`<div class="spread"><h2>${title}</h2>${canClose?btn('close',icon('close'),'','close',false,'닫기'):''}</div>${html}<div id="warn"></div>`
+ modal.dataset.lock=canClose?'':'yes'
+ if(!modal.open)modal.showModal()
+}
+modal.oncancel=e=>{if(modal.dataset.lock)e.preventDefault()}
+modal.onclick=e=>{if(e.target===modal&&!modal.dataset.lock)modal.close()}
+function save(){if(!LAN)try{localStorage.setItem(saveKey,JSON.stringify({s,me}))}catch{}}
+function start(state,id){
+ clearTimeout(flash);$('toast').className='';$('toast').textContent=''
+ s=state;me=id;view=R(s.party[me].q);chosen=null;modal.close();save();render()
+}
+function newRun(){
+ const count=LAN?lobby.count:s?.party.length||3
+ dialog('새 저택 탐색',`<p class="muted">${LAN?'모두 동시에 행동합니다. 호스트에게 먼저 도착한 행동부터 처리됩니다.':'한 기기에서 언제든 대원을 바꿀 수 있습니다. 진행 상황은 이 브라우저에 자동 저장됩니다.'}</p>
+ ${LAN?'':`<label>탐색 인원<select id="n">${[1,2,3,4].map(n=>`<option ${n===count?'selected':''} value="${n}">${n}명</option>`).join('')}</select></label>`}
+ <label>저택 구조<select id="layout"><option value="-1">무작위</option>${atlas.filter((a,i)=>i%20===0).map((a,i)=>`<option value="${i}">${a.name}</option>`).join('')}</select></label>
+ <label>시드<input type="number" id="seed" value="${Math.floor(Math.random()*999999)}"></label>
+ <small>기존 진행 상황을 덮어씁니다. 같은 구조, 시드, 인원으로 시작하면 처음과 같은 저택이 생성됩니다.</small>${btn('start','탐색 시작','','primary full')}`,!!s||LAN)
+}
+function roomInfo(a){
+ const foes=enemies(s,a.id)
+ return `<b>${roman[a.tier]} ${a.name}</b>
+ ${foes.length?`<div class="bad">적 × ${foes.length}</div>`:''}
+ ${a.key?`<p>금기 · ${taboo[a.key]} <b>${a.left} / ${a.max}</b></p>`:''}
+ ${a.rest>=s.turn?'<div class="good">보호 종료 · '+a.rest+'라운드</div>':''}
+ ${a.ask?`<div class="bad">${a.ask.source} · ${request[a.need]}<br>${a.ask.due}라운드 종료 전까지</div>`:''}
+ ${a.tier&&a.tier<6?`<small>${a.failed?'격리 실패':'격리 실패 시'} · ${penalty[a.fail]}</small>`:''}`
+}
+function inspect(id){
+ const p=s.party[me],here=R(p.q),a=s.rooms[id],k=s.rooms[here].to.indexOf(id),blocked=A.locked(s,id,here)
+ let content=a.seen?roomInfo(a):`<blockquote>「${a.hint}」</blockquote>`
+ if(k>=0){
+  const d=A.stepCost(s,p,here*49+edge[k])+1
+  content+=btn('door',blocked?'봉쇄됨':`입장 · ${isFinite(d)?d+'칸':'통로 막힘'}`,id,'primary full',blocked||p.done||p.mp<d)
+  if(p.mp<d&&!blocked)content+='<p>먼저 문 쪽으로 이동하거나 다음 라운드에 통과하세요.</p>'
+  if(a.seen&&A.combat(s,p))content+=btn('moveTo','문 앞으로 이동',here*49+edge[k],'full',d-1>p.mp||!!on(s,here*49+edge[k]))
+ }else if(id!==here){
+  const path=A.roomPaths(s,here).get(id)
+  if(path?.length){
+   if(!A.combat(s,p)&&path.length<=p.mp)content+=btn('travel','자동 이동 · '+path.length+'칸',id,'primary full',p.done)
+   content+=btn('door','첫 번째 문 통과 → '+s.rooms[path[0]].name,path[0],'full',p.done)
+  }
+  else content+='<p>먼저 이웃한 방을 지나야 합니다.</p>'
+ }
+ if(a.seen)content+=btn('view','방 내부 보기',id,'full')
+ dialog(a.seen?'방 기록':k<0?'미지의 문':dir[k]+'쪽 문',content+btn('close','돌아가기','','full'))
+}
+function mapView(){
+ const rooms=s.rooms.filter(a=>a.seen||a.to.some(i=>i>=0&&s.rooms[i].seen))
+ const loX=Math.min(...rooms.map(a=>a.x)),loY=Math.min(...rooms.map(a=>a.y))
+ const w=Math.max(...rooms.map(a=>a.x))-loX+1,h=Math.max(...rooms.map(a=>a.y))-loY+1
+ const factor=Math.max(w,h,3)
+ const x=a=>50+(a.x-loX-(w-1)/2)*90/factor,y=a=>50+(a.y-loY-(h-1)/2)*90/factor
+ const p=s.party[me]
+ return `<div class="map" style="aspect-ratio:1;--m:min(${64/factor}%,44px)"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
+ ${rooms.filter(a=>a.seen).map(a=>a.to.filter(i=>i>=0).map(i=>`<path stroke="${A.locked(s,a.id,i)?'#ef6363':'#947455'}" stroke-width="1.5" stroke-dasharray="${s.rooms[i].seen?'':'2 1'}" d="M${x(a)} ${y(a)}L${x(s.rooms[i])} ${y(s.rooms[i])}"/>`).join('')).join('')}</svg>
+ ${rooms.map(a=>{
+ const here=R(p.q)===a.id,who=s.party.filter(t=>R(t.q)===a.id)
+ const mark=!a.seen?'?':a.id===s.boss?'♛':who.length?who.map(p=>'ABCD'[p.id]).join(''):a.id===s.start?'✦':a.clear?roman[a.tier]:'!'
+ return `<button data-act="inspect" data-i="${a.id}" style="left:${x(a)}%;top:${y(a)}%;font-size:${who.length>2?10:13}px" class="node ${a.seen?'seen':''} ${here?'here':''} ${a.failed||enemies(s,a.id).length?'foe':''} ${view===a.id&&!here?'focus':''}" title="${a.seen?a.name:'미지의 문'}">${mark}${a.ask?'<sup>!</sup>':''}</button>`}).join('')}</div>`
+}
+function drawBoard(p,a){
+ const dangers=new Set(enemies(s).flatMap(e=>A.zone(s,e))),pending=new Set(s.future.map(f=>f.q))
+ const walk=A.reach(s,p.q)
+ const aim=chosen===null?[]:A.targets(s,p,p.hand[chosen])
+ return `<div class="frame"><div class="board">${A.cells(a.id).map(q=>{
+  const o=on(s,q),hero=o?.kind==='hero',bad=o?.kind==='enemy'
+  const img=hero?'hero'+o.id:bad?o.job==='boss'||o.job==='run'?'boss':'enemy':o?.kind
+  const pc=hero?colors[o.id]:'#ff756d'
+  let inside=img?art(img,hero||bad?'unit '+(!o.hp?'down':''):o.used?'used':''):''
+  if(hero||bad)inside+=`<span class="badge">${hero?'ABCD'[o.id]:o.hp}</span>`
+  if(o?.search&&!o.used)inside+='<span class="spark">✦</span>'
+  const k=a.to[edge.indexOf(q%49)]>=0
+  const label=o?(o.name||nameOf[o.kind])+' · '+o.hp+' HP':k?'문 앞':'이동'
+  return `<button data-act="tile" data-i="${q}" style="--pc:${pc}" title="${label}" aria-label="${label}" class="tile ${!o&&chosen===null&&A.combat(s,p)&&walk.get(q)<=p.mp?"walkable":""} ${[16,17,18,23,24,25,30,31,32].includes(q%49)?'rug':''} ${dangers.has(q)?'danger':''} ${q===p.q?'selected':''} ${aim.includes(q)?'aim':''} ${pending.has(q)?'future':''}">${inside}</button>`
+ }).join('')}</div>
+ ${a.to.map((id,k)=>id<0?'':`<button class="gate g${k} ${(on(s,a.id*49+edge[k])||chosen!==null||A.combat(s,p))?"away":""} ${A.locked(s,a.id,id)?'block':''}" aria-label="${dir[k]}문" data-act="inspect" data-i="${id}">${art('door')}<span>${A.locked(s,a.id,id)?'잠김':s.rooms[id].seen?dir[k]+'문':'? '+dir[k]+'문'}</span></button>`).join('')}
+ ${['top:-7%;left:10%','top:-7%;right:10%','bottom:-9%;left:10%','bottom:-9%;right:10%'].map(t=>'<div class="brazier" style="'+t+'">'+art('candle')+'</div>').join('')}</div>`
+}
+function activities(p,a){
+ const home=R(p.q)===a.id
+ if(!home)return roomInfo(a)+btn('view','내 방으로 돌아가기',R(p.q),'primary full')
+ if(!a.tier)return `<b>등불지기 부인을 찾아 쓰러뜨리세요.</b><p>빛나는 문을 누르면 단서가 보입니다. 방 주인과 수호자를 처치하면 방이 안정됩니다.</p><small>✦ 수색 가능한 가구 · 코스트 1<br>빈칸을 눌러 이동 · 안전한 방은 이동력 소모 없음</small>`
+ return roomInfo(a)+`<div class="stack">${a.ask?btn('answer','요구 들어주기','','primary full',p.done):''}
+ ${a.clear&&!a.failed&&!a.service?btn('service',A.services[A.serviceKind(a)],'','full',p.done):''}
+ ${a.quest&&!a.failed?btn('quest',a.quest>s.stats.settled?'의뢰 · 방 '+(a.quest-s.stats.settled)+'개 더 안정화':'의뢰 보상 · 물약과 주문서','','full',p.done||a.quest>s.stats.settled):''}</div>`
+}
+function hand(p){
+ return p.hand.map((c,i)=>{
+  if(!c)return '<div class="card used"><div class="spell"><div class="sigil">✓</div>시전 완료</div></div>'
+  const [name,type,len,desc,key]=spells[c]
+  return `<div class="card ${chosen===i?'active':''}">
+  ${btn('spell',`<div class="sigil" style="color:${['#e8c385','#ff9b7b','#8ddbc9'][i]}">${icon(key,26)}</div><div><strong>${name}</strong><small>${type} ${len||''} · 코스트 0</small></div>`,i,'spell',p.done,desc)}
+  ${btn('roll',icon('rotate',16),i,'roll',p.done||p.cost<1+A.count(s,'curse'),'다시 뽑기 · '+(1+A.count(s,'curse'))+' 코스트')}</div>`
+ }).join('')
+}
+function render(){
+ if(!s)return
+ const p=s.party[me],a=s.rooms[view],foes=enemies(s,view),alerts=s.rooms.filter(a=>a.failed||a.ask)
+ const next=s.events.find(e=>e[1]!=='호명'||!s.activeBoss)
+ const alert=s.rooms.find(t=>t.ask)
+ const msg=chosen!==null&&p.hand[chosen]?spells[p.hand[chosen]][3]+' 금색 테두리 안을 눌러 시전하고, 주문서를 다시 눌러 취소하세요.':p.done?'행동을 마쳤습니다. 다른 대원을 기다리는 중입니다.':alert?'⚠ '+alert.name+' · '+request[alert.need]+' · '+alert.ask.due+'라운드까지':view!==R(p.q)?'다른 방을 살펴보는 중입니다.':foes.length?'붉은 빗금은 적의 공격 범위입니다. 주문서를 누른 뒤 금색 테두리 안의 대상을 고르세요.':'문을 눌러 단서 확인 · 빈칸을 눌러 이동 · ✦ 가구 수색'
+ app.innerHTML=`<header>
+ <div class="brand"><span class="logo">${icon('moon',32)}</span><div><strong>마녀의 시련</strong><small>WITCH QUEST　/　8.1</small></div></div>
+ <div class="meters"><div class="turn"><b>${s.turn}</b>라운드</div><div class="gauge">
+ <div class="spread"><b>신비도　<span style="color:#dfb2ff">${s.meter}</span> / 105</b><small>${next?next[1]+' ・ '+next[0]+(s.meter>=next[0]?' · 라운드 종료 시 발동':''):''}</small></div>
+ <div class="track"><i style="width:${Math.min(100,s.meter/105*100)}%"></i>${[12,25,40,65].map(v=>'<em style="left:'+v/105*100+'%"></em>').join('')}</div></div></div>
+ <div class="tools">${btn('guide',icon('book')+'도움말','','',false,'플레이 방법')}${btn('journal',icon('bell')+'격리 일지','','',false,'격리 일지')}${!LAN||me===0?btn('new',icon('rotate')+'새 게임','','',false,'새 게임 시작'):''}</div></header>
+ <div class="layout"><aside class="left">
+ <section class="panel party"><h3>${icon('star')}탐색대<small>${LAN?'LAN 연결':'대원 전환'}</small></h3>
+ ${s.party.map(h=>`<button class="team ${h.id===me?'active':''}" data-act="player" data-i="${h.id}" style="--pc:${colors[h.id]}"><div class="face">${art('hero'+h.id)}</div><div class="line">
+ <div class="spread"><b style="color:var(--pc)">${'ABCD'[h.id]} ${h.name}</b><small>${h.done?h.hp?'종료':'쓰러짐':h.hp+'/24'}</small></div><div class="hp"><div style="width:${h.hp/24*100}%"></div></div><div class="where">${s.rooms[R(h.q)].name}　${h.shield+h.ward?'보호막 '+(h.shield+h.ward):h.mp+'칸'}</div></div></button>`).join('')}</section>
+ <section class="panel carto grow"><h3>${icon('map')}${s.name}<small>안정화 ${s.stats.settled} / ${s.rooms.length-2}</small></h3>${mapView()}
+ <div class="key"><span class="gold">◆ 현재</span><span class="good">◆ 안정</span><span class="bad">◆ 위험</span><span>? 미지</span></div></section></aside>
+ <section class="stage ${(A.combat(s,p)||edge.some(v=>on(s,a.id*49+v)))?"open":""}"><div class="title"><h2>${a.name}</h2></div><div class="status"><span class="${A.combat(s,p)?'bad':''}">${A.combat(s,p)?'전술 이동':'자유 탐색'}</span><span>이동력 <b>${p.mp}</b> / 5</span><span>코스트 <b>${p.cost}</b> / 3</span><span>보호막 <b>${p.shield+p.ward}</b></span></div>
+ ${drawBoard(p,a)}<div class="tip">${msg}</div></section>
+ <aside class="right"><section class="panel info"><h3>${icon('eye')}${!a.tier?'이 층의 목표':'방 상태'}</h3>${activities(p,a)}</section>
+ <section class="panel alerts"><h3>${icon('bell')}${foes.length?'공격 예고':'격리 현황'}<small>${alerts.length}건</small></h3>
+ <div class="list">${foes.map(e=>btn('tile',e.name+' · '+e.hp+' HP <span class="bad">'+(e.aim?Math.floor(e.dmg*(e.weak?.7:1))+' 피해':'대기')+'</span>',e.q)).join('')}
+ ${alerts.map(t=>btn('inspect',t.name+' <span class="bad">'+(t.ask?'잔여 '+(t.ask.due-s.turn+1)+'라운드':'격리 실패')+'</span>',t.id)).join('')||(!foes.length?'<small>아직 요구가 없습니다. 금기와 저택의 호명에 주의하세요.</small>':'')}</div></section>
+ <section class="panel records grow"><h3>${icon('book')}저택 기록<small>#${s.seed}</small></h3><div class="feed">${s.log.map(([r,t])=>'<div><b>'+r+'</b>'+t+'</div>').join('')}</div></section>
+ </aside></div>
+ <div class="bottom"><section class="handbox">${hand(p)}</section>
+ <section class="ending"><div class="actions">${btn('bag',icon('bag',16)+'가방') }${btn('potion',icon('heal',14)+' × '+p.potions,'','',!p.potions||p.hp>=p.max||p.done,'물약 사용 · HP 6 회복')}</div>
+ ${btn('end',(p.done?'대원 대기 중':'턴 종료')+icon('next',17),'','primary',p.done||waiting)}</section></div>`
+ if(s.phase!=='play'&&!modal.open)dialog(({win:'저택의 불이 꺼졌다',lost:'탐색대 전멸',collapse:'저택 붕괴'})[s.phase],`<blockquote>${s.phase==='win'?'진압 성공. 일행은 무사히 저택을 빠져나왔다.':'복도에 다시 정적이 내려앉았다.'}</blockquote><p>${s.turn}라운드 · 신비도 ${s.meter}<br>안정화 ${s.stats.settled}개 · 응답 ${s.stats.answered}회 · 격리 실패 ${s.stats.fail}회</p>${!LAN||!me?btn('new','다시 도전','','primary full'):'방장이 새 게임을 시작할 때까지 기다려 주세요.'}`)
+}
+
+function tile(q){
+ const p=s.party[me],o=on(s,q)
+ if(chosen!==null)return act({type:'cast',i:chosen,q})
+ if(!o)return act({type:'move',q})
+ const adjacent=dist(p.q,q)===1
+ if(o.kind==='hero'){
+  if(o===p)return bag()
+  dialog(o.name,`<p>HP ${o.hp} / 24 · 보호막 ${o.shield+o.ward}</p><p>옆 칸에 서면 구조하거나 물품을 건넬 수 있습니다.</p>${!o.hp?btn('rescue','부활 · 코스트 2',q,'full',!adjacent||p.cost<2):''}${btn('give','물약 1병 건네기',q,'full',!adjacent||!p.potions)}${btn('share','예비 주문서 1장 건네기',q,'full',!adjacent||!p.scrolls)}`)
+ }else if(o.kind==='enemy'){
+  dialog(o.name,`<p>HP ${o.hp}/${o.max}　물리 방어 ${o.def}　마법 방어 ${o.res}</p><p>${o.drain?'대원 적중 시 HP 2 회복 · ':''}부적 ${o.marks}　쇠약 ${o.weak}</p><p class="bad">${o.aim?({tile:'지정한 칸 공격',ring:'상하좌우 네 칸',line:'직선 공격, 엄폐물로 방어 가능',blast:'십자 범위'})[o.aim.kind]+' · '+Math.floor(o.dmg*(o.weak?.7:1))+' 피해':'이번 라운드 대기'}</p><small>손에 든 주문서를 누른 뒤 대상을 선택하세요. 주문으로 가구도 파괴할 수 있습니다.</small>`)
+ }else{
+  dialog(nameOf[o.kind],`<p>내구도 ${o.hp}/${o.max} · 직선 공격 차단</p><p>파괴하면 아무것도 얻을 수 없습니다.</p>${o.search?btn('search',o.used?'수색 완료':'수색 · 코스트 1 · '+({desk:'예비 주문서',chest:'물약과 주문서',box:'물약'})[o.kind],q,'primary full',o.used||p.done||!p.cost):''}`)
+ }
+}
+function bag(){
+ const p=s.party[me]
+ dialog(p.name+'의 가방',`<p>HP ${p.hp}/24 · 보호막 ${p.shield} · 결계 ${p.ward}<br>종이 식신 ${p.pets} · 증폭 ×${p.amp} · 별모래 ${p.relic}</p>
+ ${btn('potion','물약 × '+p.potions+' · HP 6 회복','','full',!p.potions||p.hp===24||p.done)}
+ ${btn('refill','예비 주문서 × '+p.scrolls+' · 코스트 충전','','full',!p.scrolls||p.cost===3||p.done)}
+ <p class="muted">옆 칸의 동료를 누르면 물품을 건넬 수 있습니다. 별모래 하나당 매 라운드 결계가 1씩 쌓입니다. 최대 6까지 유지됩니다.</p><h3>손에 든 주문서</h3>${p.hand.filter(Boolean).map(c=>'<p>'+spells[c][0]+' · '+spells[c][3]+'</p>').join('')}`)
+}
+async function act(cmd){
+ if(waiting)return
+ const p=s.party[me],turn=s.turn
+ try{
+  if(LAN){
+   waiting=true
+   const data=await post('action',{game:serverSeat,cmd:{...cmd,turn}})
+   receive(data)
+  }else{
+   A.apply(s,me,{...cmd,turn})
+   if(cmd.type==='end')me=s.party.find(h=>h.hp&&!h.done)?.id??me
+  }
+  if(s.turn!==turn&&s.phase==='play')show(''+s.turn+'라운드 · '+s.log[0][1])
+  if(turn===s.turn&&['cast','search','answer','quest'].includes(cmd.type))show(s.log[0][1])
+  chosen=null;modal.close();view=R(s.party[me].q);save()
+ }catch(err){show(err.message)}
+ finally{waiting=false;render()}
+}
+function journal(){
+ dialog('격리 일지',`<p>신비도 ${s.meter} / 105</p>${s.events.filter(e=>e[1]!=='호명'||!s.activeBoss).map(([at,name])=>'<span class="gold">'+name+' '+at+'　</span>').join('')}<div class="hr"></div>${s.rooms.filter(a=>a.tier&&a.seen).map(a=>'<div>'+roomInfo(a)+btn('view','살펴보기',a.id,'full')+'</div><div class="hr"></div>').join('')||'아직 이상 현상이 있는 방을 발견하지 못했습니다.'}`)
+}
+function guide(){
+ dialog('저택 생존 안내서',`<h3>1. 등불지기 부인 찾기</h3><p>문을 눌러 단서를 읽고 들어갈지 결정하세요. 보스 방을 찾으면 바로 도전할 수 있습니다. 문을 통과할 때마다 이동력 1이 들지만 안전한 방 안에서는 자유롭게 움직입니다. 지도에서 동료와 탐색한 방을 확인하세요. 이미 가 본 방을 고르면 안전한 길을 따라 자동으로 이동할 수 있습니다.</p>
+ <h3>2. 동시에 행동하기</h3><p>${LAN?'각자 자신의 캐릭터를 조종합니다. ':'대원을 누르면 조종할 캐릭터가 바뀝니다. 턴을 종료하면 다음 대원으로 자동 전환됩니다. '}전원이 턴을 마치면 적이 예고한 대로 공격합니다. 매 라운드 이동력 5와 코스트 3이 주어집니다. 쓰러진 동료 옆에서 코스트 2를 써서 구조할 수 있습니다.</p>
+ <h3>3. 방 안에서 싸우기</h3><p>전투 중에는 한 칸당 이동력 1이 듭니다. 붉은 빗금은 적의 공격 예고입니다. 적을 눌러 자세히 확인하세요. 이동한 뒤 주문서를 한 장씩 무료로 시전할 수도 있습니다. 화살표로 다시 뽑으면 코스트를 씁니다. 직선 주문서를 고르고 지도에서 탐색한 옆방을 열면 문 너머를 겨눌 수 있습니다. 이동력을 쓰지 않고 움직인 라운드에는 문 너머를 공격할 수 없습니다.</p>
+ <h3>4. 격리와 시련</h3><p>방 주인과 수호자를 쓰러뜨리면 방이 안정됩니다. 금기를 어기면 방마다 한 라운드에 최대 1씩 수치가 줄어듭니다. 수치가 0이 되거나 저택이 방을 호명하면 기한 안에 요구를 들어주세요. 격리에 실패하면 권속이나 탈출한 주인을 처치하거나 원래 방에 돌아가 진압해야 합니다. 요구를 들어주거나 다시 진압한 방은 두 라운드 동안 보호됩니다.</p>
+ <p>라운드 경과, 첫 방문, 수색, 의뢰 완료 시 신비도가 1씩 오릅니다. 방을 안정화하면 위험도에 따라 0~2가 더 오릅니다. 사건은 라운드가 끝날 때 발생합니다. 신비도가 105에 이르면 저택이 붕괴합니다. 보스전 중에도 시련은 계속됩니다.</p>${btn('close','저택으로 돌아가기','','primary full')}`)
+}
+document.addEventListener('click',async ev=>{
+ const el=ev.target.closest('button[data-act]');if(!el||waiting)return
+ const type=el.dataset.act,i=Number(el.dataset.i)
+ if(type==='close')return modal.close()
+ if(type==='join')return join()
+ if(type==='new')return newRun()
+ if(type==='start'){
+  const seed=Number($('seed').value),layout=+$('layout').value
+  const m=layout<0?Math.floor(Math.random()*9):layout
+  if(!Number.isSafeInteger(seed)||Math.abs(seed)>999999999)return show('시드는 9자리 이하의 정수로 입력하세요.')
+  if(!LAN)return start(A.init(seed,+$('n').value,m),0)
+  try{receive(await post('start',{seed,layout:m}));modal.close()}catch(err){show(err.message)}
+  return
+ }
+ if(!s)return
+ const p=s.party[me]
+ switch(type){
+ case 'guide':return guide()
+ case 'journal':return journal()
+ case 'inspect':return inspect(i)
+ case 'bag':return bag()
+ case 'tile':return tile(i)
+ case 'player':
+  if(!LAN){me=i;chosen=null;save()}
+  view=R(s.party[i].q);break
+ case 'view':view=i;modal.close();break
+ case 'spell':
+  chosen=chosen===i?null:i
+  if(chosen===null)view=R(p.q)
+  break
+ case 'give':case 'share':return act({type:'give',q:i,item:type==='share'?'scrolls':'potions'})
+ case 'moveTo':return act({type:'move',q:i})
+ case 'rescue':case 'search':return act({type,q:i})
+ default:return act({type,i})
+ }
+ render()
+})
+document.addEventListener('keydown',e=>{
+ if(!modal.open&&s&&e.key==='Escape'){chosen=null;view=R(s.party[me].q);render()}
+})
+async function post(kind,fields={}){
+ const res=await fetch(apiRoot+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,...fields})})
+ const data=await res.json();if(!res.ok)throw Error(data.error)
+ return data
+}
+function receive(data){
+ if(data.rev<=rev)return
+ rev=data.rev;lobby=data
+ if(!data.state){
+  dialog('탐색대',`<p>내 대원 · ${'ABCD'[me]} · ${roles[me]}</p>${roles.slice(0,data.count).map((t,i)=>'<p class="good">'+ 'ABCD'[i]+'　'+t+' 참가 완료</p>').join('')}${!me?btn('new','게임 설정','','primary full',data.count<2):'방장이 게임을 시작할 때까지 기다려 주세요…'}`,false)
+  return
+ }
+ if(!s||data.game!==serverSeat){serverSeat=data.game;return start(data.state,me)}
+ const oldTurn=s.turn
+ s=data.state
+ if(s.phase!=='play'||oldTurn!==s.turn){chosen=null;view=R(s.party[me].q);modal.close()}
+ render()
+}
+async function join(){
+ try{
+  const data=await post('join',{code:$('code').value.trim()});token=data.token;sessionStorage.setItem(sessionKey,token)
+  connect(data)
+ }catch(err){show(err.message)}
+}
+function connect(data){
+ me=data.id;receive(data)
+ const stream=new EventSource(apiRoot+'events?token='+encodeURIComponent(token))
+ stream.onmessage=e=>receive(JSON.parse(e.data))
+ stream.onerror=()=>show('연결이 끊겨 다시 접속하는 중입니다. 호스트가 서버를 재시작했다면 새로고침하세요.')
+}
+async function boot(){
+ if(!LAN){
+  try{
+   const old=JSON.parse(localStorage.getItem(saveKey))
+   if(old?.s?.party[old.me])return start(old.s,old.me)
+  }catch{}
+  return start(A.init(31,3,0),0)
+ }
+ token=sessionStorage.getItem(sessionKey)
+ if(token)try{return connect(await post('status'))}catch{}
+ const changeLanguage=korean?'<a class="gold" href="/" lang="zh-Hant">&#32321;&#39636;&#20013;&#25991;</a>':'<a class="gold" href="/ko" lang="ko">한국어</a>'
+ dialog('마녀의 시련 · LAN 연결','<p>호스트 화면에 표시된 여섯 자리 방 코드를 입력하세요.</p><label>방 코드<input id="code" inputmode="numeric" maxlength="6"></label>'+btn('join','탐색대 참가','','primary full')+'<p>'+changeLanguage+'</p>',false)
+}
+boot()
+
+</script>
+</body></html>
