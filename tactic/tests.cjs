@@ -173,3 +173,28 @@ console.log('0T before, between and after paid actions, lethal prevention, conte
  op(g,0,'order',1,12);op(g,0,'order',2,43)
  a.equal(preview(g)[2].party[0].hp,21)
 }
+// Room transitions never restore living players. Both reward choices revive at 1 HP.
+for(const pick of [-1,0]){
+ const g=fight(4)
+ const hp=()=>g.party.map(p=>p.hp)
+ g.party.forEach((p,i)=>p.hp=[7,0,1,24][i])
+ g.enemies[0].hp=0;collect(g)
+ for(const p of g.party)op(g,p.id,'claim',pick)
+ a.deepEqual(hp(),[7,1,1,24])
+ a.equal(g.phase,'choose')
+ op(g,0,'choose',g.options[0])
+ for(const p of g.party)op(g,p.id,'ready')
+ a.equal(g.phase,'fight')
+ a.deepEqual(hp(),[7,1,1,24])
+ a.ok(g.party.every(p=>!p.ready&&p.hand.length===3))
+}
+{
+ const g=fight(),p=g.party[0]
+ p.hp=7;p.cards[0]=28;p.hand=[0,4,8];p.b[0].heal=1
+ g.enemies[0].next=5
+ op(g,0,'order',0,p.q);op(g,0,'ready')
+ a.equal(p.hp,10) // 2 from the healing spell, 1 from the socket.
+ g.enemies[0].hp=0;collect(g);op(g,0,'claim',-1)
+ a.equal(p.hp,10)
+}
+console.log('Room HP carryover, 1 HP revival, reward skips and in-combat healing OK')

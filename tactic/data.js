@@ -78,7 +78,7 @@ const beastNames=['燈蛾','獵犬','刀客','縫屍者','提燈童','獄卒','�
 const rank=id=>1+Math.floor(id/6)
 const letters='ABCD'
 const baseDeck=role=>[0,0,0,0,1,1,1,1,2,2,3+2*role,4+2*role]
-const defaults={time:3,cost:3,cycle:false,all:false,cap:6,per:3,heal:8,pack:'normal',growth:'both'}
+const defaults={time:3,cost:3,cycle:false,all:false,cap:6,per:3,heal:0,pack:'normal',growth:'both'}
 function rng(s){
  let t=s.r=(s.r+0x6D2B79F5)>>>0
  t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61)

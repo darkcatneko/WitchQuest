@@ -35,7 +35,7 @@ function draw(){
 }
 const variants=[
  ['A',{}],['B',models.B],['C',models.C],['D',models.D],['Cost2',{cost:2}],
- ['T2',{time:2}],['T4',{time:4}],['heal5',{heal:5}],['heal40pct',{heal:-1}],['rich',{pack:'rich'}],
+ ['T2',{time:2}],['T4',{time:4}],['heal8',{heal:8}],['heal40pct',{heal:-1}],['rich',{pack:'rich'}],
  ['111',{cap:3,per:1,layout:[1,1,1]}],['222',{per:2,layout:[2,2,2]}],
  ['330',{layout:[3,3,0]}],['411',{per:4,layout:[4,1,1]}],['600',{per:6,layout:[6,0,0]}],
  ['333',{per:3,cap:9,layout:[3,3,3]}],

@@ -34,7 +34,7 @@ function help(){
  <b>03　編排本輪</b><p>先重抽或互換，每次花 1 Cost。再點金框地格移動，或選牌再點目標。直線魔法命中第一個敵人或家具，地格魔法能越過掩體。攻擊鎖定地格，隊友不擋射線。</p>
  <p>每張牌本輪用一次。普通移動花 1T。高速閃避與護盾術花 0T，可以在開場 T0 使用，或接在剛完成的行動後，包含最後一格。0T 不能插入詠唱中途。選 T0、T1 等預演隊友和敵人的行動，紅紋代表攻擊區。時間不夠會跨輪。卷軸文字顯示基礎數值，金字為槽位加成。T1、T2 等預演會計入這些效果。撤銷可取消本輪指令，無法退回重抽。</p>
  <p>試試 0T 連段。單人魔女開種子 15 選最左門，先閃避往上一格，再對自己放盾，最後對房主放火球。切換 T0、T2、T3 查看結果。</p>
- <b>04　全員準備後同步結算</b><p>同一時刻依序移動、防禦與輔助、干涉、攻擊、追加的 0T 卷軸、敵人出手。同類先送出者先行。擊破皇冠主人立刻過關。倒下暫停行動，通關後復起並回復 8 HP。全隊倒下即結束。</p>
+ <b>04　全員準備後同步結算</b><p>同一時刻依序移動、防禦與輔助、干涉、攻擊、追加的 0T 卷軸、敵人出手。同類先送出者先行。擊破皇冠主人立刻過關。過房時保留剩餘血量，倒下的隊員以 1 HP 復起。全隊倒下即結束。</p>
  <p>「試排」會由 AI 排入動作，含實際花費的重抽與交換，可撤銷動作自行調整。${LAN?'每人只操作自己，房主選門。':'同機多人請點選隊員切換。'}</p>`)
 }
 function summary(c){
@@ -104,7 +104,7 @@ function reward(p){
  return `<div class="center"><div class="intro"><div class="en">✦　Room cleared　✦</div><h1>${doors[g.room][0]}已安定</h1>
  <p>每位隊員獲得一枚 <b>◈ ${coins[g.room][0]}</b>　${coins[g.room][1]}</p></div>${lineup()}
  <section class="panel stack"><h2>${profile(p)} 的職業卡包</h2>
- ${p.ready?'已領取，等待其他隊員。':`<small>選一張加入個人收藏，或跳過。進入下一層前回復 8 HP，倒下的隊員會復起。</small>
+ ${p.ready?'已領取，等待其他隊員。':`<small>選一張加入個人收藏，或跳過。過房不自動回血，倒下的隊員以 1 HP 復起。</small>
  <div class="grid3">${html(p.pack,(v,i)=>card(v.key,'claim',i,`<strong>${['普通','少見','稀有'][v.tier]}</strong>`))}</div>
  ${button('claim','跳過卡包',-1)}`}</section></div>`
 }
@@ -283,6 +283,8 @@ if(LAN){
 }else{
  try{const data=JSON.parse(localStorage.getItem(saveKey));if(data?.g?.party?.[data.me])({g,me}=data)}catch{}
  if(!g)g=fresh(31)
+ // Existing saves used to grant 8 HP per room. Keep actual HP and update future rewards.
+ g.cfg.heal=defaults.heal
  // Migrate only uncommitted commands from the 1T version. Completed turns stay intact.
  if(g.phase==='fight')for(const p of g.party)for(const a of p.plan){
   if(a.k>=0&&a.t&&cards[p.cards[a.card]].time===0){a.t=0;p.ready=false}
