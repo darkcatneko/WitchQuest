@@ -118,12 +118,14 @@ function resolve(g,record=false){
   for(const a of actions){
    at+=a.t
    if(at>g.cfg.time){p.carry={...a,t:at-g.cfg.time};break}
-   queue[at].push({p,a,prio:priority(p,a)})
+   // Instant actions follow paid completions at this tick in submission order.
+   queue[at].push({p,a,prio:a.t===0?4:priority(p,a)})
   }
  }
  let failed=0
- for(let t=1;t<=g.cfg.time;t++){
-  g.clock++;g.ticks++
+ for(let t=0;t<=g.cfg.time;t++){
+  if(t===0&&!record&&!queue[0].length)continue
+  if(t){g.clock++;g.ticks++}
   const events=record?[]:null,invalid=[],danger=record?Array(64).fill(0):null
   if(t===1)for(const p of g.party)if(p.hp&&p.pets)hurt(g.enemies[0],p.pets*2)
   queue[t].sort((x,y)=>x.prio-y.prio||x.a.order-y.a.order)
@@ -132,9 +134,11 @@ function resolve(g,record=false){
    if(!p.hp||!resolveAction(g,p,a,t,events)){
     failed++;invalid.push(a.order)
     if(events)events.push(letters[p.id]+' '+spellName(p,a)+' 落空')
-   }
+   }else if(events&&!a.t)events.push(letters[p.id]+' '+spellName(p,a)+' → '+cell(a.q))
   }
-  if(g.enemies[0].hp){
+  // A last-instant shield or dodge can still prevent a predicted lethal hit.
+  const beforeEnemy=record&&t?frame(g):null
+  if(t&&g.enemies[0].hp){
    for(const e of g.enemies)if(e.hp&&e.next===g.clock){
     const squares=area(e,e.attacks,g.cover),d=Math.max(0,e.dmg-e.weak)
     if(danger)for(const x of squares)danger[x]+=d
@@ -148,7 +152,7 @@ function resolve(g,record=false){
    if(t===g.cfg.time)endEffects(g)
   }
   if(record){
-   frames.push(frame(g,events,invalid,danger))
+   frames.push({...frame(g,events,invalid,danger),beforeEnemy,t})
    g.log.push(...events.map(v=>'R'+g.round+' T'+t+' · '+v))
    g.log=g.log.slice(-9)
   }
@@ -159,25 +163,25 @@ function resolve(g,record=false){
  return {frames,failed}
 }
 function preview(g){return resolve(structuredClone(g),true).frames}
-function fromAt(p,frames){
- const t=spent(p)
- return t&&frames.length?frames[Math.min(t,frames.length)-1].party[p.id].q:p.q
+function planningState(g,p,frames,k){
+ const f=frames[spent(p)]
+ if(!f)return g
+ const s=k>=0&&info(g,p,k).t===0&&f.beforeEnemy||f
+ return {...g,cover:s.cover,enemies:s.enemies,party:s.party}
 }
 function makePlan(g,p,k,q){
  check(Number.isInteger(k)&&k>=-2&&k<3,"無效動作")
- const frames=preview(g),from=fromAt(p,frames)
- const state=spent(p)&&frames[spent(p)-1]
- const source=state?{...g,cover:state.cover,enemies:state.enemies,party:state.party}:g
- if(k>=0&&k<=2||k===-1){
-  check(valid(source,p,k,q,from),'該格已被占用、超出射程或路徑被擋住')
- }
- // The command itself is validated on the same temporal snapshot as its preview.
- const ctx=state?{...source,serial:g.serial}:g
+ const frames=preview(g),ctx=planningState(g,p,frames,k)
+ const from=ctx.party[p.id].q
  order(ctx,p,k,q,from);g.serial=ctx.serial
  const a=p.plan.at(-1)
  if(priority(p,a)===0&&k!==-2){
   const after=preview(g)
-  if(after.some(f=>f.invalid.includes(a.order))){p.plan.pop();throw Error('落點衝突，請重選位置')}
+  // A later paid move must not displace an already reserved instant destination.
+  const moves=new Set(g.party.flatMap(h=>h.plan.filter(x=>x.q===q&&x.k!==-2&&priority(h,x)===0).map(x=>x.order)))
+  if(after.some((f,t)=>f.invalid.some(id=>moves.has(id)&&!frames[t]?.invalid.includes(id)))){
+   p.plan.pop();g.serial--;throw Error('落點衝突，請重選位置')
+  }
  }
 }
 function command(g,id,a){

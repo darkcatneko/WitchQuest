@@ -98,3 +98,78 @@ for(let n=1;n<=4;n++)for(let i=0;i<12;i++){
  a.deepEqual(run(i,n),run(i,n))
 }
 console.log('Reroll, order, shield, tile clash, cover, lethal timing, carry, reward gate, determinism and preview parity OK')
+{
+ const g=fight(),p=g.party[0]
+ p.hand=[8,4,10] // dash, shield, fireball
+ a.deepEqual([0,1,2].map(i=>info(g,p,i).t),[0,0,3])
+ a.equal(cards[23].time,1);a.equal(cards[18].time,1)
+ const e=g.enemies[0];e.aims=[43];e.dmg=3;e.interval=3
+ op(g,0,'order',0,43)
+ a.throws(()=>op(g,0,'order',0,35))
+ op(g,0,'order',1,43);op(g,0,'order',2,11)
+ a.deepEqual(p.plan.map(x=>x.t),[0,0,3]);a.equal(p.cost,3)
+ const f=preview(g)
+ a.deepEqual(f.map(x=>x.t),[0,1,2,3])
+ a.deepEqual(f[0].party[0],{q:43,hp:24,shield:3})
+ a.deepEqual(f[1].party[0],{q:43,hp:24,shield:0})
+ a.equal(f[3].enemies[0].hp,e.hp-12)
+ a.equal(g.ticks,0);a.equal(g.clock,0)
+ a.deepEqual(op(g,0,'ready'),f)
+ a.equal(g.ticks,3);a.equal(g.clock,3)
+ a.equal(g.round,2);a.equal(e.attacks,1)
+}
+{
+ const g=fight(),p=g.party[0],e=g.enemies[0]
+ p.hand=[10,4,8];p.hp=1;e.next=3;e.dmg=3
+ op(g,0,'order',0,11)
+ a.equal(preview(g)[3].party[0].hp,0)
+ a.throws(()=>op(g,0,'order',-1,43))
+ op(g,0,'order',1,51)
+ a.equal(preview(g)[3].party[0].hp,1)
+ op(g,0,'order',2,43)
+ a.deepEqual(preview(g)[3].party[0],{q:43,hp:1,shield:3})
+ op(g,0,'undo');op(g,0,'undo')
+ a.equal(preview(g)[3].party[0].hp,0)
+}
+{
+ const g=fight(2),[a1,b]=g.party
+ a1.hand=b.hand=[8,9,4]
+ op(g,0,'order',0,43)
+ a.throws(()=>op(g,1,'order',0,43))
+ a.equal(b.plan.length,0);a.equal(b.cost,3)
+ op(g,0,'order',1,35);op(g,1,'order',0,43)
+ a.deepEqual(preview(g)[0].party.map(h=>h.q),[35,43])
+}
+{
+ const g=fight(2),[p,b]=g.party;p.hand=[8,9,4]
+ op(g,0,'order',-2,0);op(g,0,'order',0,43)
+ a.throws(()=>op(g,1,'order',-1,43))
+ a.equal(b.plan.length,0)
+ a.deepEqual(preview(g)[1].party.map(h=>h.q),[43,52])
+}
+{
+ const g=fight(),p=g.party[0]
+ p.hand=[10,8,4];p.cards[10]=31
+ op(g,0,'order',0,11)
+ a.throws(()=>op(g,0,'order',1,43))
+ op(g,0,'ready');a.equal(p.carry.t,1)
+ p.hand=[8,4,5];g.enemies[0].hp=40
+ op(g,0,'order',0,43)
+ op(g,0,'order',1,43)
+ const f=preview(g)
+ a.equal(f[0].party[0].q,51);a.equal(f[1].party[0].q,43)
+ a.equal(f[1].party[0].shield,3);a.equal(f[1].enemies[0].hp,19)
+}
+console.log('0T before, between and after paid actions, lethal prevention, contention, carry and undo OK')
+{
+ const g=fresh(15,1)
+ setup(g,g.options[0]);enter(g)
+ for(const [i,q] of [[0,43],[2,43],[1,12]])op(g,0,'order',i,q)
+ const f=preview(g)
+ a.deepEqual(f[0].party[0],{hp:24,shield:3,q:43})
+ a.deepEqual(f[2].party[0],{hp:24,shield:0,q:43})
+ a.equal(f[3].enemies[0].hp,6)
+ op(g,0,'undo');op(g,0,'undo')
+ op(g,0,'order',1,12);op(g,0,'order',2,43)
+ a.equal(preview(g)[2].party[0].hp,21)
+}

@@ -117,7 +117,7 @@ function planBot(g,p,style,risks,m,reserved){
     if((g.rule===12||g.rule===15)&&ring(x))v-=3
     if(g.rule===4&&near[x].some(y=>g.cover[y]))v+=.7
     if(!hasAttack&&!readyLine&&betterLine)v+=1
-    if(v>0)offer(v,move,x)
+    if(v>0)offer(v,move,x,move<0?1:info(g,p,move).t)
    }
   }
   if(act===-1||act>=0&&cards[p.cards[p.hand[act]]].type==='移'){
@@ -183,13 +183,13 @@ function assist(g,id){
  const p=g.party[id]
  check(g.phase==='fight'&&p.hp&&!p.ready&&!p.plan.length&&spent(p)<g.cfg.time,'請先清空行動')
  const sim=structuredClone(g),x=sim.party[id]
- const f=preview(g),reserved=list(g.cfg.time).map((_,t)=>new Set((f[t]?.party||[]).filter((h,i)=>i!==id&&h.hp).map(h=>h.q)))
+ const f=preview(g),reserved=list(g.cfg.time).map((_,t)=>new Set((f[t+1]?.party||[]).filter((h,i)=>i!==id&&h.hp).map(h=>h.q)))
  planBot(sim,x,'balance',forecast(sim),{},reserved)
  // Replay the proposed plan against existing teammates. Preserve paid draws.
  const actions=x.plan.splice(0)
  for(const a of actions){
   try{makePlan(sim,x,a.k,a.q)}
-  catch{makePlan(sim,x,-2,0)}
+  catch{if(a.t>0)makePlan(sim,x,-2,0)}
  }
  Object.assign(p,x);g.serial=sim.serial
 }

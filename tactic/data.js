@@ -5,8 +5,8 @@ function spell(name,time,type,range,power,note='',icon='star'){
  cards.push({name,time,type,range,power,note,icon})
 }
 spell('魔力放出',1,'線',5,4)
-spell('護盾術',1,'盾',1,3,'自己或相鄰隊友','shield')
-spell('高速閃避',1,'移',3,0,'可穿越敵人，不能穿牆','step')
+spell('護盾術',0,'盾',1,3,'自己或相鄰隊友','shield')
+spell('高速閃避',0,'移',3,0,'可穿越敵人，不能穿牆','step')
 spell('火球術',3,'爆',5,12,'鄰格 5 傷','flame')
 spell('增幅詠唱',1,'自身',0,0,'下次傷害 ×1.5，可跨輪','star')
 spell('虛弱符',1,'點',4,2,'貼符，下次敵攻 −2','seal')

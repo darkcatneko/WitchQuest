@@ -151,7 +151,7 @@ function clearLine(g,a,b){
 const isHit=c=>c.type==='線'||c.type==='點'||c.type==='爆'
 function info(g,p,i){
  const key=p.cards[p.hand[i]],c=cards[key],b=p.b[i]
- const t=Math.max(1,c.time+(g.rule===6&&isHit(c)&&c.time>=2?1:0)-(c.time>=3?b.speed:0))
+ const t=c.time===0?0:Math.max(1,c.time+(g.rule===6&&isHit(c)&&c.time>=2?1:0)-(c.time>=3?b.speed:0))
  const range=c.range+(isHit(c)?b.range:c.type==='移'?b.step:0)
  return {key,c,t,range}
 }
@@ -172,10 +172,12 @@ function valid(g,p,k,q,from=p.q){
 }
 const spent=p=>p.plan.reduce((s,a)=>s+a.t,p.carry?.t||0)
 function order(g,p,k,q,from=p.q){
- check(g.phase==='fight'&&p.hp>0&&!p.ready&&spent(p)<g.cfg.time,'沒有可用時間')
+ check(g.phase==='fight'&&p.hp>0&&!p.ready,'無法編排')
  check(Number.isInteger(k)&&k>=-2&&k<3&&(k<0||!p.plan.some(a=>a.k===k)),'該卷軸已排定')
+ const t=k>=0?info(g,p,k).t:1,used=spent(p)
+ check(used<g.cfg.time||used===g.cfg.time&&t===0,'沒有可用時間')
  check(valid(g,p,k,q,from),'目標無效、被遮擋或超出距離')
- p.plan.push({k,q,card:k>=0?p.hand[k]:-1,t:k>=0?info(g,p,k).t:1,order:++g.serial})
+ p.plan.push({k,q,card:k>=0?p.hand[k]:-1,t,order:++g.serial})
 }
 function begin(g){
  g.round++;g.total++

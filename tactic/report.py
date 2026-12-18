@@ -96,18 +96,24 @@ label{display:block;margin:10px 0}input{width:min(43%,280px);accent-color:#39756
 @media print{header,body{background:white;color:#222}header b,header small{color:#244d46}nav{display:none}table{font-size:11px}th,td{padding:5px}tr,aside,.chart{break-inside:avoid}*{print-color-adjust:exact}}
 """
 doc = f"""<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>魔女考驗｜Tactic V1 驗證報告</title><style>{css}</style><body>
-<header><div><small>WITCH QUEST　／　TACTIC　V1</small><h1>每間房都有獎勵，該怎麼換牌？</h1>
+<title>魔女考驗｜Tactic V1 · 0T 驗證報告</title><style>{css}</style><body>
+<header><div><small>WITCH QUEST　／　TACTIC　V1</small><h1>高速閃避與護盾術改為 0T 後</h1>
 <p>15 層宅邸 · 1～4 人 · 24,800 局模擬與操作重播 · 200 萬輪抽牌測試</p>
 <div class="stats"><div><b>{rate(main)}</b>基準通關率</div><div><b>{arrivals/100:.1f}%</b>抵達守燈夫人</div><div><b>{median:g} 輪</b>通關局中位數</div><div><b>{total(main,'packs'):,}</b>基準發包數</div></div></div></header>
 <nav><div><a href="#build">構築</a><a href="#coins">硬幣</a><a href="#floor">樓層</a><a href="#draw">抽牌</a><a href="#time">時間</a><a href="#next">下一場試玩</a><a href="#method">方法</a></div></nav>
-<main><section id="build"><small>01　／　房間獎勵</small><h2>領卡可以放心，換進牌庫要有理由</h2>
+<main><section><small>本次變更　／　0T</small><h2>閃避、架盾後，還有時間施放火球</h2>
+<p>開場可以先用高速閃避移動，再用護盾術，兩張都在 T0 完成。接著詠唱 3T 火球，仍能在 T3 命中。普通移動與等待各 1T。0T 卷軸也能接在一般行動結束後、敵人出手前。每張牌每輪最多用一次，詠唱未完成前不能插入其他行動。</p>
+{table('基準版本 1人 2人 3人 4人 整體 成功局輪數中位',[
+['原版 1T','21.48%','25.20%','30.84%','22.00%','24.88%','45'],
+['本次 0T',*[rate(pick(main,n=n)) for n in range(1,5)],rate(main),f'{median:g}']])}
+<p>兩版各 10,000 局，種子、人數、職業與換裝策略相同。其中 1,085 局從失敗變通關，139 局從通關變失敗。原版資料取自 Git 提交 1f20e87。AI 的時間計算跟著更新，但它只在尚有時間時主動規劃，未刻意利用最後一刻追加的技巧。這些數字用來比較規則，無法代表真人勝率。</p></section>
+<section id="build"><small>01　／　房間獎勵</small><h2>領卡可以放心，換進牌庫要有理由</h2>
 <p>第一至十四層擊倒房主，全員各拿該房一枚硬幣及一包職業牌。三選一或跳過，領到的牌先進收藏。玩家下次戰前可換回原牌。小怪死亡不觸發掉落。第十五層直接結局。</p>
-<aside>目前最值得試的是在整備時保留快攻牌。把一張 1T 攻擊換成 3T 魔法，原本能在同一輪完成的「移動 → 攻擊 → 護盾」就得拆開。硬幣按施法次數觸發，也可能讓快牌更划算。</aside>
+<aside>現在換掉一張基礎護盾術，會少一次不占時間的防禦機會。試著比較保留基礎牌、加入 1T 攻擊，以及換入長詠唱法術的結果。</aside>
 <h3>用試玩版的操作指令再跑一遍</h3>
 <p>每格 200 局，固定相同 50 個種子，各跑 1～4 人。AI 按照試玩版的準備、換裝、選牌及「AI 試排」指令遊玩，種子與前面選策略的測試分開。兩種配置都最多六枚。</p>
 {table('換牌策略 均分２／２／２ 集中３／３／０ 均分跳包率',cross)}
-<p>兩種配置裡，這批操作重播都以「只換入 1T」通關最多。這和下表較快的模擬有一點不同，後者跳過全部卡包略勝。兩批種子和操作方式都不同，共同發現是照評分積極換牌表現最差。</p>
+<p>「只換入 1T」限制的是新加入的牌，AI 仍可換掉起始的 0T 高速閃避與護盾術。「跳過所有卡包」會保留所有六張 0T 起始牌。</p>
 <p class="note">只換入 1T 仍會保留部分初始牌。全部跳過與收進收藏後完全不裝備的戰鬥結果相同。效果受到 AI 評分、施法順序與裝備策略影響，無法直接推論所有慢牌都弱。</p>
 <h3>獨立種子複驗　每組 400 局</h3>
 {variant(follow,[('standard','照評分換牌'),('keepBolt','保留魔力放出'),('keepShield','保留護盾術'),('keepDash','保留高速閃避'),('max4','最多換四個牌位'),('only1T','只換入 1T'),('coins','跳過全部卡包')])}
@@ -139,8 +145,8 @@ doc = f"""<!DOCTYPE html><html lang="zh-Hant"><meta charset="utf-8"><meta name="
 <details><summary>把不同洗牌規則放回實戰</summary>{variant(pairs,[('A','A 每輪重洗'),('B','B 耗盡才洗'),('C','C 可全部重抽'),('D','D 耗盡才洗 2 Cost'),('Cost2','每輪重洗 2 Cost')])}
 <p>實戰 AI 只在三張評分都偏低時用全重抽。基準每次可編排行動平均消耗 {total(main,'cost')/total(main,'turns'):.2f} Cost，其中互換 {total(main,'swaps')/total(main,'turns'):.2f} 次。這不足以判定真人是否需要 3 Cost。</p></details></section>
 <section id="time"><small>05　／　共同行動</small><h2>把「準備完成」和資源刷新分開</h2>
-<p>每輪先重抽、互換，接著編排行動。所有存活隊員準備後，合併成同一條時間線。每一刻依序處理移動、防禦與輔助、干涉、攻擊、敵人出手。同類指令按送達順序處理。敵人有自己的攻擊間隔。跨輪的法術繼續占用下一輪時間，期間該實體牌不會被抽到。</p>
-<p>只有進入下一輪才刷新手牌和 Cost。若怪在 T2 攻擊，玩家可以在 T1 先移動，T2 發射魔力放出，或選擇原地詠唱 3T 的火球，承擔 T2 的傷害。</p>
+<p>每輪先重抽、互換，接著編排行動。所有存活隊員準備後，合併成同一條時間線。開場 T0 先依指令順序執行 0T 法術。之後每一刻依序處理一般移動、防禦與輔助、干涉、攻擊、追加的 0T 法術、敵人出手。同類指令按送達順序處理。敵人有自己的攻擊間隔。跨輪的法術繼續占用下一輪時間，期間該實體牌不會被抽到。</p>
+<p>只有進入下一輪才刷新手牌和 Cost。若怪在 T2 攻擊，玩家可以在 T1 先移動，T2 發射魔力放出，也可在 T0 先閃避或架盾，接著詠唱 3T 火球。若等到火球完成再補盾，就擋不住先前 T2 的攻擊。</p>
 {variant(pairs,[('A','3 Time，回復 8'),('T2','2 Time'),('T4','4 Time'),('heal5','回復 5'),('heal40pct','回復缺血的 40%')])}
 <p>改 Time 會一起改變敵人出手次數、輪末領域效果、刷新頻率與跨輪施法。先保留 3T，觀察玩家在實戰中能否安排兩到三個有意義的動作。</p>
 <details><summary>其他 AI 分工，以及初次高難度版本</summary>{variant(pairs,[('A','均衡'),('rush','全員快攻'),('safe','全員保守'),('mixed','快攻／詠唱／支援／保守'),('mentor','均衡帶新手'),('novice','全員新手策略'),('pilot','初始高傷版本')])}
@@ -159,7 +165,7 @@ function calc(){{
 document.addEventListener('input',calc);calc()
 </script></section>
 <section id="next"><small>06　／　下一場試玩</small><h2>用同一扇門，試兩種構築</h2>
-<ol><li>用雙人、種子 31、3T、3 Cost、每輪重洗，先設每槽上限 2 枚。記下每層選門位置與領到的牌。打一局後，換成每槽 3 枚，沿用選門順序與牌庫，試 3／3／0。留意是否每輪都把最強攻擊移到同一格。</li>
+<ol><li>單人魔女以種子 15 選最左邊的門。用高速閃避往上一格到 D6，對自己放護盾術，再對 E2 房主施放火球術。T0 可以看見移動與 3 點盾，T2 擋住攻擊，T3 造成 12 傷。把盾移到火球之後再預演，看看血量差異。</li><li>用雙人、種子 31、3T、3 Cost、每輪重洗，先設每槽上限 2 枚。記下每層選門位置與領到的牌。打一局後，換成每槽 3 枚，沿用選門順序與牌庫，試 3／3／0。留意是否每輪都把最強攻擊移到同一格。</li>
 <li>再固定同一種硬幣配置。第一次只換入 1T 牌，第二次試著讓一位玩家專門掩護另一人的慢速詠唱。記下因詠唱挨打的次數、救到隊友的次數與每輪決策秒數。</li>
 <li>前三間先問隊友「你覺得哪個提示最危險，為什麼？」過關再問一次。若三間都能原地輸出，優先調整敵人的走位壓力，保留玩家透過提示學規則的機會。</li></ol></section>
 <section id="method"><small>07　／　驗證範圍</small><h2>怎麼讀這批結果</h2>
