@@ -36,7 +36,7 @@ function smartGame(seed, roster, rules = {}, maxRounds = 120) {
       for (const q of v.players.filter(q => q.down && d(q.tile, p.tile) === 1)) send("rescue", { player: q.seat });
       // 互動
       for (const f of game.view(p.seat).furniture.filter(f => d(f.tile, p.tile) === 1)) {
-        if (f.kind === "lamp" && !f.lit) send("interact", { furniture: f.id });
+        if ((f.kind === "lamp" || f.kind === "token") && !f.lit) send("interact", { furniture: f.id });
         if (f.kind === "rack") send("interact", { furniture: f.id });
         if (f.kind === "container" && !f.searched && p.cost >= 2) send("search", { furniture: f.id });
       }
@@ -50,7 +50,7 @@ function smartGame(seed, roster, rules = {}, maxRounds = 120) {
       v = game.view(p.seat);
       const goals = new Set();
       v.tiles.forEach((t, i) => { if (t === 9) goals.add(i); });
-      for (const f of v.furniture) if ((f.kind === "lamp" && !f.lit) || (f.kind === "container" && !f.searched)) nb(f.tile).forEach(i => goals.add(i));
+      for (const f of v.furniture) if (((f.kind === "lamp" || f.kind === "token") && !f.lit) || (f.kind === "container" && !f.searched)) nb(f.tile).forEach(i => goals.add(i));
       for (const k of Object.keys(v.ground)) goals.add(+k);
       for (const e of v.enemies) nb(e.tile).forEach(i => goals.add(i));
       const pass = i => v.tiles[i] && v.tiles[i] !== 0;
@@ -62,7 +62,7 @@ function smartGame(seed, roster, rules = {}, maxRounds = 120) {
       if (reach.length && (distMap.get(reach[0]) ?? 999) < (distMap.get(p.tile) ?? 999)) send("move", { tile: reach[0] });
       fight();
       for (const f of game.view(p.seat).furniture.filter(f => d(f.tile, p.tile) === 1)) {
-        if (f.kind === "lamp" && !f.lit) send("interact", { furniture: f.id });
+        if ((f.kind === "lamp" || f.kind === "token") && !f.lit) send("interact", { furniture: f.id });
         if (f.kind === "container" && !f.searched) send("search", { furniture: f.id });
       }
       if (g.phase === "play" && g.round === roundNow) send("end");

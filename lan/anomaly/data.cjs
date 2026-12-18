@@ -22,8 +22,8 @@ const DEFAULT_RULES = {
   startHp: 24,
   movePerRound: 5,
   costPerRound: 3,
-  // 宅邸大小：4×4 格房間，含玄關、王房、4 間異常房，普通房 10 間。
-  mansionCols: 4,
+  // 宅邸大小：5×4 格房間，含玄關、王房、4 間異常房，普通房 14 間（設計書每層 18～21 間）。
+  mansionCols: 5,
   mansionRows: 4
 };
 
@@ -93,7 +93,10 @@ const ITEMS = {
   // 任務物（不能使用）
   Q_BOWL: { name: "空碗", rarity: "任務", quest: true, text: "放回奶奶的桌面。" },
   Q_DOLL: { name: "玩偶", rarity: "任務", quest: true, text: "放回小椅子上。" },
-  Q_TOY: { name: "玩具", rarity: "任務", quest: true, text: "帶回「等人陪的玩偶」房交付委託。" }
+  Q_TOY: { name: "玩具", rarity: "任務", quest: true, text: "帶回「等人陪的玩偶」房交付委託。" },
+  Q_PAGE: { name: "散頁", rarity: "任務", quest: true, text: "放回「睡在書頁裡的人」的書架。" },
+  Q_UMBRELLA: { name: "濕傘", rarity: "任務", quest: true, text: "放回「借傘的小孩」的傘架。" },
+  Q_CUTLERY: { name: "餐具", rarity: "任務", quest: true, text: "還給「永遠空盤的侍者」。" }
 };
 const CONSUMABLES = Object.keys(ITEMS).filter(id => !ITEMS[id].quest);
 
@@ -123,6 +126,7 @@ const FURNITURE = {
   F08: { name: "矮木桌", hint: "有輪子與橫木", kind: "cover", hp: 5 },
   F09: { name: "壁燈", hint: "亮邊燭芯", kind: "lamp", hp: 3, necessary: true },
   F11: { name: "歸位架", hint: "浮雕缺口", kind: "rack", hp: 5, necessary: true },
+  F12: { name: "房主信物", hint: "與房主同紋的底座", kind: "token", hp: 4, necessary: true },
   F15: { name: "守燈提燈", hint: "玻璃裡倒映王的手", kind: "lantern", hp: 8 }
 };
 
@@ -133,6 +137,10 @@ const ENEMIES = {
   E06: { name: "花盆蟹", hp: 8, pdef: 2, mdef: 0, steps: 1, pick: "nearest", attack: { shape: "adjacent", dmg: 3, type: "phys" } },
   E09: { name: "醒來的病人", hp: 9, pdef: 0, mdef: 1, steps: 2, pick: "lowestHp", attack: { shape: "line", range: 3, dmg: 3, type: "mag", lifesteal: 1 } },
   E11: { name: "摺臉玩偶", hp: 8, pdef: 0, mdef: 1, steps: 3, pick: "loneliest", attack: { shape: "line", range: 4, dmg: 3, type: "mag" } },
+  E12: { name: "空盤侍者", hp: 9, pdef: 1, mdef: 0, steps: 3, pick: "lastItem", attack: { shape: "line", range: 4, dmg: 4, type: "phys" } },
+  E15: { name: "守夜影", hp: 12, pdef: 1, mdef: 1, steps: 2, pick: "nearest", attack: { shape: "adjacent", dmg: 3, type: "mag" } },
+  E16: { name: "鏡客", hp: 11, pdef: 0, mdef: 2, steps: 3, pick: "lastCaster", attack: { shape: "tile", range: 3, dmg: 3, type: "mag" } },
+  SHADE: { name: "敵影", hp: 6, pdef: 0, mdef: 0, steps: 3, pick: "nearest", attack: { shape: "adjacent", dmg: 2, type: "mag" } },
   E17: { name: "執刀助手", hp: 14, pdef: 1, mdef: 0, steps: 3, pick: "lowestHp", attack: { shape: "line", range: 2, dmg: 5, type: "phys" } },
   // 緋紅四階考驗（HP 依人數換算，見 engine）
   OR01: { name: "飢餓的盤子", trial: true, hpPer: 6, pdef: 0, mdef: 0, steps: 2, pick: "nearest", attack: { shape: "adjacent", dmg: 3, type: "phys" } },
@@ -185,6 +193,69 @@ const ANOMALY_ROOMS = {
     rollcall: "重新接通照明", overdue: "助手出逃，沿已知路徑尋找傷者。",
     quest: { id: "Q17", text: "三輪內完成兩次有效治療。", need: 2, pool: "P08" },
     furniture: ["F04", "F05", "F06"]
+  },
+  RM03: {
+    owner: "睡在書頁裡的人", danger: "I", friendly: true,
+    hint: "每翻過一頁，遠處都有人打了個呵欠。",
+    settle: "歸還散頁兩張（拾起房內散頁，到歸位架互動）。",
+    mech: { type: "rack", item: "Q_PAGE", need: 2 }, minion: "E03", startEnemies: [],
+    service: "使用者獲得一張共用常見卷軸。", taboo: null,
+    rollcall: "闔上書本", overdue: "本層書櫃休眠兩輪，不能翻找。",
+    quest: { id: "Q03", text: "累積揭露 3 間新房。", need: 3, pool: "P02" },
+    furniture: ["F02", "F02"]
+  },
+  RM04: {
+    owner: "借傘的小孩", danger: "I", friendly: true,
+    hint: "這間屋子的雨只下在傘裡。",
+    settle: "將濕傘放回架上（拾起房內濕傘，到歸位架互動）。",
+    mech: { type: "rack", item: "Q_UMBRELLA", need: 1 }, minion: "E01", startEnemies: [],
+    service: "指定同房玩家得 2 結界。", serviceTarget: true, taboo: null,
+    rollcall: "收起屋內的傘", overdue: "失去一次借傘機會（服務失效）。",
+    quest: { id: "Q04", text: "由兩名不同玩家走進這間房。", need: 2, pool: "P07" },
+    furniture: ["F01", "F08"]
+  },
+  RM05: {
+    owner: "替月亮修錶的人", danger: "II",
+    hint: "這裡的秒針每走一步就會回頭。",
+    settle: "撥動兩支指針（與兩個房主信物各互動一次），並清除房內敵人。",
+    mech: { type: "tokens", need: 2 }, minion: "E05", startEnemies: ["E05"],
+    service: "本輪每位玩家各得 1 次免費單張重抽。", taboo: null,
+    rollcall: "上緊發條", overdue: "錶停兩輪：本房服務暫停。",
+    quest: { id: "Q05", text: "承接後再安定兩間房。", need: 2, pool: "P07" },
+    furniture: ["F01", "F03"]
+  },
+  RM12: {
+    owner: "永遠空盤的侍者", danger: "III",
+    hint: "銀盤裡只剩下你剛才吃過的東西。",
+    settle: "歸還兩套餐具（拾起房內餐具，到歸位架互動），並清除房內敵人。",
+    mech: { type: "rack", item: "Q_CUTLERY", need: 2 }, minion: "E12", startEnemies: ["E12"],
+    service: "同房玩家各回 4 HP。",
+    taboo: { init: 3, text: "全隊每消耗一件普通道具，計數 -1。" },
+    rollcall: "交回空盤", overdue: "再進入時須交出一件消耗品，否則侍者襲擊。",
+    quest: { id: "Q12", text: "承接後累積消耗兩件道具。", need: 2, pool: "P04" },
+    furniture: ["F06", "F04", "F08"]
+  },
+  RM15: {
+    owner: "為死者點燈的人", danger: "IV",
+    hint: "每一個熄滅的名字都曾被你念過。",
+    settle: "點亮兩盞祭燈，並擊退守夜影。",
+    mech: { type: "lamps", need: 2 }, minion: "E15", startEnemies: ["E15"],
+    service: "使用者得 3 結界。",
+    taboo: { init: 5, text: "全隊每擊殺一名敵人，計數 -1。" },
+    rollcall: "重點祭燈", overdue: "再進房時召回兩個敵影。",
+    quest: { id: "Q15", text: "承接後再擊殺 3 名敵人。", need: 3, pool: "P04" },
+    furniture: ["F04", "F07", "F02"]
+  },
+  RM16: {
+    owner: "照不出來的客人", danger: "IV",
+    hint: "鏡中人比你早一秒轉身。",
+    settle: "把兩面鏡子調成背對（與兩個房主信物各互動一次），並清除房內敵人。",
+    mech: { type: "tokens", need: 2 }, minion: "E16", startEnemies: ["E16"],
+    service: "使用者獲得一張本職卷軸。",
+    taboo: { init: 3, text: "玩家本輪第 3 次施法是攻擊卷軸時，計數 -1。" },
+    rollcall: "遮住鏡面", overdue: "再進房時生成鏡客。",
+    quest: { id: "Q16", text: "兩次讓第三張卷軸命中敵人。", need: 2, pool: "P04" },
+    furniture: ["F05", "F07"]
   }
 };
 

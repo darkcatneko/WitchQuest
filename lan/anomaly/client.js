@@ -10,7 +10,7 @@
   let state = null, events = null, cmdCounter = 0;
   const ui = { selected: null, armed: null, tileSize: 18, mode: null };
   const COLORS = ["#6aa7e8", "#e8a06a", "#7fd18b", "#d78be0"];
-  const FGLYPH = { F01: "抽", F02: "書", F03: "武", F04: "箱", F05: "奇", F06: "藥", F07: "櫥", F08: "桌", F09: "燈", F11: "架", F15: "提" };
+  const FGLYPH = { F01: "抽", F02: "書", F03: "武", F04: "箱", F05: "奇", F06: "藥", F07: "櫥", F08: "桌", F09: "燈", F11: "架", F12: "信", F15: "提" };
 
   function say(text, error = false) {
     const m = $("message");
@@ -155,7 +155,7 @@
         <section>
           ${G.phase === "over" ? `<div class="banner ${G.result}">${G.result === "won" ? "勝利！" : "失敗"} ${esc(G.resultText ?? "")} ${state.lobby.host ? `<button id="reset">回到大廳</button>` : ""}</div>` : ""}
           <div id="mapWrap"><canvas id="map"></canvas></div>
-          <div class="legend">藍框：本輪可走到的格子 · 紅色：敵人預告會打到的格子（隨你們走位即時更新） · 橘圈：火球落點 · 黃點：地上物品 · 字：家具（燈＝機關、抽／書／武／箱／奇／藥＝可翻找、櫥／桌＝掩體）</div>
+          <div class="legend">藍框：本輪可走到的格子 · 紅色：敵人預告會打到的格子（隨你們走位即時更新） · 橘圈：火球落點 · 黃點：地上物品 · 字：家具（燈／信＝機關、架＝把物件放回、抽／書／武／箱／奇／藥＝可翻找、櫥／桌＝掩體）</div>
           <div class="panel"><h2>神祕值時間軸（點名前不公開候選房）</h2><div class="timeline">${G.timeline.map(t => `<span class="${t.done ? "done" : G.nextEvent && t.at === G.nextEvent.at && !t.done ? "next" : ""}">${t.at} ${esc(t.label)}</span>`).join("")}</div></div>
           <div class="panel"><h2>紀錄</h2><div id="log">${G.log.slice().reverse().map(l => `<div class="${l.kind}">[${l.round}] ${esc(l.text)}</div>`).join("")}</div></div>
         </section>
@@ -219,7 +219,7 @@
       else parts.push(roomSummary(room));
     } else if (G.tiles[t] === 2) parts.push("<b>門</b>");
     const f = G.furniture.find(f => f.tile === t && !f.destroyed);
-    if (f) parts.push(`<div><b>${esc(f.name)}</b> <span class="hint">「${esc(f.hint)}」 HP ${f.hp}/${f.maxHp}${f.kind === "container" ? (f.searched ? " · 已翻過" : "") : ""}${f.kind === "lamp" ? (f.lit ? " · 已完成" : " · 未完成") : ""}${f.lockBy != null ? " · 被 " + esc(G.players[f.lockBy].name) + " 使用中" : ""}</span></div>`);
+    if (f) parts.push(`<div><b>${esc(f.name)}</b> <span class="hint">「${esc(f.hint)}」 HP ${f.hp}/${f.maxHp}${f.kind === "container" ? (f.searched ? " · 已翻過" : "") : ""}${f.kind === "lamp" || f.kind === "token" ? (f.lit ? " · 已完成" : " · 未完成") : ""}${f.lockBy != null ? " · 被 " + esc(G.players[f.lockBy].name) + " 使用中" : ""}</span></div>`);
     const e = G.enemies.find(e => e.tile === t);
     if (e) parts.push(`<div><b style="color:var(--red)">${esc(e.name)}</b> HP ${e.hp}/${e.maxHp} · 物防 ${e.pdef} · 魔防 ${e.mdef}${e.sigils ? " · 符 " + e.sigils : ""}${e.weak ? " · 虛弱 " + e.weak : ""}${e.trial ? " · 考驗" : ""}<div class="hint">預告：${e.intent ? esc(e.intent.label) + (e.intent.target != null ? "（鎖定 " + esc(G.players[e.intent.target]?.name) + " 所在方向／格子）" : "") : "沒有攻擊預告"}</div></div>`);
     const p = G.players.find(p => p.tile === t);
@@ -231,7 +231,7 @@
     if (canAct && G.me.reach[t] != null) acts.push(`<button class="primary" data-move="${t}">移動到這裡（${G.me.reach[t]} 步）</button>`);
     if (canAct && f && dist(f.tile, M.tile) === 1) {
       if (f.kind === "container" && !f.searched) acts.push(`<button data-search="${f.id}" data-gen="${f.gen}">翻找（1 Cost，神祕值 +1）</button>`);
-      if ((f.kind === "lamp" && !f.lit) || f.kind === "rack") acts.push(`<button data-interact="${f.id}">${f.kind === "lamp" ? "操作燈具" : "放回物件"}（1 Cost）</button>`);
+      if (((f.kind === "lamp" || f.kind === "token") && !f.lit) || f.kind === "rack") acts.push(`<button data-interact="${f.id}">${f.kind === "lamp" ? "操作燈具" : f.kind === "token" ? "操作信物" : "放回物件"}（1 Cost）</button>`);
     }
     if (canAct && p && p.down && dist(p.tile, M.tile) === 1) acts.push(`<button data-rescue="${p.seat}">救起（2 Cost，回到 3 HP）</button>`);
     return `<h2>地圖檢視</h2>${parts.join("") || '<div class="hint">空地</div>'}${acts.length ? `<div class="actions">${acts.join("")}</div>` : ""}`;
@@ -294,7 +294,7 @@
     root.querySelectorAll("[data-rescue]").forEach(b => b.onclick = () => cmd("rescue", { player: +b.dataset.rescue }));
     root.querySelectorAll("[data-service]").forEach(b => b.onclick = () => {
       const room = roomAtTile(me().tile);
-      if (room.def === "RM17") { ui.armed = { kind: "service", target: "ally" }; say("點地圖上同房的一名玩家，讓他回滿 HP。"); render(); }
+      if (room.def === "RM17" || room.def === "RM04") { ui.armed = { kind: "service", target: "ally" }; say(room.def === "RM17" ? "點地圖上同房的一名玩家，讓對方回滿 HP。" : "點地圖上同房的一名玩家，讓對方得 2 結界。"); render(); }
       else cmd("service");
     });
     root.querySelectorAll("[data-quest]").forEach(b => b.onclick = () => cmd(b.dataset.quest === "accept" ? "quest-accept" : "quest-deliver"));
@@ -449,7 +449,7 @@
     for (const f of G.furniture) {
       if (f.destroyed) continue;
       const x = X(f.tile) * size, y = Y(f.tile) * size;
-      c.fillStyle = f.kind === "lamp" ? (f.lit ? "#c9a54a" : "#5b4a2a") : f.kind === "cover" ? "#4b4253" : f.kind === "rack" ? "#5c4a6e" : f.kind === "lantern" ? "#8a6a2a" : f.searched ? "#3b3540" : "#5a4630";
+      c.fillStyle = f.kind === "lamp" || f.kind === "token" ? (f.lit ? "#c9a54a" : "#5b4a2a") : f.kind === "cover" ? "#4b4253" : f.kind === "rack" ? "#5c4a6e" : f.kind === "lantern" ? "#8a6a2a" : f.searched ? "#3b3540" : "#5a4630";
       c.fillRect(x + 2, y + 2, size - 4, size - 4);
       c.fillStyle = f.searched ? "#8a8194" : "#f3e7d0";
       c.fillText(FGLYPH[f.type] ?? "?", x + size / 2, y + size / 2 + 1);

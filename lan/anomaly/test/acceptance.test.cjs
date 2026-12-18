@@ -285,7 +285,7 @@ test("QA23 禁忌：RM09 已揭露，他處累計 14 實傷 → 歸零預警，�
   T.reveal(rm09.id, 0);
   for (let k = 0; k < 7; k++) { g.players[k % 3].shield = 0; T.hurtPlayer(g.players[k % 3], 2, "phys", "test"); }
   assert.equal(rm09.taboo.value, 0);
-  assert.equal(rm09.awake, true);
+  assert.deepEqual(rm09.entrySpawn, ["E09", "E09"]);
   const before = g.enemies.filter(e => e.type === "E09").length;
   // 從門另一側走進 RM09
   const door = rm09.doors[0];
@@ -477,6 +477,81 @@ test("玄關旁是發育區：沒有敵人", () => {
       if (r.kind === "normal") assert.equal(g.enemies.filter(e => g.roomAt[e.tile] === r.id).length, 0);
     }
   }
+});
+
+test("十間異常房都會生成，且不在玄關隔壁", () => {
+  for (let seed = 1; seed <= 15; seed++) {
+    const { g } = setup(["witch", "miko"], {}, seed);
+    const defs = g.rooms.filter(r => r.kind === "anomaly").map(r => r.def).sort();
+    assert.equal(defs.length, 10);
+    assert.equal(new Set(defs).size, 10);
+    const start = g.rooms.find(r => r.kind === "start");
+    assert.ok(start.neighbors.every(id => g.rooms[id].kind !== "anomaly"));
+  }
+});
+
+test("RM05／RM16 信物機關：兩個信物都操作後安定", () => {
+  const { g, T, send } = setup();
+  const room = g.rooms.find(r => r.def === "RM05");
+  room.status = "revealed";
+  g.enemies = g.enemies.filter(e => g.roomAt[e.tile] !== room.id);
+  const tokens = g.furniture.filter(f => f.room === room.id && f.type === "F12");
+  assert.equal(tokens.length, 2);
+  for (const [k, f] of tokens.entries()) {
+    const spot = T.freeTiles(room).find(i => Math.abs(T.X(i) - T.X(f.tile)) + Math.abs(T.Y(i) - T.Y(f.tile)) === 1);
+    g.players[k].tile = spot;
+    assert.equal(send(k, "interact", { furniture: f.id }).ok, true);
+  }
+  assert.equal(room.status, "settled");
+});
+
+test("RM15 禁忌：每擊殺一敵 -1，歸零後再進房召回敵影", () => {
+  const { g, T, send, enemy, place, at, hand } = setup();
+  const rm15 = g.rooms.find(r => r.def === "RM15");
+  T.reveal(rm15.id, 0);
+  place(0, 0, 3);
+  for (let k = 0; k < 5; k++) {
+    const e = enemy("E01", 2, 3, { hp: 1, maxHp: 1 });
+    hand(0, ["C-01", "C-02", "C-02"]);
+    send(0, "cast", { slot: 0, tile: at(2, 3) });
+    assert.equal(g.enemies.includes(e), false);
+  }
+  assert.equal(rm15.taboo.value, 0);
+  assert.deepEqual(rm15.entrySpawn, ["SHADE", "SHADE"]);
+});
+
+test("RM12 禁忌：消耗道具 -1；歸零後再進房要交出消耗品", () => {
+  const { g, T, send } = setup();
+  const rm12 = g.rooms.find(r => r.def === "RM12");
+  T.reveal(rm12.id, 0);
+  const p = g.players[0];
+  p.bag.push({ uid: 99901, kind: "item", id: "IT04" }, { uid: 99902, kind: "item", id: "IT04" }, { uid: 99903, kind: "item", id: "IT04" });
+  for (const uid of [99901, 99902, 99903]) assert.equal(send(0, "item", { uid }).ok, true);
+  assert.equal(rm12.taboo.zero, true);
+  assert.equal(rm12.toll, true);
+  const door = rm12.doors[0];
+  const outside = g.roomAt[door.a] === rm12.id ? door.b : door.a, inner = outside === door.a ? door.b : door.a;
+  g.rooms[g.roomAt[outside]].status = "revealed";
+  g.furniture = g.furniture.filter(f => f.tile !== outside && f.tile !== inner);
+  g.enemies = g.enemies.filter(e => e.tile !== outside && e.tile !== inner);
+  p.tile = outside;
+  const items = p.bag.filter(b => b.kind === "item").length;
+  assert.equal(send(0, "move", { tile: inner }).ok, true);
+  assert.equal(p.bag.filter(b => b.kind === "item").length, items - 1);
+  assert.equal(rm12.taboo.value, 3);
+});
+
+test("RM16 禁忌：本輪第 3 次施法是攻擊時 -1", () => {
+  const { g, T, send, place, enemy, at, hand } = setup();
+  const rm16 = g.rooms.find(r => r.def === "RM16");
+  T.reveal(rm16.id, 0);
+  place(0, 0, 3);
+  enemy("E01", 4, 3, { hp: 50, maxHp: 50 });
+  hand(0, ["C-02", "C-02", "C-01"]);
+  send(0, "cast", { slot: 0 }); send(0, "cast", { slot: 1 });
+  assert.equal(rm16.taboo.value, 3);
+  send(0, "cast", { slot: 2, tile: at(4, 3) });
+  assert.equal(rm16.taboo.value, 2);
 });
 
 test("壓力測試：隨機機器人 2～4 人跑完整局不出錯", () => {

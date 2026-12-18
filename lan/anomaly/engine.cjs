@@ -149,7 +149,9 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     for (const def of anomalyIds) {
       const pickId = others.find(id => !used.includes(id) && !g.rooms[id].neighbors.includes(start) &&
         used.every(u => Math.abs(g.rooms[u].rx - g.rooms[id].rx) + Math.abs(g.rooms[u].ry - g.rooms[id].ry) > 1)) ??
+        others.find(id => !used.includes(id) && !g.rooms[id].neighbors.includes(start)) ??
         others.find(id => !used.includes(id));
+      if (pickId === undefined) break;
       used.push(pickId);
       const room = g.rooms[pickId], A = D.ANOMALY_ROOMS[def];
       Object.assign(room, { kind: "anomaly", def, name: A.owner, hint: A.hint, danger: A.danger });
@@ -213,6 +215,7 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     if (room.kind === "anomaly") {
       const A = D.ANOMALY_ROOMS[room.def];
       if (A.mech.type === "lamps") for (let k = 0; k < A.mech.need; k++) placeFurniture(room, "F09");
+      if (A.mech.type === "tokens") for (let k = 0; k < A.mech.need; k++) placeFurniture(room, "F12");
       if (A.mech.type === "rack") {
         placeFurniture(room, "F11");
         for (let k = 0; k < A.mech.need; k++) addGround(random.pick(freeTiles(room, doorInner(room))), A.mech.item);
@@ -308,6 +311,10 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
   function killEnemy(e, by) {
     g.enemies = g.enemies.filter(x => x !== e);
     log((by ? by.name + " " : "") + "擊倒了" + e.name + "。", "combat");
+    if (e.type !== "BOSS") {
+      for (const room of g.rooms) if (room.def === "RM15" && room.taboo && room.status !== "unknown") tabooDown(room, 1);
+      questProgress("Q15", 1);
+    }
     if (e.type === "BOSS") {
       g.boss.dead = true;
       g.timeline.forEach(t => { t.done = true; });
@@ -404,7 +411,13 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
   }
   function tabooConsequence(room) {
     if (room.def === "RM01") room.mealLost = true;
-    if (room.def === "RM09") room.awake = true;
+    if (room.def === "RM09") room.entrySpawn = ["E09", "E09"];
+    if (room.def === "RM03") g.shelvesAsleep = g.round + 2;
+    if (room.def === "RM04") room.mealLost = true;
+    if (room.def === "RM05") room.clockStop = g.round + 2;
+    if (room.def === "RM12") room.toll = true;
+    if (room.def === "RM15") room.entrySpawn = ["SHADE", "SHADE"];
+    if (room.def === "RM16") room.entrySpawn = ["E16"];
     if (room.def === "RM11") {
       const near = room.neighbors.map(id => g.rooms[id]).filter(r => r.status !== "unknown" && r.kind !== "boss");
       const target = near.length ? random.pick(near) : room;
@@ -426,6 +439,7 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     if (room.status !== "revealed" || !room.mech) return;
     if (room.mech.done < room.mech.need || enemiesIn(room).some(e => !e.trial)) return;
     room.status = "settled";
+    if (room.def !== "RM05") questProgress("Q05", 1);
     log("「" + room.name + "」安定了。房內可以自由移動。", "event");
     addMystery(2, "安定");
     if (room.kind === "anomaly") {
@@ -446,14 +460,32 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
   }
   function onEnterRoom(p, from, to) {
     if (!to || from === to) return;
-    if (to.def === "RM09" && to.awake) {
-      to.awake = false;
-      const beds = g.furniture.filter(f => f.room === to.id && f.type === "F09");
-      for (const bed of beds) {
-        const spot = neighbors4(bed.tile).find(i => g.roomAt[i] === to.id && !furnAt(i) && !enemyAt(i) && !playerAt(i)) ?? random.pick(freeTiles(to));
-        spawnEnemy("E09", spot, { leash: to.id, tabooOf: to.id });
+    if (to.entrySpawn?.length) {
+      const types = to.entrySpawn;
+      to.entrySpawn = [];
+      const anchors = g.furniture.filter(f => f.room === to.id && (f.type === "F09" || f.type === "F12"));
+      types.forEach((type, k) => {
+        const anchor = anchors[k % Math.max(1, anchors.length)];
+        const spot = (anchor && neighbors4(anchor.tile).find(i => g.roomAt[i] === to.id && !furnAt(i) && !enemyAt(i) && !playerAt(i))) ?? random.pick(freeTiles(to));
+        spawnEnemy(type, spot, { leash: to.id, tabooOf: to.id });
+      });
+      log("「" + to.name + "」裡出現了" + types.map(t => D.ENEMIES[t].name).join("、") + "。", "taboo");
+    }
+    if (to.toll) {
+      to.toll = false;
+      const k = p.bag.findIndex(b => b.kind === "item" && !D.ITEMS[b.id].quest);
+      if (k >= 0) {
+        const [paid] = p.bag.splice(k, 1);
+        log(p.name + " 交出「" + D.ITEMS[paid.id].name + "」，侍者收下了。", "taboo");
+        if (to.taboo) { to.taboo.value = to.taboo.init; to.taboo.zero = false; }
+      } else {
+        spawnEnemy("E12", random.pick(freeTiles(to)), { leash: to.id, tabooOf: to.id });
+        log(p.name + " 身上沒有消耗品，空盤侍者襲擊了！", "taboo");
       }
-      log("兩張病床上的病人醒來了。", "taboo");
+    }
+    if (to.def === "RM04") {
+      const q = g.quests.find(q => q.id === "Q04" && q.accepted && !q.delivered);
+      if (q) { q.visitors = [...new Set([...(q.visitors ?? []), p.seat])]; q.progress = Math.min(q.need, q.visitors.length); }
     }
     if (hasRelic(p, "RL01") && !p.floorFlags.RL01 && to.status !== "settled" && (to.kind === "anomaly" || enemiesIn(to).length)) {
       p.floorFlags.RL01 = true; addShield(p, 3); log(p.name + " 的護門扣給了 3 盾。");
@@ -710,6 +742,10 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     }
     h.used = true;
     p.seq = seq;
+    if (seq === 3 && C.attack) {
+      for (const room of g.rooms) if (room.def === "RM16" && room.taboo && room.status !== "unknown") tabooDown(room, 1);
+      if (rec.dmg > 0 && (rec.target?.kind === "enemy" || rec.target?.enemy)) questProgress("Q16", 1);
+    }
     g.castCounter++;
     p.lastCastAt = g.castCounter;
     g.lastCaster = p.seat;
@@ -819,6 +855,9 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     p.cost -= T.cost;
     p.bag.splice(p.bag.findIndex(b => b.uid === args.uid), 1);
     questProgress("Q01", 1);
+    questProgress("Q12", 1);
+    p.lastItemAt = ++g.castCounter;
+    for (const room of g.rooms) if (room.def === "RM12" && room.taboo && room.status !== "unknown") tabooDown(room, 1);
     log(p.name + " 使用「" + T.name + "」。");
   }
 
@@ -837,6 +876,7 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     if (F.kind !== "container") fail("這件家具不能翻找。");
     if (f.destroyed) fail("家具已被破壞。");
     if (f.searched) fail("已經翻過了。");
+    if (f.type === "F02" && g.shelvesAsleep > g.round) fail("書櫃正在休眠（第 " + g.shelvesAsleep + " 輪後恢復）。");
     if (f.lockBy != null && f.lockBy !== p.seat) fail("被 " + g.players[f.lockBy].name + " 使用中。");
     if (!prepaid && p.cost < 1) fail("Cost 不足。");
     if (!prepaid) p.cost -= 1;
@@ -858,13 +898,14 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     return loot;
   }
   function lightLamp(p, f) {
-    if (f.type !== "F09") fail("這不是燈具。");
+    if (f.type !== "F09" && f.type !== "F12") fail("這不是機關。");
     if (f.lit) fail("這盞燈已經完成了。");
     const room = g.rooms[f.room];
     if (room.status === "unknown") fail("房間尚未揭露。");
     f.lit = true;
-    room.mech.done = g.furniture.filter(x => x.room === room.id && x.type === "F09" && x.lit).length;
-    log(p.name + (room.def === "RM17" ? " 熄掉了一盞無影燈。" : " 點亮了燈。") + "（" + room.mech.done + "/" + room.mech.need + "）");
+    room.mech.done = g.furniture.filter(x => x.room === room.id && x.type === f.type && x.lit).length;
+    const verb = { RM17: " 熄掉了一盞無影燈。", RM05: " 撥動了一支指針。", RM16: " 把一面鏡子轉成背對。" }[room.def] ?? " 點亮了燈。";
+    log(p.name + verb + "（" + room.mech.done + "/" + room.mech.need + "）");
     if (hasRelic(p, "RL12") && !(p.floorFlags.RL12 ??= []).includes(room.id)) { p.floorFlags.RL12.push(room.id); p.ward = Math.min(6, p.ward + 1); }
     checkSettle(room);
   }
@@ -872,7 +913,7 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     if (dist(p.tile, f.tile) > 1) fail("需要站在相鄰格。");
     if (f.destroyed) fail("機關已損毀，等它重生。");
     const room = g.rooms[f.room];
-    if (f.type === "F09") {
+    if (f.type === "F09" || f.type === "F12") {
       if (p.cost < 1) fail("Cost 不足。");
       lightLamp(p, f);
       p.cost -= 1;
@@ -900,6 +941,7 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
     if (room.status !== "settled") fail("房間安定後才開放服務。");
     if (room.serviceUsed) fail("這間房的服務已用過。");
     if (room.mealLost) fail("服務已失效。");
+    if (room.clockStop > g.round) fail("錶停了，服務在第 " + room.clockStop + " 輪後恢復。");
     if (g.mutations.EV03 > 0) fail("異變「歇業時間」中，服務暫停。");
     if (enemiesIn(room).length) fail("房內還有敵人。");
     if (p.cost < 1) fail("Cost 不足。");
@@ -912,6 +954,17 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
         break;
       }
       case "RM11": giveLoot(p, { kind: "item", id: "IT28" }); break;
+      case "RM03": giveLoot(p, { kind: "scroll", id: random.pick(D.LOOT_SCROLLS.常見) }); break;
+      case "RM04": {
+        const q = g.players.find(q => q.seat === args.player && active(q) && g.roomAt[q.tile] === room.id) ?? p;
+        q.ward = Math.min(6, q.ward + 2);
+        log(q.name + " 借到了傘，得 2 結界。");
+        break;
+      }
+      case "RM05": for (const q of g.players.filter(active)) q.freeReroll = true; log("全隊本輪各得 1 次免費單張重抽。"); break;
+      case "RM12": for (const q of inRoom) heal(q, 4, p, "侍者的晚餐"); break;
+      case "RM15": p.ward = Math.min(6, p.ward + 3); log(p.name + " 得 3 結界。"); break;
+      case "RM16": giveLoot(p, { kind: "scroll", id: random.pick(D.CLASS_SCROLLS[p.cls]) }); break;
       case "RM17": {
         const q = g.players.find(q => q.seat === args.player && active(q) && g.roomAt[q.tile] === room.id) ?? p;
         heal(q, q.maxHp, p, "手術完成");
@@ -1000,6 +1053,10 @@ function createGame({ seed = Date.now(), players, rules = {} }) {
       case "loneliest": {
         const friends = p => g.players.filter(q => q !== p && active(q) && dist(q.tile, p.tile) <= 2).length;
         return [...list].sort((a, b) => friends(a) - friends(b) || near(a, b))[0];
+      }
+      case "lastItem": {
+        const user = list.filter(p => p.lastItemAt).sort((a, b) => b.lastItemAt - a.lastItemAt)[0];
+        return user ?? [...list].sort(near)[0];
       }
       case "lastCaster": {
         const caster = list.filter(p => p.lastCastAt).sort((a, b) => b.lastCastAt - a.lastCastAt)[0];
