@@ -1,0 +1,1153 @@
+<!DOCTYPE html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>魔女考驗 · Tactic V1</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#11141e;--gold:#efd095;--mute:#aba9bc;--edge:#3c3b50;--jade:#7bdaca;--alert:#fa8d86;--ink:#201b22}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#35304a 0%,transparent 65%),radial-gradient(ellipse at 96% 85%,#1d2836,transparent 64%),#0d1019;color:#f4efe9;font:15px/1.55 "Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+body:before{position:fixed;content:'';inset:0;pointer-events:none;opacity:.27;background-image:radial-gradient(#a99687 .7px,transparent .9px),radial-gradient(#6f5d72 .7px,transparent .95px);background-position:0 0,5px 9px;background-size:67px 79px,111px 119px}
+#app{max-width:1290px;padding:0 24px 28px;margin:auto;position:relative}
+button,input,select{font:inherit;border-radius:8px;padding:8px 13px;background:#282937;color:#f7eee2;border:1px solid #48485c;cursor:pointer;transition:border-color .15s,background .15s}
+button:enabled:hover,button:focus-visible,.on{border-color:var(--gold);background:#423a3a}
+button:disabled{opacity:.46;cursor:default}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+b{color:var(--gold)}strong{color:var(--jade)}small,.muted{color:var(--mute);font-size:13px}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:"Noto Serif CJK TC","Songti TC",serif;letter-spacing:1.1px}h1{font-size:clamp(26px,3.4vw,42px);line-height:1.45}h2{font-size:22px}h3{font-size:17px}
+.flex,.spread,.brand,header,nav{display:flex;align-items:center;gap:10px}.spread,header{justify-content:space-between}
+.wrap{flex-wrap:wrap}.stack{display:grid;gap:10px;align-content:start;min-width:0}.stack>*{min-width:0}
+header{height:75px;border-bottom:1px solid #75614b88;margin-bottom:18px}.brand{font-size:22px;font-weight:700;color:var(--gold);white-space:nowrap}
+.brand>svg{padding:5px;border:1px solid #a88154;border-radius:50%;background:#443438}
+.en{font:11px/1.6 Georgia,serif;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+nav button{padding:6px 11px;font-size:14px}
+.bar{display:flex;gap:6px;align-items:center}
+.bar i{width:12px;height:5px;border-radius:1px;background:#474451}.bar i.done{background:#aa895d}.bar i.now{background:#ffdb91;box-shadow:0 0 8px #ffc970}.bar i:last-child{transform:rotate(45deg);width:8px;height:8px;margin-left:4px}
+.primary{background:linear-gradient(120deg,#f8db9f,#e2af73);color:var(--ink);border-color:#ffdb9f;font-weight:700}
+.primary:enabled:hover{background:#ffdfa7;color:var(--ink)}.full{width:100%}
+.intro{text-align:center;margin:clamp(20px,6vh,70px) auto 28px}.intro p{color:#c9c1ce;margin-top:6px}.intro .en{margin-bottom:10px}
+.entries{max-width:1000px;display:grid;gap:20px;grid-template-columns:repeat(3,1fr);margin:0 auto}
+.entry{padding:21px 12px 25px;display:grid;justify-items:center;align-content:start;gap:10px;border:1px solid #76604f88;border-radius:100px 100px 12px 12px;background:radial-gradient(ellipse at 50% 47%,var(--tint),transparent 65%),linear-gradient(#262537,#191b29);box-shadow:inset 0 0 0 5px #171925,inset 0 0 0 6px #6f606344;transition:transform .2s}
+.entry:enabled:hover{transform:translateY(-5px);background:radial-gradient(ellipse at 50% 47%,var(--tint),transparent 76%),#282437}
+.entry>svg{width:min(25vw,27vh,230px);height:auto;filter:drop-shadow(0 6px 12px #07090c66)}
+.entry h3{font-size:17px;letter-spacing:.5px;font-weight:500;min-height:56px;display:grid;align-content:center}
+.foot{text-align:center;margin:24px auto;color:#aaa9bd;font-size:13px}
+.panel{border:1px solid var(--edge);background:linear-gradient(120deg,#252534ed,#1b1e2af7);border-radius:12px;padding:14px}
+.center{max-width:990px;margin:0 auto}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.actor{justify-content:flex-start;text-align:left;gap:8px;padding:8px;width:100%}.actor.sel{border-color:var(--jade);background:#204042}.actor>span{flex:1}.actor svg{width:37px;max-width:25%}
+meter{width:100%;height:9px;display:block;margin:4px auto 0;background:#131521;border:0;border-radius:4px}meter::-webkit-meter-bar{background:#131521;border:0}meter::-webkit-meter-optimum-value{background:#73dac4}meter.foe::-webkit-meter-optimum-value{background:#d16b6e}
+.tag{color:var(--jade);font-size:12px}.bad{color:var(--alert)}
+.team{display:flex;gap:10px;margin:15px 0;flex-wrap:wrap}.team button{width:auto;flex:1;min-width:180px}
+.grid3{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.spell{display:flex;gap:6px;align-items:flex-start;justify-content:flex-start;flex-direction:column;text-align:left;position:relative;padding:10px;font-size:14px;overflow-wrap:anywhere}
+.spell svg{color:var(--gold)}.spell small{font-size:12px;line-height:1.55}.spell .flex{gap:5px;flex-wrap:wrap}
+.slots{margin:8px 0}.slots button{min-height:65px;text-align:left;display:grid;justify-items:start}.chip{font-size:13px;padding:6px 9px}.chip.on{color:var(--gold)}
+.gold{color:var(--gold)}
+.arena{display:grid;grid-template-columns:minmax(216px,.95fr) minmax(390px,1.65fr) minmax(280px,1.26fr);align-items:start;gap:14px;margin-top:12px}
+.arena .panel{padding:12px}.arena h3{color:var(--gold)}
+.board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);border:4px ridge #9d7e5f;border-radius:4px;box-shadow:0 0 0 4px #131521,0 0 0 5px #796050,0 10px 26px #09091277;margin:6px auto;aspect-ratio:1;width:min(100%,63vh)}
+.tile{position:relative;min-width:0;min-height:0;aspect-ratio:1;display:block;padding:0;background:linear-gradient(#4e4250,#433944);border-radius:0;border:1px solid #231e2c66;box-shadow:inset 0 1px #f0d8b214}
+.tile.alt{background:linear-gradient(#42394a,#363443)}.tile.danger{background:repeating-linear-gradient(135deg,#743845 0 4px,#66313d 4px 9px)}
+.tile.chosen{background:#1a625e;box-shadow:inset 0 0 0 2px var(--jade)}
+.tile.aim{box-shadow:inset 0 0 0 2px #ffd077;background-color:#77613e}
+.tile svg{width:91%;position:absolute;top:4%;left:4%;filter:drop-shadow(1px 2px 2px #1119)}
+.pin,.hit{font:700 11px/1.25 system-ui;position:absolute;bottom:0;right:0;background:#141421eb;border-radius:3px;padding:0 3px;color:var(--jade)}
+.hit{top:0;bottom:auto;left:0;right:auto;color:#ffb3a8;background:#651824}
+.tabs button,.mini{padding:5px 9px;font-size:13px}
+.legend{font-size:12px;text-align:center;color:#c0bacb}.caption{min-height:24px;font-size:14px;color:var(--gold);text-align:center}
+.timeline{display:grid;gap:4px;align-items:stretch}.time{display:grid;place-items:center;min-height:37px;background:#151622;border-radius:5px;color:#c4bfd0;font-size:12px;text-align:center;line-height:1.35}
+.time.busy{background:#29423f;color:#9ce5cc}.time.miss{color:#ffb5aa;background:#642e3b}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(170px,.8fr);gap:10px;margin-top:12px}
+.hand .spell{flex:1;display:grid;align-content:start;width:100%;min-height:98px}.hand .slot{display:flex;flex-direction:column;min-width:0}.slot .flex{gap:5px}.slot .mini{flex:1}.slot>.flex{margin-top:4px}.hand .spell.on{border-color:#ffdb91;box-shadow:inset 0 0 0 1px #dfa657}
+.dialog,dialog{max-width:min(580px,94vw);background:#202231;color:#f8ede1;border:1px solid #756454;padding:20px;border-radius:14px;line-height:1.7;max-height:90vh}dialog::backdrop{background:#090a13cd;backdrop-filter:blur(6px)}dialog{width:540px}dialog h2{margin-bottom:10px}
+#toast:not(:empty){position:fixed;z-index:4;bottom:10%;left:50%;transform:translateX(-50%);padding:10px 18px;border:1px solid #dfaa73;border-radius:9px;background:#462b35;box-shadow:0 6px 24px #15132188}
+@media(max-height:810px) and (min-width:961px){header{height:55px;margin-bottom:9px}.arena{margin-top:6px}.board{width:min(100%,55vh)}.stack{gap:6px}.arena .panel{padding:9px}.actor{padding:5px}.hand .spell{min-height:82px}.hand{margin-top:6px}.spell{gap:3px;padding:7px}}
+@media(max-width:1060px){#app{padding:0 12px 20px}.arena{gap:9px;grid-template-columns:210px 1fr 255px}.bar{display:none}.hand{gap:6px}}
+@media(max-width:920px){.arena{display:contents}.encounter{display:flex;flex-direction:column;gap:10px}.arena>section{order:0}.arena>aside{order:2}.arena>aside:first-child{order:3}.hand{order:1;grid-template-columns:repeat(3,1fr)}.hand>.stack{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center}.hand>.stack>*{flex:1}.board{max-width:480px}.captain{display:none}.split{grid-template-columns:1fr}.entry{border-radius:60px 60px 10px 10px}.entry h3{font-size:14px}.entries{gap:8px}}
+@media(max-width:630px){body{font-size:14px}.brand{font-size:17px;gap:6px}.brand>svg{width:30px;height:30px}.brand .en{font-size:9px;letter-spacing:1px}header{height:60px;gap:4px;margin-bottom:12px}nav{gap:4px}nav button{font-size:13px;padding:6px}.entries{grid-template-columns:1fr}.entry{grid-template-columns:80px 1fr;gap:2px 12px;padding:12px;min-height:144px;border-radius:12px}.entry>svg{width:76px;grid-row:1/4;grid-column:1}.entry h3{min-height:0;font-size:16px}.intro{margin:16px 0}.intro .en{margin-bottom:0}.spell{padding:6px;font-size:13px}.spell .flex{gap:3px}.hand .mini{padding:5px;font-size:12px}.hand .spell small{font-size:11px}.hand .spell svg{display:none}.team button{min-width:140px}.spread{flex-wrap:wrap;gap:5px}.en{letter-spacing:2px}.bar{display:none}h2{font-size:19px}.hand>.stack>*{flex:auto}.hand>.stack .primary{flex-basis:100%}.slot .flex{gap:3px}.panel{padding:10px}.foot{margin-top:14px}.grid3{gap:5px}button{padding:7px 9px}.tabs button{padding:6px 12px}}
+</style>
+<body><div id="ill"></div><div id="app"></div><dialog id="dialog"></dialog><div id="toast" role="status"></div>
+<script>"use strict";const LAN=false;
+// Original miniature illustrations. Reused with SVG symbols on the grid and in the party list.
+const glyph={
+ moon:'M18 17A9 9 0 0 1 8 4a9 9 0 1 0 10 13ZM16 2v8m-4-4h8m-1 4v6m-3-3h6',
+ map:'M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2ZM8 3v15M16 6v15',
+ book:'M12 6Q6 2 2 5v14q6-2 10 1 4-3 10-1V5q-4-3-10 1v14',
+ heart:'M12 21 3 12C-2 4 8 0 12 7 16 0 26 4 21 12Z',
+ star:'M12 1l2.5 8.5L23 12l-8.5 2.5L12 23l-2.5-8.5L1 12l8.5-2.5ZM4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ shield:'M12 2 3 6l1 8q2 5 8 8 6-3 8-8l1-8ZM12 6v11m-5-7h10',
+ burst:'M2 2l8 6 2-6 2 6 8-6-6 9 6 1-6 2 5 8-8-5-2 5-2-6-7 5 5-8-5-1 6-2Z',
+ flame:'M10 2c-1 6-6 8-6 13a8 8 0 0 0 16 0c0-4-1-5-2-7l-3 4Q16 6 10 2ZM12 13q-6 8 0 9 6-1 0-9Z',
+ arrow:'M3 21 21 3M10 6l11-3-3 11M7 11l-4 4v6h6l4-4',
+ swirl:'M14 12a2 2 0 1 1-4 0 4 4 0 0 1 8 0 6 6 0 0 1-12 0 8 8 0 0 1 16 0 10 10 0 0 1-20 0',
+ heal:'M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z',
+ seal:'M6 2h12v20H6ZM12 5v14m-4-8 4-3 4 3-4 4Z',
+ step:'M3 7l6-4 4 7-5 3ZM9 16l5-3 2 4-5 3Zm7-12 4 2-1 5-4-1Z',
+ rotate:'M21 4v6h-6M3 20v-6h6M21 10A9 9 0 0 0 4 8m-1 6a9 9 0 0 0 17 2',
+ bag:'M8 7 5 2h14l-3 5q13 14-4 15Q-5 21 8 7Zm0 0h8m-4 4v7m-3-4h6',
+ bell:'M3 18h18l-2-3v-5a7 7 0 0 0-14 0v5ZM9 20q3 4 6 0M12 1v2',
+ eye:'M1 12Q12-4 23 12 12 28 1 12ZM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+ next:'M3 12h17m-6-7 7 7-7 7',
+ close:'M5 5l14 14M5 19 19 5',
+ door:'M4 21V3h16v18M8 21V7l8-2v17ZM13 13h1'
+}
+const icon=(k,w=19)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyph[k]+'"/></svg>'
+const art=(k,style='')=>'<svg class="sprite '+style+'" viewBox="0 0 64 64" aria-hidden="true"><use href="#art-'+k+'"/></svg>'
+function artwork(){
+ const shapes={}
+ const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>'
+ const path=(d,c,b='none',w=2)=>'<path d="'+d+'" fill="'+c+'" stroke="'+b+'" stroke-width="'+w+'" stroke-linejoin="round"/>'
+ const orb=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+ const wood='#392638',trim='#b27251',gold='#ffdc8c',ink='#181423',red='#9f404a'
+ const plank=(x,y,w,h)=>rect(x,y,w,h,wood,2)+rect(x+2,y,w-4,h-3,'#744237')+rect(x,y,w,2,trim)
+ const candle=(x,y)=>orb(x,y,19,'url(#goldglow)')+rect(x-4,y+10,9,3,gold)+rect(x-2,y,5,11,'#f4c784')+path('M'+x+' '+y+'q-5-3 1-10q6 10-1 10','#fff7ae')
+ const books=(x,y,n)=>Array.from({length:n},(_,i)=>rect(x+i*5,y+(i%3),4,11-i%3,['#9d5051','#b17a4b','#427576','#69547a','#c3955d'][i%5])+rect(x+i*5,y+6,4,1,gold)).join('')
+ shapes.shelf=plank(9,8,46,51)+rect(14,11,36,43,ink)+[12,27,42].map(y=>books(15,y,7)+plank(10,y+11,44,4)).join('')+plank(6,5,52,6)+plank(6,54,52,6)
+ shapes.table=plank(10,37,7,20)+plank(47,37,7,20)+plank(4,22,56,24)+rect(6,24,52,17,'#995942')+rect(24,23,16,24,red)+rect(26,23,2,22,gold)+candle(37,18)
+ shapes.desk=plank(8,26,48,30)+rect(12,35,40,14,ink)+plank(13,36,38,13)+rect(29,39,6,3,gold)+plank(4,17,56,18)+rect(20,18,22,12,'#eac998')+rect(30,18,2,12,trim)+candle(48,12)
+ shapes.chair=plank(17,36,6,23)+plank(42,36,6,23)+plank(16,12,32,32)+rect(21,15,22,24,red,4)+plank(12,36,40,12)+rect(14,36,36,7,'#c45e52')+orb(18,10,3,gold)+orb(46,10,3,gold)
+ shapes.books=plank(13,44,37,10)+rect(15,45,34,5,'#dfb781')+rect(17,35,36,9,'#437776')+rect(19,36,32,5,'#e4d79b')+rect(10,26,38,9,red)+rect(12,27,34,5,'#dab58b')+candle(22,15)
+ shapes.chest=orb(32,28,31,'url(#goldglow)')+path('M7 53V26Q7 14 20 14H44Q57 14 57 26V53Z','#954128',ink,4)+rect(9,20,46,6,'#d47136')+rect(8,32,48,19,'#753328')+rect(9,31,46,3,gold)+rect(13,16,5,37,'#dfa349')+rect(46,16,5,37,'#dfa349')+rect(9,49,46,4,'#d89346')+rect(26,29,12,11,gold,2)+rect(30,32,4,6,wood)
+ shapes.box=plank(11,19,42,37)+rect(16,23,31,27,wood)+path('M17 24l30 26m-30 0 30-26','none',trim,5)+plank(9,16,46,6)+plank(9,50,46,6)
+ shapes.plant=path('M19 40h26l-4 18H23Z','#a85e49',ink)+plank(15,36,34,7)+[[-58,'#3e795e'],[60,'#428765'],[-32,'#66ae79'],[29,'#78ae6d'],[0,'#396d5d']].map(([k,c])=>'<g transform="rotate('+k+' 32 37)">'+path('M32 40Q15 22 33 5Q45 19 32 40',c,ink,1)+path('M32 39V16','none','#a4c080',1)+'</g>').join('')
+ shapes.candle=candle(32,25)
+ for(let j=0;j<4;j++){
+  const c=['#65e0d2','#ffb96a','#d5a0ff','#8bbfff'][j],robe=['#215c69','#894330','#744393','#375599'][j]
+  const hat=[path('M4 28L16 20L23 6L42 1L37 8L46 20L56 27L38 31Z',robe,ink)+path('M17 18L42 16L45 21H15Z',gold)+orb(28,19,3,'#65e0d2'),path('M12 28L11 12L21 18L32 6L43 17L50 11L47 28Z',robe,ink)+rect(15,21,31,4,gold)+orb(30,17,4,c),path('M12 27L4 7L19 12L29 7L41 12L55 6L48 29Z',robe,ink)+path('M28 12l5 6-5 6-5-6Z',gold),path('M9 28Q12 4 29 5Q47 4 51 28Z',robe,ink)+orb(30,15,6,gold)+orb(33,13,5,robe)][j]
+  shapes['hero'+j]=rect(18,52,9,9,ink)+rect(34,52,9,9,ink)+path('M11 55L19 34H41L50 55L33 59L24 56Z',robe,ink,3)+path('M13 51L25 42L30 56L35 42L47 51','none',c,3)+orb(30,29,19,ink)+rect(16,23,28,16,'#302139',6)+rect(22,28,4,6,c,1)+rect(34,28,4,6,c,1)+hat+path('M20 40l10 7 10-7','none',gold)+orb(30,46,3,c)+path('M49 56l6-30','none','#f4c681',3)+orb(54,25,11,'url(#goldglow)')+path('M55 16l5 8-6 8-4-8Z',c,ink,1)
+ }
+ shapes.enemy=path('M8 58L13 38L8 9L25 18L38 16L54 6L49 32L56 57L43 51L37 59L23 52Z','#782e4b',ink,3)+path('M14 13L21 20L13 26ZM50 13L42 21L48 23Z','#fa947c')+rect(16,25,30,15,ink,6)+path('M19 27l9 4-1 4-7-2ZM43 27l-9 4 1 4 7-2Z','#ff745d')+path('M24 43L30 49L38 42','none','#e0a563')
+ shapes.boss=shapes.enemy+path('M15 23L9 4L24 13L32 0L40 13L55 4L48 23Z','#eeac51',ink)+orb(32,15,4,red)
+ shapes.door=path('M7 60V28A25 25 0 0 1 57 28V60Z','#654337',ink,3)+path('M12 59V29A20 20 0 0 1 52 29V59Z','#382638','#ebb766',3)+path('M17 59V30A15 15 0 0 1 47 30V59Z','#71412e','#a0643a')+rect(31,15,2,44,gold)+rect(17,34,30,3,wood)+rect(17,51,30,3,wood)+orb(32,35,14,'url(#goldglow)')+orb(32,35,4,gold)+rect(4,56,56,5,trim)
+ return '<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="goldglow"><stop stop-color="#ffc553" stop-opacity=".84"/><stop offset="1" stop-color="#ffa433" stop-opacity="0"/></radialGradient>'+Object.entries(shapes).map(([k,v])=>'<symbol id="art-'+k+'" viewBox="0 0 64 64">'+v+'</symbol>').join('')+'</defs></svg>'
+}
+
+// All numbers in this file are V1 playtest parameters.
+const roles=['魔女','術士','巫女','星術師']
+const cards=[]
+function spell(name,time,type,range,power,note='',icon='star'){
+ cards.push({name,time,type,range,power,note,icon})
+}
+spell('魔力放出',1,'線',5,4)
+spell('護盾術',1,'盾',1,3,'自己或相鄰隊友','shield')
+spell('高速閃避',1,'移',3,0,'可穿越敵人，不能穿牆','step')
+spell('火球術',3,'爆',5,12,'鄰格 5 傷','flame')
+spell('增幅詠唱',1,'自身',0,0,'下次傷害 ×1.5，可跨輪','star')
+spell('虛弱符',1,'點',4,2,'貼符，下次敵攻 −2','seal')
+spell('引爆符',1,'點',4,2,'每枚符印 +5，消耗所有符印','seal')
+spell('式神・紙人',2,'自身',0,0,'每輪初攻擊主人 2，最多三隻','eye')
+spell('式神・令',1,'點',4,2,'每隻紙人 +2','seal')
+spell('星辰墜落',2,'爆',4,6,'鄰格 6 傷','burst')
+spell('時間干涉',1,'遲',5,0,'本次敵攻延後 1T，限一次','rotate')
+// Class packs share common spells. Each class also offers its two starting signatures and four specialties.
+spell('散射彈',1,'爆',3,3,'鄰格 2 傷','burst')
+spell('起手彈',1,'線',5,3,'本輪第一道法術 +3')
+spell('接續彈',1,'線',5,3,'前一道法術造成傷害時 +3')
+spell('收尾彈',1,'線',6,4,'輪末完成 +3')
+spell('護盾彈',1,'線',4,3,'施法後自身 +2 盾','shield')
+spell('補刀彈',1,'線',5,4,'目標半血以下 +3')
+spell('冷卻彈',1,'線',5,3,'下次敵攻 −2','seal')
+spell('前置結界',1,'盾',0,3,'本輪第一道法術 +3 盾','shield')
+spell('掩護結界',1,'盾',5,5,'可選遠處的隊友','shield')
+spell('急救微光',2,'療',4,4,'回復一名存活隊員','heal')
+spell('鈍頭彈',1,'線',4,4,'擊退一格','arrow')
+spell('引力彈',1,'線',5,4,'拉近一格','swirl')
+spell('疾風步',1,'移',4,0,'移動後 +1 盾','step')
+spell('雷擊術',2,'點',5,9)
+spell('穿心槍',2,'線',7,11)
+spell('月蝕',3,'爆',6,14,'鄰格 7 傷','moon')
+spell('破影彈',1,'點',4,3,'目標虛弱時 +4')
+spell('晨光',1,'療',3,2,'回復一名存活隊員','heal')
+spell('折光壁',2,'盾',4,9,'可選遠處的隊友','shield')
+spell('靜止刻印',1,'遲',7,0,'延後 1T，限一次。自身 +2 盾','rotate')
+spell('隕石術',4,'爆',7,21,'鄰格 9 傷，可跨輪','flame')
+spell('燭火',1,'點',4,4,'','flame')
+spell('灼地',2,'爆',5,8,'鄰格 4 傷','flame')
+spell('焚心',1,'線',6,6,'','flame')
+spell('白焰',3,'爆',7,17,'鄰格 7 傷','flame')
+spell('血符',1,'線',5,4,'貼一枚符','seal')
+spell('重印',2,'點',5,7,'貼兩枚符','seal')
+spell('縛咒',1,'點',5,4,'下次敵攻 −2','seal')
+spell('葬印',2,'點',6,10,'每枚符印 +4，消耗所有符印','seal')
+spell('淨禮',1,'盾',3,4,'','shield')
+spell('驅邪',1,'點',4,3,'每隻紙人 +1','seal')
+spell('巫祝',1,'療',5,3,'回復一名存活隊員','heal')
+spell('百鬼夜行',2,'爆',5,8,'每隻紙人 +2，鄰格 5 傷','eye')
+spell('微星',1,'點',5,4)
+spell('銀河',2,'線',7,10,'下次敵攻 −2')
+spell('星環',1,'爆',4,4,'鄰格 2 傷','burst')
+spell('日蝕',3,'點',7,17,'延後 1T，限一次','moon')
+const coins=[
+ ['血袋','施法回復 1 HP'],['鈕扣','施法 +1 盾'],['皮鞋','移動卷軸多一格，攻擊 +1'],['薄刃','攻擊 +1'],['火柴','範圍中心 +2 傷'],['木馬','本槽首次重抽免費'],
+ ['紅線','盾與治療 +2'],['銀匙','攻擊射程 +1'],['面具','首道攻擊 +2'],['蠟印','直線 +2 傷'],['指針','2T 以上攻擊 +2 傷'],['羽毛','施法 +2 盾'],
+ ['懷錶','3T 以上縮短 1T'],['鏡片','攻擊 +25%'],['禱文','施法回復 1 HP'],['紙鶴','本槽首次重抽免費'],['琴鍵','攻擊射程 +2'],['餘燼','第二道起攻擊 +2'],
+ ['王冠','攻擊 +2'],['午後','3T 以上縮短 1T'],['玻璃眼','每次施法 +2 盾'],['黑紗','盾與治療 +3'],['剪影','第二道起攻擊 +3'],['細針','直線 +2 傷'],
+ ['客票','本槽首次重抽免費'],['沙漏','3T 以上縮短 1T'],['幕布','攻擊 +25%'],['殘月','範圍中心 +3 傷'],['藤環','施法回復 2 HP'],['遺書','首道攻擊 +3']]
+const rules=[
+ '輪末主人恢復 2 HP','每逢偶數輪結束召喚玩偶，場上最多 4 名敵人','普通移動限 1 格',
+ '輪末與同伴距離都大於 3 時受 2 傷，獨行者豁免','輪末遠離家具超過 2 格受 2 傷','連續施放同名法術時受 2 傷',
+ '本房 2T 以上的攻擊延長 1T','每輪第一次命中主人反射 2 傷','首名倒下的隨從輪末復活一次',
+ '主人攻擊時傷害 +2','輪末生還者返回起點，位置被占用則留下','每輪開始，主人瞄準額外一名隊員',
+ '輪末站在外圈受 3 傷','每輪可用 Cost −1','每輪第一次移動時受 2 傷',
+ '燈滅時，外圈受 3 傷。夫人半血時連擊加快。']
+const doors=[
+ ['白色病床','醫生說，明天就能出院。'],['等待玩伴的孩子','桌邊又拉開了一張椅子。'],['不許奔跑的走廊','把你的腳步聲留在門外。'],['冷藏庫','裡面的肉還有心跳。'],['守火人的晚餐','壁爐旁總有一個空位。'],['木馬劇團','它們只記得最後一個動作。'],
+ ['母親的縫紉室','她最怕孩子走散。'],['永不散席的晚宴','客人，請留在桌邊。'],['沒有觀眾的舞台','請勿重演昨天的節目。'],['焚書室','每一頁燒完，它就多一口氣。'],['逆行的月台','誰也趕不上這班列車。'],['失重書庫','離扶手太遠，便會往上墜落。'],
+ ['停止的鐘樓','長針走了三次，短針才肯動。'],['鏡中的另一人','第一道裂痕也會留在你身上。'],['無人的禮拜堂','第一位死者有權再次禱告。'],['千紙塚','摺好的鳥會替它療傷。'],['失聲的琴房','只有最長的音符會遲到。'],['灰燼畫室','第一筆顏料要用自己的血。'],
+ ['無頭處刑場','落下來的重量多了一顆頭。'],['永遠的下午三點','最後，我們都回到原地。'],['不存在的第四個人','照片裡多了第二個準星。'],['黑紗舞會','相隔太遠，紅線就會收緊。'],['剪影戲院','謝幕後，影子會替你歸位。'],['刺繡標本室','第一根斷針又接上了。'],
+ ['第十三位客人','靠牆的座位留給死人。'],['吞噬明日的巨獸','它先吃掉了你的一次選擇。'],['沒有出口的劇院','第一步的票價是血。'],['紅月溫室','窗邊的花會啃食月光。'],['倒生的樹','根鬚從你的口袋穿過。'],['最後的收件人','郵差會從兩個方向來。'],
+ ['守燈夫人的寢宮','她把十四扇門的影子縫在裙襬上。']]
+const domains=[0,1,2,0,4,5,3,4,5,0,6,4,6,7,8,0,6,7,9,10,11,3,10,8,12,13,14,12,13,11,15]
+const beastNames=['燈蛾','獵犬','刀客','縫屍者','提燈童','獄卒','報喪鳥','鏡像','修士','劊子手','擺鐘','幽靈','宴客','盲蛇','提線人']
+const rank=id=>1+Math.floor(id/6)
+const letters='ABCD'
+const baseDeck=role=>[0,0,0,0,1,1,1,1,2,2,3+2*role,4+2*role]
+const defaults={time:3,cost:3,cycle:false,all:false,cap:6,per:3,heal:8,pack:'normal',growth:'both'}
+function rng(s){
+ let t=s.r=(s.r+0x6D2B79F5)>>>0
+ t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61)
+ return ((t^t>>>14)>>>0)/4294967296
+}
+function mix(a,b){let x=Math.imul(a^b,0x45d9f3b);x=Math.imul(x^x>>>16,0x45d9f3b);return (x^x>>>16)>>>0}
+function shuffle(s,a){
+ for(let i=a.length-1;i>0;i--){let j=(rng(s)*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+const list=n=>Array.from({length:n},(_,i)=>i)
+function choices(seed,floor,seen){
+ if(floor===15)return [30]
+ const r={r:mix(seed,100+floor)},band=Math.floor((floor-1)/3)
+ const pool=shuffle(r,list(30).filter(i=>!seen.includes(i)&&rank(i)<=Math.min(5,band+2)))
+ // Always offer a room in the current tier or easier. No tier 3+ in the first three floors.
+ const likely=pool.filter(i=>rank(i)===band+1||rank(i)===band+2)
+ const fixed=pool.find(i=>rank(i)===band+1)??pool.find(i=>rank(i)<=band+1)
+ return shuffle(r,Array.from(new Set([fixed,...likely,...pool])).slice(0,3))
+}
+function pack(seed,floor,id,role,mode){
+ const x=32+role*4,s={r:mix(seed,500+floor*5+id)}
+ const pools=[[11,12,13,14,15,16,17,18,19,21,22,23,27,28,3+role*2,x],
+ [20,24,25,26,29,30,4+role*2,x+1,x+2],[31,x+3]]
+ const result=[]
+ for(let i=0;i<3;i++){
+  const n=rng(s),rare=mode==='rich'?0.1:0.05
+  let tier=n<rare?2:n<(mode==='rich'?0.4:0.30)?1:0
+  if(!pools[tier].length)tier=1
+  const a=pools[tier],key=a.splice(Math.floor(rng(s)*a.length),1)[0]
+  result.push({key,tier})
+ }
+ return result
+}
+
+const board=list(64),col=q=>q%8,row=q=>q>>3
+const dist=(a,b)=>Math.abs(col(a)-col(b))+Math.abs(row(a)-row(b))
+const line=(a,b)=>col(a)===col(b)||row(a)===row(b)
+const near=board.map(q=>board.filter(v=>dist(q,v)===1))
+const cell=q=>String.fromCharCode(65+col(q))+(row(q)+1)
+function check(v,m){if(!v)throw Error(m)}
+function fresh(seed,n=1,cfg={},first=0){
+ check(Number.isInteger(n)&&n>0&&n<=4&&Number.isInteger(seed)&&Number.isInteger(first)&&first>=0&&first<4,'請確認人數、職業及種子')
+ const party=list(n).map(id=>{
+  const role=(first+id)%4
+  return {id,role,hp:24,cards:baseDeck(role),owned:[],slots:[[],[],[]],bag:[],replaced:[],ready:false}
+ })
+ return {seed,party,cfg:{...defaults,...cfg},floor:1,seen:[],phase:'choose',options:choices(seed,1,[]),log:[],ticks:0,total:0,serial:0}
+}
+function setup(g,id){
+ check(g.phase==='choose'&&g.options.includes(id),'請選擇未攻略的房間')
+ g.room=id;g.rule=domains[id];g.tier=rank(id);g.phase='prep'
+ g.seen.push(id);g.party.forEach(p=>p.ready=false)
+}
+function validIndex(i,a){return Number.isInteger(i)&&i>=0&&i<a.length}
+function equip(g,p,id,slot){
+ check(g.phase==='prep'&&!p.ready&&p.owned.includes(id)&&Number.isInteger(slot)&&slot>=-1&&slot<3,'無法移動這枚硬幣')
+ const slots=p.slots.map(a=>a.filter(x=>x!==id))
+ if(slot!==-1){
+  check(slots[slot].length<g.cfg.per&&slots.flat().length<g.cfg.cap,'先卸下一枚硬幣')
+  slots[slot].push(id)
+ }
+ p.slots=slots
+}
+function replace(g,p,bag,i){
+ check(g.phase==='prep'&&!p.ready&&validIndex(bag,p.bag)&&validIndex(i,p.cards),'無效的牌庫交換')
+ ;[p.bag[bag],p.cards[i]]=[p.cards[i],p.bag[bag]]
+}
+function bonuses(a){
+ const b={power:0,guard:0,heal:0,speed:0,range:0,free:false,step:0,support:0,echo:0,first:0,later:0,area:0,long:0,straight:0}
+ for(const i of a)switch(i){
+ case 0:case 14:b.heal++;break
+ case 1:b.guard++;break
+ case 2:b.step++;b.power++;break
+ case 3:b.power++;break
+ case 4:b.area+=2;break
+ case 5:case 15:case 24:b.free=true;break
+ case 6:b.support+=2;break
+ case 7:b.range++;break
+ case 8:b.first+=2;break
+ case 9:case 23:b.straight+=2;break
+ case 10:b.long+=2;break
+ case 11:case 20:b.guard+=2;break
+ case 12:case 19:case 25:b.speed++;break
+ case 13:case 26:b.echo++;break
+ case 16:b.range+=2;break
+ case 17:b.later+=2;break
+ case 18:b.power+=2;break
+ case 21:b.support+=3;break
+ case 22:b.later+=3;break
+ case 27:b.area+=3;break
+ case 28:b.heal+=2;break
+ case 29:b.first+=3;break
+ }
+ return b
+}
+function collect(g){
+ check(g.phase==='fight'&&g.enemies[0].hp===0,'必須擊敗主人')
+ if(g.floor===15){g.phase='win';return}
+ g.phase='reward'
+ for(const p of g.party){
+  p.owned.push(g.room);p.pack=pack(g.seed,g.floor,p.id,p.role,g.cfg.pack)
+  p.ready=false
+ }
+}
+function claim(g,p,i){
+ check(g.phase==='reward'&&!p.ready&&(i===-1||validIndex(i,p.pack)),'已領取或無效的選項')
+ if(i>=0)p.bag.push(p.pack[i].key)
+ p.hp=Math.min(24,Math.max(1,p.hp)+(g.cfg.heal===-1?Math.ceil((24-p.hp)*.4):g.cfg.heal))
+ p.ready=true
+ if(g.party.every(x=>x.ready)){
+  g.floor++;g.phase='choose';g.options=choices(g.seed,g.floor,g.seen)
+  for(const h of g.party)h.ready=false
+ }
+}
+function makeEnemy(g,q,kind,owner=false){
+ const tier=g.tier,n=g.party.length
+ const pilot=g.cfg.pilot
+ const hp=owner?Math.round((tier===6?(pilot?68:57):13+g.floor*1.12+tier*1.75)*(1+(pilot?.82:.65)*(n-1))):5+tier
+ const interval=owner?(tier===6?(pilot?2:3):[3,2,3,3,2][kind%5]):[3,2,4,3,3][kind%5]
+ return {q,kind,owner,hp,max:hp,mark:0,weak:0,next:g.clock+interval,interval,delayed:false,attacks:0,
+  dmg:owner?(pilot?3:2)+Math.ceil(tier/2)+(g.rule===9?2:0):(pilot?1:0)+Math.ceil(tier/2)}
+}
+function enter(g){
+ check(g.phase==='prep','尚未選房')
+ const n=g.party.length,s={r:mix(g.seed,2000+g.floor*40+g.room)}
+ Object.assign(g,{phase:'fight',clock:0,round:0,cover:Array(64).fill(0),log:[],revived:false})
+ const main=rng(s)<.5?11:12
+ g.enemies=[makeEnemy(g,main,g.room%15,true)]
+ const adds=(g.tier>=3?1:0)+(g.tier===6?1:0)+Math.floor(n/2)
+ for(let i=0;i<adds;i++)g.enemies.push(makeEnemy(g,[17,22,9,14][i],(g.room+5+i*4)%15))
+ for(const q of shuffle(s,[18,21,25,30,33,38,42,45]).slice(0,4+g.room%3))g.cover[q]=4
+ for(const p of g.party){
+  Object.assign(p,{q:[51,52,50,53][p.id],r:mix(g.seed,700+g.floor*5+p.id),shield:0,carry:null,
+   draw:[],pets:0,amp:false,b:p.slots.map(bonuses),last:-1})
+ }
+ begin(g)
+}
+// Physical IDs are positions in a player's deck. Never return this round's discards.
+function take(p){
+ if(!p.draw.length)p.draw=shuffle(p,list(12).filter(i=>!p.seen.includes(i)))
+ if(!p.draw.length)return -1
+ const i=p.draw.pop();p.seen.push(i);return i
+}
+function deal(p,cfg,penalty=0){
+ p.cost=cfg.cost-penalty;p.free=p.b.map(b=>b.free)
+ p.seen=p.carry?[p.carry.card]:[]
+ if(!cfg.cycle)p.draw=[]
+ p.hand=[take(p),take(p),take(p)]
+}
+function reroll(p,i){
+ check(!p.ready&&!p.plan.length&&validIndex(i,p.hand),'請先清空本輪規劃')
+ check(p.free[i]||p.cost>0,'Cost 不足')
+ const next=take(p);check(next!==-1,'本輪已看過所有可用卷軸')
+ if(!p.free[i])p.cost--
+ p.free[i]=false;p.hand[i]=next
+}
+function allDraw(p,cfg){
+ check(cfg.all&&p.cost&&!p.ready&&!p.plan.length&&p.draw.length>=3,'無法全部重抽')
+ p.cost--;p.hand=[take(p),take(p),take(p)]
+}
+function swap(p,i,j){
+ check(!p.ready&&!p.plan.length&&validIndex(i,p.hand)&&validIndex(j,p.hand)&&i!==j&&p.cost>0,'請檢查 Cost 與規劃')
+ ;[p.hand[i],p.hand[j]]=[p.hand[j],p.hand[i]];p.cost--
+}
+const mobile=q=>Number.isInteger(q)&&q>=0&&q<64
+function enemy(g,q){return g.enemies.find(e=>e.q===q&&e.hp>0)}
+function hero(g,q){return g.party.find(p=>p.q===q&&p.hp>0)}
+function reachable(g,start,steps,dash=false){
+ const seen=new Set([start]),out=[start]
+ for(let d=0,pos=0;d<steps;d++){
+  const end=out.length
+  for(;pos<end;pos++)for(const q of near[out[pos]]){
+   if(seen.has(q)||g.cover[q]||(!dash&&enemy(g,q)))continue
+   seen.add(q);out.push(q)
+  }
+ }
+ return out.slice(1).filter(q=>!enemy(g,q)&&!hero(g,q))
+}
+function clearLine(g,a,b){
+ if(a===b||!line(a,b))return false
+ const step=Math.sign(b-a)*(row(a)===row(b)?1:8)
+ for(let x=a+step;x!==b;x+=step)if(g.cover[x]||enemy(g,x))return false
+ return true
+}
+const isHit=c=>c.type==='線'||c.type==='點'||c.type==='爆'
+function info(g,p,i){
+ const key=p.cards[p.hand[i]],c=cards[key],b=p.b[i]
+ const t=Math.max(1,c.time+(g.rule===6&&isHit(c)&&c.time>=2?1:0)-(c.time>=3?b.speed:0))
+ const range=c.range+(isHit(c)?b.range:c.type==='移'?b.step:0)
+ return {key,c,t,range}
+}
+function valid(g,p,k,q,from=p.q){
+ if(!mobile(q))return false
+ if(k===-2)return true
+ if(k===-1)return reachable(g,from,g.rule===2?1:2).includes(q)
+ const {c,range}=info(g,p,k)
+ if(dist(from,q)>range)return false
+ switch(c.type){
+ case '移':return reachable(g,from,range,true).includes(q)
+ case '盾':case '療':return q===from||!!hero(g,q)
+ case '線':return clearLine(g,from,q)&&!!(g.cover[q]||enemy(g,q))
+ case '遲':return !!enemy(g,q)
+ case '自身':return from===q
+ default:return true
+ }
+}
+const spent=p=>p.plan.reduce((s,a)=>s+a.t,p.carry?.t||0)
+function order(g,p,k,q,from=p.q){
+ check(g.phase==='fight'&&p.hp>0&&!p.ready&&spent(p)<g.cfg.time,'沒有可用時間')
+ check(Number.isInteger(k)&&k>=-2&&k<3&&(k<0||!p.plan.some(a=>a.k===k)),'該卷軸已排定')
+ check(valid(g,p,k,q,from),'目標無效、被遮擋或超出距離')
+ p.plan.push({k,q,card:k>=0?p.hand[k]:-1,t:k>=0?info(g,p,k).t:1,order:++g.serial})
+}
+function begin(g){
+ g.round++;g.total++
+ for(const p of g.party){
+  p.start=p.q;p.plan=[];p.ready=p.hp===0;p.shield=0;p.seq=0;p.moved=false;p.hits=0;p.lastHit=false
+  if(p.hp)deal(p,g.cfg,g.rule===13?1:0)
+ }
+ const living=g.party.filter(p=>p.hp)
+ for(const [j,e] of g.enemies.entries()){
+  if(!e.hp)continue
+  const count=e.owner?Math.min(living.length,Math.ceil(g.party.length*(g.cfg.pilot?.6:.5))+(g.rule===11?1:0)):1
+  const start=(g.round+j-1)%living.length
+  e.aims=list(count).map(i=>living[(start+i)%living.length].q)
+ }
+}
+function pattern(kind,a,seq){
+ switch(kind){
+ case 0:return [...near[a],a]
+ case 1:return [a]
+ case 2:return board.filter(x=>row(a)===row(x))
+ case 3:return board.filter(x=>col(a)===col(x))
+ case 4:return board.filter(x=>Math.abs(row(a)-row(x))===Math.abs(col(a)-col(x)))
+ case 5:return board.filter(x=>line(x,a))
+ case 6:return board.filter(x=>dist(x,a)<=2)
+ case 7:return [a,63-a,...near[a]]
+ case 8:return board.filter(x=>Math.max(Math.abs(row(a)-row(x)),Math.abs(col(a)-col(x)))<=1)
+ case 9:return board.filter(x=>Math.abs(col(a)-col(x))<=1)
+ case 10:return board.filter(x=>Math.abs(row(a)-row(x))<=1)
+ case 11:return [a,...near[a],...near[63-a]]
+ case 12:return board.filter(x=>line(a,x)||dist(x,a)===2)
+ case 13:return board.filter(x=>dist(x,a)%2===0)
+ case 14:return pattern(seq%2?9:10,a,seq)
+ }
+}
+const ring=q=>col(q)===0||col(q)===7||row(q)===0||row(q)===7
+// Horizontal and vertical sweeps enter from the left/top. Furniture blocks the remaining ray.
+function area(e,seq=e.attacks,cover){
+ if(!cover||![2,3,5].includes(e.kind))return new Set(e.aims.flatMap(q=>pattern(e.kind,q,seq)))
+ const cells=new Set()
+ for(const a of e.aims){
+  if(e.kind!==3)for(let q=row(a)*8;q<row(a)*8+8&&!cover[q];q++)cells.add(q)
+  if(e.kind!==2)for(let q=col(a);q<64&&!cover[q];q+=8)cells.add(q)
+ }
+ return cells
+}
+function forecast(g){
+ const out=list(g.cfg.time).map(()=>Array(64).fill(0))
+ for(const e of g.enemies)if(e.hp){
+  for(let z=e.next-g.clock,i=0;z<=g.cfg.time;z+=e.interval,i++){
+   if(z<1)continue
+   for(const q of area(e,e.attacks+i,g.cover))out[z-1][q]+=Math.max(0,e.dmg-(i===0?e.weak:0))
+  }
+ }
+ return out
+}
+
+function wound(p,d){
+ const blocked=Math.min(p.shield,d);p.shield-=blocked
+ const loss=Math.min(p.hp,d-blocked);p.hp-=loss;return loss
+}
+function hurt(e,d){const hit=Math.min(e.hp,d);e.hp-=hit;return hit}
+function heal(p,n){if(p.hp)p.hp=Math.min(24,p.hp+n)}
+function spellName(p,a){return a.k===-1?'移動':a.k===-2?'等待':cards[p.cards[a.card]].name}
+function priority(p,a){
+ if(a.k<0)return 0
+ const type=cards[p.cards[a.card]].type
+ return type==='移'?0:type==='盾'||type==='療'||type==='自身'?1:type==='遲'?2:3
+}
+function delay(e){if(!e.delayed){e.delayed=true;e.next++}}
+function resolveAction(g,p,a,t,log){
+ const {k,q}=a
+ if(k===-2)return true
+ const key=p.cards[a.card],c=cards[key],b=p.b[k]
+ const move=k<0||c.type==='移'
+ if(move){
+  if(!reachable(g,p.q,k<0?(g.rule===2?1:2):c.range+b.step,k>=0).includes(q))return false
+  p.q=q
+  if(g.rule===14&&!p.moved)wound(p,2)
+  p.moved=true
+  if(k<0)return true
+  if(key===23)p.shield++
+ }
+ if(g.rule===5&&p.last===key)wound(p,2)
+ p.last=key
+ if(!p.hp)return false
+ p.seq++
+ const len=dist(p.q,q)
+ if(!move&&c.type!=='自身'&&len>c.range+(isHit(c)?b.range:0))return false
+ let hit=0,ok=true
+ if(c.type==='盾'||c.type==='療'){
+  const h=hero(g,q)
+  if(!h)return false
+  const n=c.power+b.support+(key===18&&p.seq===1?3:0)
+  if(c.type==='盾')h.shield+=n
+  else heal(h,n)
+ }else if(key===4)p.amp=true
+ else if(key===7)p.pets=Math.min(3,p.pets+1)
+ else if(c.type==='遲'){
+  const e=enemy(g,q);if(!e)return false
+  delay(e);if(key===30)p.shield+=2
+ }else if(isHit(c)){
+  if(c.type==='線'&&!clearLine(g,p.q,q))return false
+  const first=p.hits===0
+  let n=c.power+b.power+(first?b.first:0)+(p.seq>1?b.later:0)+(c.time>=2?b.long:0)
+  if(c.type==='線')n+=b.straight
+  if(c.type==='爆')n+=b.area
+  if(key===12&&p.seq===1||key===13&&p.lastHit||key===14&&t===g.cfg.time)n+=3
+  if(key===8||key===43)n+=2*p.pets
+  if(key===41)n+=p.pets
+  if(key===15)p.shield+=2
+  let multiplier=(p.amp?1.5:1)*(1+b.echo*.25)
+  p.amp=false;p.hits++
+  const targets=c.type==='爆'?[q,...near[q]]:[q]
+  const splash=key===3||key===43?5:key===9?6:key===11||key===46?2:key===31?9:key===33?4:7
+  ok=false
+  for(const x of targets){
+   const e=enemy(g,x)
+   let d=x===q?n:splash
+   if(e){
+    ok=true
+    if(key===16&&e.hp*2<=e.max)d+=3
+    if(key===27&&e.weak)d+=4
+    if(key===5||key===17||key===38||key===45)e.weak=2
+    if(key===5||key===36||key===37)e.mark+=key===37?2:1
+    if(key===6||key===39){d+=e.mark*(key===6?5:4);e.mark=0}
+    if(key===47)delay(e)
+    if((key===21||key===22)&&e.hp){
+     const v=e.q+Math.sign(e.q-p.q)*(row(e.q)===row(p.q)?1:8)*(key===21?1:-1)
+     if(mobile(v)&&dist(v,e.q)===1&&!g.cover[v]&&!hero(g,v)&&!enemy(g,v))e.q=v
+    }
+    hit+=hurt(e,Math.floor(d*multiplier))
+    if(e.owner&&g.rule===7&&!g.reflect){wound(p,2);g.reflect=true}
+   }else if(g.cover[x]){
+    g.cover[x]=Math.max(0,g.cover[x]-Math.floor(d*multiplier));ok=true
+   }
+  }
+ }
+ p.lastHit=hit>0;p.shield+=b.guard;heal(p,b.heal)
+ if(hit&&log)log.push(letters[p.id]+' '+c.name+' −'+hit)
+ return ok
+}
+function endEffects(g){
+ const a=g.enemies[0],r=g.rule
+ if(r===0)a.hp=Math.min(a.max,a.hp+2)
+ if(r===8&&!g.revived){
+  const e=g.enemies.find(e=>!e.hp&&!hero(g,e.q)&&!enemy(g,e.q))
+  if(e){e.hp=e.max;e.next=g.clock+e.interval;g.revived=true}
+ }
+ if(r===1&&g.round%2===0&&g.enemies.filter(e=>e.hp).length<4){
+  const q=near[a.q].find(x=>!g.cover[x]&&!enemy(g,x)&&!hero(g,x))
+  if(q!=null)g.enemies.push(makeEnemy(g,q,1))
+ }
+ const living=g.party.filter(p=>p.hp)
+ for(const p of living){
+  if(r===3&&living.length>1&&!living.some(h=>h!==p&&dist(h.q,p.q)<=3))wound(p,2)
+  if(r===4&&!board.some(x=>g.cover[x]&&dist(x,p.q)<=2))wound(p,2)
+  if(r===10&&!enemy(g,p.start)&&!hero(g,p.start))p.q=p.start
+  if((r===12||r===15)&&ring(p.q))wound(p,3)
+ }
+}
+function frame(g,events,invalid,danger){
+ return {party:g.party.map(({hp,shield,q})=>({hp,shield,q})),enemies:g.enemies.map(({hp,q})=>({hp,q})),cover:g.cover.slice(),events,invalid,danger}
+}
+// Advance one shared timeline. Preview uses the very same function on a copy.
+function resolve(g,record=false){
+ check(g.phase==='fight','非戰鬥階段')
+ const frames=[],queue=list(g.cfg.time+1).map(()=>[])
+ g.reflect=false
+ for(const p of g.party){
+  if(!p.hp)continue
+  let at=0
+  const actions=p.carry?[p.carry,...p.plan]:p.plan
+  p.carry=null
+  for(const a of actions){
+   at+=a.t
+   if(at>g.cfg.time){p.carry={...a,t:at-g.cfg.time};break}
+   queue[at].push({p,a,prio:priority(p,a)})
+  }
+ }
+ let failed=0
+ for(let t=1;t<=g.cfg.time;t++){
+  g.clock++;g.ticks++
+  const events=record?[]:null,invalid=[],danger=record?Array(64).fill(0):null
+  if(t===1)for(const p of g.party)if(p.hp&&p.pets)hurt(g.enemies[0],p.pets*2)
+  queue[t].sort((x,y)=>x.prio-y.prio||x.a.order-y.a.order)
+  for(const {p,a} of queue[t]){
+   if(!g.enemies[0].hp)break
+   if(!p.hp||!resolveAction(g,p,a,t,events)){
+    failed++;invalid.push(a.order)
+    if(events)events.push(letters[p.id]+' '+spellName(p,a)+' 落空')
+   }
+  }
+  if(g.enemies[0].hp){
+   for(const e of g.enemies)if(e.hp&&e.next===g.clock){
+    const squares=area(e,e.attacks,g.cover),d=Math.max(0,e.dmg-e.weak)
+    if(danger)for(const x of squares)danger[x]+=d
+    for(const p of g.party)if(p.hp&&squares.has(p.q)){
+     const dmg=wound(p,d)
+     if(events)events.push(letters[p.id]+(dmg?' 受傷 '+dmg:' 擋下攻擊'))
+    }
+    if(g.tier===6&&e.owner&&e.hp*2<=e.max)e.interval=g.cfg.pilot?1:2
+    e.next+=e.interval;e.weak=0;e.delayed=false;e.attacks++
+   }
+   if(t===g.cfg.time)endEffects(g)
+  }
+  if(record){
+   frames.push(frame(g,events,invalid,danger))
+   g.log.push(...events.map(v=>'R'+g.round+' T'+t+' · '+v))
+   g.log=g.log.slice(-9)
+  }
+  if(!g.party.some(p=>p.hp)){g.phase='loss';break}
+  if(!g.enemies[0].hp){collect(g);break}
+ }
+ if(g.phase==='fight')begin(g)
+ return {frames,failed}
+}
+function preview(g){return resolve(structuredClone(g),true).frames}
+function fromAt(p,frames){
+ const t=spent(p)
+ return t&&frames.length?frames[Math.min(t,frames.length)-1].party[p.id].q:p.q
+}
+function makePlan(g,p,k,q){
+ check(Number.isInteger(k)&&k>=-2&&k<3,"無效動作")
+ const frames=preview(g),from=fromAt(p,frames)
+ const state=spent(p)&&frames[spent(p)-1]
+ const source=state?{...g,cover:state.cover,enemies:state.enemies,party:state.party}:g
+ if(k>=0&&k<=2||k===-1){
+  check(valid(source,p,k,q,from),'該格已被占用、超出射程或路徑被擋住')
+ }
+ // The command itself is validated on the same temporal snapshot as its preview.
+ const ctx=state?{...source,serial:g.serial}:g
+ order(ctx,p,k,q,from);g.serial=ctx.serial
+ const a=p.plan.at(-1)
+ if(priority(p,a)===0&&k!==-2){
+  const after=preview(g)
+  if(after.some(f=>f.invalid.includes(a.order))){p.plan.pop();throw Error('落點衝突，請重選位置')}
+ }
+}
+function command(g,id,a){
+ const p=g.party[id],{op,i,j}=a
+ check(p,'沒有這個席位')
+ if(op==='choose'){check(id===0,'由 A 選擇房間');setup(g,i);return}
+ if(op==='claim')return claim(g,p,i)
+ if(op==='equip')return equip(g,p,i,j)
+ if(op==='replace')return replace(g,p,i,j)
+ check(g.phase==='fight'||g.phase==='prep','此階段無法操作')
+ if(op==='ready'){
+  check(p.hp>0,'倒下的玩家本房暫停行動')
+  p.ready=!p.ready
+  if(g.party.every(x=>x.ready)){
+   if(g.phase==='prep')enter(g)
+   else return resolve(g,true).frames
+  }
+  return
+ }
+ check(g.phase==='fight'&&!p.ready&&p.hp,'先取消準備')
+ if(op==='roll')reroll(p,i)
+ else if(op==='swap')swap(p,i,j)
+ else if(op==='all')allDraw(p,g.cfg)
+ else if(op==='undo')p.plan.pop()
+ else if(op==='order')makePlan(g,p,i,j)
+ else throw Error('未知操作')
+}
+
+// Greedy, reproducible policies. They do not inspect hidden draws or unseen pack choices.
+const teams=[['rush'],['safe'],['balance'],['rush','cast','support','safe'],['balance','novice','novice','novice'],['novice']]
+function value(p,key,style){
+ const c=cards[key]
+ let v=isHit(c)?c.power/c.time+(c.type==='線'?0:1.1)+(c.type==='爆'?.6:0):c.type==='盾'?2.7+c.power*.22:c.type==='移'?3.2:c.type==='療'?4:3
+ if(key===7)v=5.3
+ if(key===4||key===5||key===37||key===8||key===6)v=4.7
+ if(key===2||key===1||key===0)v-=1
+ if(style==='support'&&'盾療遲'.includes(c.type))v+=2
+ if(style==='cast'&&c.time>1)v+=1.5
+ if(style==='safe'&&'移盾'.includes(c.type))v+=1
+ if(style==='rush'&&isHit(c))v+=1
+ return v
+}
+function choosePack(p,style,policy){
+ const score=k=>value(p,k,style)
+ const picks=p.pack.map(x=>policy==='quick'&&cards[x.key].time!==1?-100:score(x.key))
+ const best=picks.indexOf(Math.max(...picks)),deck=p.cards.map(score)
+ // Keep a movement and two protection slots, except under the pure damage policy.
+ const floor=style==='rush'?{}:{'移':1,'盾':2}
+ let j=-1
+ for(let i=0;i<12;i++){
+  if(policy==='keep'&&p.cards[i]===0||policy==='keepShield'&&p.cards[i]===1||policy==='keepStep'&&p.cards[i]===2)continue
+  const kind=cards[p.cards[i]].type
+  if(floor[kind]&&kind!==cards[p.pack[best].key].type&&p.cards.filter(k=>cards[k].type===kind).length<=floor[kind])continue
+  if((j<0||deck[i]<deck[j])&&deck[i]<picks[best])j=i
+ }
+ return [j<0?-1:best,j]
+}
+function fitCoins(p,cfg){
+ p.slots=[[],[],[]]
+ if(cfg.growth==='cards'||cfg.growth==='none')return
+ const priority=[5,4,2,2,2,5,1,1,3,2,2,5,5,4,5,5,1,3,4,5,5,1,4,2,5,5,4,2,6,4]
+ const a=p.owned.slice().sort((x,y)=>priority[y]-priority[x]).slice(0,cfg.cap)
+ const pattern=cfg.layout||[2,2,2]
+ for(const [i,x] of a.entries()){
+  const opts=[0,1,2].filter(j=>p.slots[j].length<Math.min(pattern[j],cfg.per))
+  if(!opts.length)break
+  let j=opts[0]
+  if(cfg.spread!==false)for(const k of opts)if(p.slots[k].length<p.slots[j].length)j=k
+  p.slots[j].push(x)
+ }
+}
+function plus(m,k,v=1){m[k]=(m[k]||0)+v}
+function planBot(g,p,style,risks,m,reserved){
+ const boss=g.enemies[0],R=g.cfg.time
+ const novice=style==='novice',safe=style==='safe',rush=style==='rush',support=style==='support'
+ const mult=novice?.17:rush?.19:safe?1.5:1
+ const orig=spent(p)
+ if(orig>=R)return
+ plus(m,'turns')
+ const needLine=!clearLine(g,p.q,boss.q),target=boss.q
+ function score(i){
+  const k=p.cards[p.hand[i]],c=cards[k]
+  if(novice)return isHit(c)?6:2
+  if(c.type==='移')return risks.some(r=>r[p.q])?3:1
+  if(c.type==='盾')return !rush&&risks.some(r=>r[p.q])?3.1:1.1
+  if(c.type==='療')return p.hp<17?4:1
+  if(c.type==='遲')return 1
+  if(k===7&&p.pets===3)return .5
+  return value(p,k,style)+(c.type==='線'&&needLine?-.6:0)
+ }
+ // Keep offense, reroll a weak card, then use spare cost to align an attack with the best slot.
+ let cost=p.cost
+ for(let n=0;n<6;n++){
+  const v=[score(0),score(1),score(2)],i=v.indexOf(Math.min(...v))
+  if(!p.free[i]&&(!p.cost||novice&&n>=1))break
+  if(v[i]>=3&&p.hand.some(x=>isHit(cards[p.cards[x]])))break
+  if(p.seen.length>=12-(p.carry?1:0))break
+  if(g.cfg.all&&p.cost&&p.draw.length>=3&&Math.max(...v)<3.6)allDraw(p,g.cfg)
+  else reroll(p,i)
+  plus(m,'rolls')
+ }
+ const strength=b=>b.power+b.straight*.7+b.echo*4+b.heal+b.guard+b.speed*2+b.first+b.later
+ if(p.cost&&!novice){
+  const v=p.hand.map((x,i)=>score(i)),b=p.b.map(strength)
+  const i=v.indexOf(Math.max(...v)),j=b.indexOf(Math.max(...b))
+  if(i!==j&&b[j]>b[i]&&v[i]>v[j]){swap(p,i,j);plus(m,'swaps')}
+ }
+ plus(m,'cost',cost-p.cost)
+ if(!p.hand.some(x=>isHit(cards[p.cards[x]])))plus(m,'noAtk')
+ let pos=p.q,mask=0,guard=0
+ for(let t=orig;t<R;){
+  let best=0,act=-2,q=pos,length=1
+  function offer(v,k,x,d=1){if(v>best){best=v;act=k;q=x;length=d}}
+  const danger=Math.max(0,risks[t][pos]-guard)
+  const readyLine=clearLine(g,pos,target)&&dist(pos,target)<=5
+  let hasAttack=false
+  for(let k=0;k<3;k++){
+   if(mask&(1<<k))continue
+   const {key,c,t:d,range}=info(g,p,k),b=p.b[k]
+   if(c.type==='移')continue
+   if(isHit(c)){
+    if(dist(pos,target)>range||c.type==='線'&&!clearLine(g,pos,target))continue
+    hasAttack=true
+    let v=c.power+(key===6||key===39?boss.mark*5:0)+(key===8?p.pets*2:0)+strength(b)
+    if(key===5||key===37)v+=3
+    offer(v/d+(style==='cast'&&d>=2?2:0)+(c.type==='爆'?.75:0)+(boss.hp<=c.power?2:0),k,target,d)
+   }else if(c.type==='盾'){
+    if(danger)offer(Math.min(c.power+b.support,danger)*1.5*mult,k,pos,d)
+    if(support&&range>0)for(const ally of g.party)if(ally!==p&&ally.hp&&dist(ally.q,pos)<=range&&risks[t][ally.q])offer(5.4,k,ally.q,d)
+   }else if(c.type==='療'&&p.hp<20)offer((support||safe?6:2)*mult,k,pos,d)
+   else if(key===4&&!p.amp)offer(2.7,k,pos,d)
+   else if(key===7&&p.pets<3)offer(4.2,k,pos,d)
+   else if(c.type==='遲'&&dist(target,pos)<=range&&danger&&!boss.delayed)offer(3.7*mult,k,target,d)
+  }
+  if(danger||!hasAttack||g.rule===4||ring(pos)){
+   let move=-1,max=g.rule===2?1:2
+   for(let k=0;k<3;k++)if(!(mask&(1<<k))&&cards[p.cards[p.hand[k]]].type==='移'){move=k;max=info(g,p,k).range;break}
+   const opts=reachable(g,pos,max,move!==-1)
+   for(const x of opts){
+    if(reserved[t].has(x)||hero(g,x)||x===p.q&&pos!==p.q)continue
+    const betterLine=dist(x,target)<=5&&clearLine(g,x,target)
+    const benefit=hasAttack?0:(!readyLine&&betterLine?5:Math.min(2,dist(pos,target)-dist(x,target)))
+    let v=benefit+(danger-risks[t][x])*mult*1.25+(betterLine?.1:0)
+    if(t+1<R)v+=(risks[t+1][pos]-risks[t+1][x])*.18
+    if((g.rule===12||g.rule===15)&&ring(x))v-=3
+    if(g.rule===4&&near[x].some(y=>g.cover[y]))v+=.7
+    if(!hasAttack&&!readyLine&&betterLine)v+=1
+    if(v>0)offer(v,move,x)
+   }
+  }
+  if(act===-1||act>=0&&cards[p.cards[p.hand[act]]].type==='移'){
+   pos=q;reserved[t].add(q);plus(m,'move')
+  }
+  if(act>=0){
+   mask|=1<<act;plus(m,'s'+act);plus(m,'spell')
+   if(p.slots[act].length)plus(m,'coinSpell')
+   const c=cards[p.cards[p.hand[act]]]
+   if(c.type==='盾'&&q===pos)guard+=c.power
+   if(isHit(c))plus(m,'attack')
+   if(length+t>R)plus(m,'carry')
+   if(q!==pos&&'療盾'.includes(c.type))plus(m,'aid')
+  }
+  if(act===-2)plus(m,'wait')
+  order(g,p,act,q,p.plan.length?p._pos:p.q)
+  p._pos=pos
+  t+=length
+ }
+ delete p._pos
+}
+function run(seed,n,opt={},team=2,first=0,trace=null){
+ const g=fresh(seed,n,opt,first),cfg=g.cfg
+ const m={seed,n,team,first,win:0,rooms:0,rounds:0,ticks:0,packs:0,skips:0,rare:0,dups:0,timeout:0}
+ const styles=g.party.map(p=>teams[team][p.id%teams[team].length])
+ for(let f=1;f<=15;f++){
+  // The policy only sees shuffled hint positions; it never reads a hidden room ID before choosing.
+  setup(g,g.options[0])
+  for(const p of g.party)fitCoins(p,cfg)
+  enter(g)
+  const hp0=g.party.reduce((x,p)=>x+p.hp,0)
+  while(g.phase==='fight'&&g.round<=32){
+   const risk=forecast(g),reserve=list(cfg.time).map(()=>new Set())
+   for(const p of g.party)if(p.hp)planBot(g,p,styles[p.id],risk,m,reserve)
+   plus(m,'failed',resolve(g).failed)
+  }
+  const timeout=g.phase==='fight'
+  if(timeout)m.timeout=1
+  const win=g.phase==='reward'||g.phase==='win'
+  const hp1=g.party.reduce((x,p)=>x+p.hp,0)
+  if(trace)trace({floor:f,id:g.room,tier:g.tier,win:+win,rounds:Math.min(g.round,32),ticks:g.clock,hp0,hp1,remaining:g.enemies[0].hp,
+   drops:g.party.reduce((x,p)=>x+p.owned.length,0),changed:g.party.reduce((x,p)=>x+p.replaced.length,0),equipped:g.party.reduce((x,p)=>x+p.slots.flat().length,0)})
+  if(!win)break
+  m.rooms++
+  if(g.phase==='win'){m.win=1;break}
+  for(const p of g.party){
+   m.packs++;m.rare+=p.pack.filter(x=>x.tier===2).length
+   const [choice,i]=choosePack(p,styles[p.id],cfg.policy)
+   if(choice<0||cfg.policy==='max4'&&p.replaced.length>=4||cfg.growth==='none'||cfg.growth==='coins'){m.skips++;claim(g,p,-1)}
+   else{
+    if(p.cards.includes(p.pack[choice].key))m.dups++
+    claim(g,p,choice)
+    if(!p.replaced.includes(i))p.replaced.push(i)
+    ;[p.cards[i],p.bag[p.bag.length-1]]=[p.bag.at(-1),p.cards[i]]
+   }
+  }
+ }
+ m.rounds=g.total-m.timeout;m.ticks=g.ticks
+ return m
+}
+// Optional assisted play. Only the requesting seat is changed.
+function assist(g,id){
+ const p=g.party[id]
+ check(g.phase==='fight'&&p.hp&&!p.ready&&!p.plan.length&&spent(p)<g.cfg.time,'請先清空行動')
+ const sim=structuredClone(g),x=sim.party[id]
+ const f=preview(g),reserved=list(g.cfg.time).map((_,t)=>new Set((f[t]?.party||[]).filter((h,i)=>i!==id&&h.hp).map(h=>h.q)))
+ planBot(sim,x,'balance',forecast(sim),{},reserved)
+ // Replay the proposed plan against existing teammates. Preserve paid draws.
+ const actions=x.plan.splice(0)
+ for(const a of actions){
+  try{makePlan(sim,x,a.k,a.q)}
+  catch{makePlan(sim,x,-2,0)}
+ }
+ Object.assign(p,x);g.serial=sim.serial
+}
+
+const el=id=>document.getElementById(id)
+const app=el('app'),dialog=el('dialog'),saveKey='witchquest.tactic.1'
+el('ill').innerHTML=artwork()
+let g=null,me=0,tool=-1,trade=-1,pocket=-1,view=0,frameSet=[],notice,play=false
+let seat='',rev=-1,roomCount=0,live=false,busy=false,wire
+const tiers=['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','首領']
+const button=(op,label,i='',cl='',disabled=false,j='')=>`<button type="button" class="${cl}" data-op="${op}" data-i="${i}" data-j="${j}" ${disabled?'disabled':''}>${label}</button>`
+const num=i=>String(i).padStart(2,'0')
+const html=(a,fn)=>a.map(fn).join('')
+const profile=p=>letters[p.id]+' · '+roles[p.role]
+const meter=(hp,max,cl='')=>`<meter class="${cl}" min="0" max="${max}" value="${hp}"></meter>`
+function toast(msg){clearTimeout(notice);el('toast').textContent=msg;notice=setTimeout(()=>el('toast').textContent='',3000)}
+function save(){if(!LAN&&g)try{localStorage.setItem(saveKey,JSON.stringify({g,me}))}catch{}}
+function pop(title,body){
+ dialog.innerHTML=`<div class="spread"><h2>${title}</h2>${button('close',icon('close'),'','mini')}</div><div class="stack">${body}</div>`
+ if(!dialog.open)dialog.showModal()
+}
+function settings(){
+ const opts=(a,sel)=>html(a,(x,i)=>`<option value="${i}" ${i===sel?'selected':''}>${x}</option>`)
+ pop('新的一局',`<small>開始後會取代目前進度。相同設定和種子能重現開局。</small>
+ <label class="spread">隊員人數 ${LAN?roomCount:`<select id="n">${opts(['1 人','2 人','3 人','4 人'],g?.party.length-1||0)}</select>`}</label>
+ <label class="spread">首位職業<select id="role">${opts(roles,g?.party[0].role||0)}</select></label>
+ <label class="spread">洗牌時機<select id="cycle">${opts(['每輪洗牌','耗盡才洗'],+!!g?.cfg.cycle)}</select></label>
+ <label class="spread">每輪 Time<select id="time">${opts(['2 T','3 T','4 T'],(g?.cfg.time||3)-2)}</select></label>
+ <label class="spread">每輪 Cost<select id="cost">${opts(['2 Cost','3 Cost'],(g?.cfg.cost||3)-2)}</select></label>
+ <label class="spread">每槽上限<select id="per">${opts(['2 枚','3 枚','6 枚'],[2,3,6].indexOf(g?.cfg.per||3))}</select></label>
+ <label class="spread">種子<input id="seed" type="number" value="${Math.floor(Math.random()*999999)}" style="width:145px"></label>
+ <small>每人最多裝備 6 枚。試驗組 6／0／0 請選每槽 6 枚。</small>${button('start','開始探索','','primary')}
+ <small class="bad" id="warn"></small>`)
+}
+function help(){
+ pop('如何遊玩',`<b>01　選一扇門</b><p>每層只有一句提示。第 15 層擊敗守燈夫人即通關。</p>
+ <b>02　整備</b><p>從收藏選牌再點牌庫替換。硬幣固定在施法槽，重抽和互換只移動牌。</p>
+ <b>03　編排本輪</b><p>先重抽或互換，每次花 1 Cost。再點金框地格移動，或選牌再點目標。直線魔法命中第一個敵人或家具，地格魔法能越過掩體。攻擊鎖定地格，隊友不擋射線。</p>
+ <p>每張牌本輪用一次。移動花 1T。選 T1、T2 等預演隊友和敵人的行動，紅紋代表攻擊區。時間不夠會跨輪。卷軸文字顯示基礎數值，金字為槽位加成。T1、T2 等預演會計入這些效果。撤銷可取消本輪指令，無法退回重抽。</p>
+ <b>04　全員準備後同步結算</b><p>同一時刻依序移動、防禦與輔助、干涉、攻擊、敵人出手。同類先送出者先行。擊破皇冠主人立刻過關。倒下暫停行動，通關後復起並回復 8 HP。全隊倒下即結束。</p>
+ <p>「試排」會由 AI 排入動作，含實際花費的重抽與交換，可撤銷動作自行調整。${LAN?'每人只操作自己，房主選門。':'同機多人請點選隊員切換。'}</p>`)
+}
+function summary(c){
+ const v=c.power?(c.type==='盾'?'盾 +':c.type==='療'?'回復 +':'傷害 ')+c.power:''
+ return [c.type+(c.range?' '+c.range+' 格':''),v,c.note].filter(Boolean).join(' · ')
+}
+function card(k,op,i,sub='',disabled=false,selected=false){
+ const c=cards[k]
+ return button(op,`<div class="flex">${icon(c.icon)}<b>${c.name}</b><strong>${c.time}T</strong></div><small>${summary(c)}</small>${sub}`,i,'spell '+(selected?'on':''),disabled)
+}
+function door(i){
+ const c=['#94dfc8','#f2b581','#c7a9eb'][i],dark=['#24474b','#502a30','#40304e'][i]
+ const stars=html(list(24),j=>`<circle cx="${23+(j*31%154)}" cy="${85+j*19%127}" r="${j%3?.9:1.55}" fill="${c}"/>`)
+ return `<svg viewBox="0 0 200 248" aria-hidden="true"><defs>
+ <linearGradient id="pane${i}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset=".37" stop-color="${dark}"/><stop offset="1" stop-color="#191929"/></linearGradient>
+ <radialGradient id="lamp${i}"><stop stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+ <g fill="none" stroke="#aa8564" stroke-width="1"><circle cx="100" cy="94" r="76" stroke-dasharray="1 5"/><circle cx="100" cy="94" r="67"/>
+ <path d="M21 215V96Q21 49 100 7Q179 49 179 96V215" stroke="#775e5b" stroke-width="3"/>
+ <path d="M31 216V95Q31 51 100 15Q169 51 169 95V216" fill="#22212d" stroke="#d5ac7c" stroke-width="2"/>
+ <path d="M42 215V97Q42 56 100 27Q158 56 158 97V215Z" fill="url(#pane${i})" stroke="#dbb47d"/>
+ <path d="M50 214V97Q50 60 100 35Q150 60 150 97V214 M42 101L100 173L158 101M42 182L100 115L158 182M100 34V214" stroke-opacity=".56"/>
+ ${stars}<circle cx="100" cy="109" r="52" fill="url(#lamp${i})" stroke="none" opacity=".7"/>
+ <circle cx="100" cy="109" r="36" stroke="#e2c894" fill="#1a1a2a"/><circle cx="100" cy="109" r="30" stroke="${c}" stroke-dasharray="2 4"/>
+ <path d="${[glyph.moon,glyph.star,glyph.eye][i]}" transform="translate(78 87) scale(1.82)" stroke="${c}" stroke-linejoin="round" stroke-width="1.2"/>
+ <path d="M100 0L106 14L100 24L94 14Z M95 164L100 151L105 164L100 177Z" fill="#f8d289"/>
+ ${[18,182].map(x=>`<circle cx="${x}" cy="157" r="24" fill="url(#lamp${i})" stroke="none"/><path d="M${x} 108v35l-7 11 7-16-7-11" fill="${c}"/>`).join('')}
+ <path d="M20 215H180L190 225H10ZM12 231H188L199 239H1Z" fill="#363040"/></g></svg>`
+}
+function actor(p){
+ return button('seat',art('hero'+p.role)+`<span><div class="spread"><b>${profile(p)}</b><small>${p.hp}/24</small></div>${meter(p.hp,24)}
+ <small>${!p.hp?'倒下':p.ready?'已確認':g.phase==='fight'?spent(p)+' / '+g.cfg.time+' T':'硬幣 '+p.owned.length}</small></span>`,p.id,'actor '+(me===p.id?'sel':''),LAN&&me!==p.id)
+}
+function mast(){
+ return `<header><div class="brand">${icon('moon',40)}<div>魔女考驗<div class="en">Tactic　V1</div></div></div>
+ <div class="flex"><b class="captain">第 ${num(g.floor)} 層</b><div class="bar">${html(list(15),i=>`<i class="${i===g.floor-1?'now':i<g.floor?'done':''}"></i>`)}</div>
+ <small class="captain">${LAN?'連線 '+letters[me]:'同機 '+g.party.length+' 人'} · #${g.seed}</small></div>
+ <nav>${button('help','玩法')}${button('book','牌庫')}${!LAN||me===0?button('new','新局'):''}</nav></header>`
+}
+const lineup=()=>`<div class="team">${html(g.party,actor)}</div>`
+function opening(){
+ const end=g.floor===15
+ return `<div class="intro"><div class="en">✦　Floor ${num(g.floor)} / 15　✦</div><h1>${end?'最後一盞燈':'你要推開哪一扇門？'}</h1>
+ <p>${LAN&&me!==0?'等待 A 選擇領域':end?'擊敗守燈夫人，為今夜畫下句點。':'每扇門只留下了一句話。選定後，全隊將進入同一個領域。'}</p></div>
+ <div class="entries" ${end?'style="grid-template-columns:minmax(0,320px);justify-content:center"':''}>
+ ${html(g.options,(id,i)=>`<button class="entry" data-op="choose" data-i="${id}" style="--tint:${['#224341','#513536','#413559'][i]}" ${LAN&&me!==0?'disabled':''}>${door(i)}<b class="en">${['I','II','III'][i]}</b><h3>${doors[id][1]}</h3><span class="gold">推開門　→</span></button>`)}</div>
+ <div class="foot">${g.party.map(profile).join('　·　')}　／　${g.cfg.time} Time　·　${g.cfg.cost} Cost　·　${g.cfg.cycle?'耗盡才洗':'每輪洗牌'}<br>${!LAN?'點「新局」可更改人數、職業、種子及驗證參數。':''}</div>`
+}
+function showBook(){
+ const p=g.party[me]
+ pop(profile(p)+' 的牌庫',`<small>12 張 · ${g.cfg.cycle?'耗盡重洗':'每輪重洗'}${g.phase==='fight'?' · 目前牌堆 '+p.draw.length+' 張':''}</small>
+ ${html(p.cards,(k,i)=>`<div><b>${cards[k].name}　${cards[k].time}T</b> <small>${g.phase==='fight'?(p.hand.includes(i)?'手上':p.carry?.card===i?'詠唱中':p.draw.includes(i)?'牌堆':'已抽過'):''}　${summary(cards[k])}</small></div>`)}
+ <b>施法槽</b>${html(p.slots,(a,i)=>`<small>${i+1}　${a.map(x=>coins[x].join(' · ')).join(' ／ ')||'空'}</small>`)}`)
+}
+function prep(p){
+ return `<div class="center"><h2>${doors[g.room][0]}　<b>${tiers[g.tier]}</b></h2><p class="gold">${rules[g.rule]}</p>
+ ${lineup()}<div class="split"><div class="stack"><div class="panel stack">
+ <div class="spread"><h3>${profile(p)} · 施法槽</h3><small>${p.slots.flat().length} / ${g.cfg.cap} 枚</small></div>
+ ${p.owned.length?`<small>每槽最多 ${g.cfg.per} 枚。點選下方硬幣的歸屬，位置在戰鬥中固定。</small>
+ ${html(p.owned,id=>`<label class="spread"><span><b>${coins[id][0]}</b> <small>${coins[id][1]}</small></span>
+ <select data-coin="${id}" ${p.ready?'disabled':''}>${[-1,0,1,2].map(i=>`<option value="${i}" ${p.slots.findIndex(a=>a.includes(id))===i?'selected':''}>${i<0?'未裝備':'槽 '+(i+1)}</option>`).join('')}</select></label>`)}`:'<p>初次出發時三槽皆空。每次擊敗房主，每人取得一枚房間硬幣，下一間戰前即可裝備。</p>'}
+ ${button('ready',p.ready?'取消準備':'準備戰鬥　→','','primary full')}</div>
+ <div class="panel stack"><h3>收藏 · ${p.bag.length}</h3><small>${p.bag.length?'先選收藏，再選牌庫中要替換的牌。':'每過一間房，每人可從三張卷軸挑一張加入收藏。'}</small>
+ ${html(p.bag,(k,i)=>card(k,'select',i,'',p.ready,i===pocket))}</div></div>
+ <div class="panel stack"><div class="spread"><h3>裝備牌庫</h3><small>12 / 12</small></div><div class="grid3">${html(p.cards,(k,i)=>card(k,'replace',i,'',pocket<0||p.ready))}</div></div></div></div>`
+}
+function reward(p){
+ return `<div class="center"><div class="intro"><div class="en">✦　Room cleared　✦</div><h1>${doors[g.room][0]}已安定</h1>
+ <p>每位隊員獲得一枚 <b>◈ ${coins[g.room][0]}</b>　${coins[g.room][1]}</p></div>${lineup()}
+ <section class="panel stack"><h2>${profile(p)} 的職業卡包</h2>
+ ${p.ready?'已領取，等待其他隊員。':`<small>選一張加入個人收藏，或跳過。進入下一層前回復 8 HP，倒下的隊員會復起。</small>
+ <div class="grid3">${html(p.pack,(v,i)=>card(v.key,'claim',i,`<strong>${['普通','少見','稀有'][v.tier]}</strong>`))}</div>
+ ${button('claim','跳過卡包',-1)}`}</section></div>`
+}
+function timeline(p){
+ const cells=[]
+ for(const a of [p.carry,...p.plan].filter(Boolean)){
+  const miss=frameSet.some(f=>f.invalid.includes(a.order))
+  for(let i=0;i<a.t;i++)cells.push(`<div class="time ${miss?'miss':'busy'}">${i===a.t-1?spellName(p,a):'詠唱'}<br>${a.k===-2?'—':cell(a.q)}</div>`)
+ }
+ return `<b>${letters[p.id]}</b>${html(list(g.cfg.time),i=>cells[i]||'<div class="time">·</div>')}`
+}
+function battle(p){
+ frameSet=preview(g)
+ view=Math.min(view,frameSet.length)
+ const f=frameSet[view-1]||g,T=g.cfg.time
+ const dangers=view?f.danger:board.map(q=>frameSet.reduce((v,x)=>v+x.danger[q],0))
+ const block=p.ready||!p.hp||spent(p)>=T||spent(p)>=frameSet.length
+ const frozen=p.plan.length>0||p.ready||spent(p)>=T
+ const from=fromAt(p,frameSet),snap=frameSet[spent(p)-1]||g
+ const source=snap===g?g:{...g,party:snap.party,enemies:snap.enemies,cover:snap.cover}
+ const verb=trade!==-1?'請在另一槽點「互換」':block?'可選 T1～T'+T+' 預演，確認後結算':tool<0?'點金框移動，或先選下方卷軸再指定目標':info(g,p,tool).c.name+' · 點選金框目標'
+ const tiles=html(board,q=>{
+  const j=f.party.findIndex(v=>v.q===q&&v.hp),e=f.enemies.find(v=>v.q===q&&v.hp)
+  const target=!block&&trade<0&&valid(source,p,tool,q,from)
+  const cl='tile '+((col(q)+row(q))%2?'alt ':'')+(dangers[q]?'danger ':'')+(j===me?'chosen ':'')+(target?'aim':'')
+  const id=j>=0?'hero'+g.party[j].role:e?e===f.enemies[0]?'boss':'enemy':f.cover[q]?q%2?'shelf':'table':''
+  return `<button class="${cl}" data-op="tile" data-i="${q}" aria-label="${cell(q)}" title="${cell(q)} ${f.cover[q]?'家具 '+f.cover[q]+' HP':''}">${id?art(id):''}${j>=0||e?`<span class="pin">${e?e.hp:letters[j]+' '+f.party[j].hp}</span>`:''}${dangers[q]?`<span class="hit">−${dangers[q]}</span>`:''}</button>`
+ })
+ const hand=html(p.hand,(x,i)=>{
+  const {c,t}=info(g,p,i),used=p.plan.some(a=>a.k===i),extra=spent(p)+t-T
+  return `<div class="slot">${button('spell',`<div class="flex">${icon(c.icon)}<b>${c.name}</b><strong>${t}T${!block&&!used&&extra>0?' · 跨輪 '+extra+'T':''}</strong></div><small>${summary(c)}</small>
+ <small class="gold">${used?'已排入':p.slots[i].map(x=>'◈ '+coins[x].join(' ')).join(' ／ ')||'◇　槽 '+(i+1)}</small>`,i,'spell '+(tool===i?'on':''),used||block)}
+ <div class="flex">${button('roll','重抽 '+(p.free[i]?0:1),i,'mini',frozen||(!p.cost&&!p.free[i]))}${button('trade',trade===i?'取消':'互換',i,'mini '+(trade===i?'on':''),frozen||!p.cost)}</div></div>`
+ })
+ return `<div class="encounter">
+ <div class="spread"><h2>${doors[g.room][0]} <b>${tiers[g.tier]}</b></h2><div>第 ${g.floor} 層　<b>回合 ${g.round}</b>　<small>累計 ${g.clock} T</small></div></div>
+ <div class="arena">
+ <aside class="stack"><div class="panel stack"><h3>探索隊</h3>${html(g.party,actor)}</div>
+ <div class="panel stack"><h3>${icon('eye')} 領域規則</h3><p>${rules[g.rule]}</p>
+ <small>擊敗皇冠主人即可過關。<br>主人以外的敵人不掉落卡包。</small></div></aside>
+ <section class="stack"><div class="spread"><small>時間預演</small><div class="tabs flex">${html(list(T+1),i=>button('view',i?'T'+i:'全輪',i,i===view?'on':'',i>frameSet.length))}</div></div>
+ <div class="board">${tiles}</div><div class="legend"><span class="bad">紅紋　攻擊區</span>　<b>金框　可選</b>　<strong>青色　自己</strong></div></section>
+ <aside class="stack"><div class="panel stack"><h3>敵人意圖</h3>
+ ${html(g.enemies,(e,j)=>e.hp?`<div><div class="spread"><b>${j?beastNames[e.kind]:'♛ 房主'} · ${cell(e.q)}</b><small>${f.enemies[j].hp}/${e.max} HP</small></div>${meter(f.enemies[j].hp,e.max,'foe')}<small>${e.next-g.clock}T 後 · ${Math.max(0,e.dmg-e.weak)} 傷　瞄準 ${e.aims.map(cell).join('、')}${e.mark?'　符 '+e.mark:''}</small></div>`:'')}</div>
+ <div class="panel stack"><div class="spread"><h3>全隊行動</h3><small>紅格代表落空</small></div>
+ <div class="timeline" style="grid-template-columns:18px repeat(${T},1fr)"><i></i>${html(list(T),i=>'<small>T'+(i+1)+'</small>')}${html(g.party,timeline)}</div>
+ <small>${(view?f.events:g.log.slice(-3)).join('<br>')||'等待編排'}${p.carry?'<br>跨輪詠唱 · '+spellName(p,p.carry)+' 剩 '+p.carry.t+'T':''}</small></div>
+ </aside></div>
+ <div class="caption">${verb}　·　${profile(p)}　<strong>Cost ${p.cost}</strong>　${Math.max(0,T-spent(p))} T 可用</div>
+ <div class="hand">${hand}<div class="stack">
+ <div class="flex">${button('move','移動',0,'mini '+(tool===-1?'on':''),block)}${button('wait','等待',0,'mini',block)}${button('undo','撤銷',0,'mini',!p.plan.length||p.ready)}</div>
+ ${button('bot','AI 試排（花費 Cost）',0,'mini',frozen||block)}
+ ${button('ready',p.ready?'取消準備':'準備完成　→',0,'primary',!p.hp)}</div></div>
+ </div>`
+}
+function render(){
+ if(!g){
+  app.innerHTML=`<div class="intro"><div class="en">Witch Quest · LAN</div><h1>魔女考驗</h1>${live?`<p>席位 ${letters[me]}　·　已加入 ${roomCount} / 4 人</p>${me?'等待房主開局':button('new','開局設定','','primary',roomCount<2)}`:`<p>輸入主機顯示的六位數房號</p><input id="code" maxlength="6" inputmode="numeric"> ${button('join','加入隊伍','','primary')}`}</div>`;return
+ }
+ const p=g.party[me]
+ let body=g.phase==='choose'?opening():g.phase==='prep'?prep(p):g.phase==='fight'?battle(p):g.phase==='reward'?reward(p):
+ `<div class="intro"><div class="en">Floor ${num(g.floor)} · ${g.total} rounds · ${g.ticks} T</div>
+ <h1>${g.phase==='win'?'天亮了，守燈夫人已沉睡。':'燈火熄滅，全隊倒下。'}</h1>
+ <p>${g.seen.map(x=>doors[x][0]).join(' → ')}</p><br>${!LAN||!me?button('new','重新開始','','primary'):'等待房主開新局'}</div>`
+ app.innerHTML=mast()+body
+}
+function resetUI(){tool=-1;trade=-1;pocket=-1;view=0}
+function animate(old,frames){
+ if(!frames?.length)return
+ play=true
+ let i=0
+ const paint=()=>{
+  if(i>=frames.length){play=false;render();return}
+  const f=frames[i++]
+  const boardEl=document.querySelector('.board')
+  if(boardEl)boardEl.innerHTML=html(board,q=>{
+   const j=f.party.findIndex(h=>h.q===q&&h.hp),e=f.enemies.findIndex(v=>v.q===q&&v.hp)
+   const id=j>=0?'hero'+old.party[j].role:e>=0?e?'enemy':'boss':f.cover[q]?q%2?'shelf':'table':''
+   return `<div class="tile ${f.danger[q]?'danger':''}">${id?art(id):''}</div>`
+  })
+  const label=document.querySelector('.caption');if(label)label.textContent='T'+i+'　'+f.events.join(' · ')
+  setTimeout(paint,420)
+ };paint()
+}
+function offline(a){
+ const old=structuredClone(g),p=g.party[me]
+ let frames
+ if(a.op==='bot')assist(g,me)
+ else frames=command(g,me,a)
+ if(p.ready&&['ready','claim'].includes(a.op)){
+  const next=g.party.find(h=>!h.ready)
+  if(next)me=next.id
+ }
+ if(g.phase!==old.phase||g.round!==old.round)me=Math.max(0,g.party.findIndex(h=>!h.ready))
+ save();resetUI()
+ if(frames)animate(old,frames)
+ else render()
+}
+async function send(a){
+ try{
+  if(!LAN){offline(a);return}
+  if(busy)return
+  busy=true
+  const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seat,a,phase:g?.phase,floor:g?.floor,round:g?.round,rev})})
+  const data=await res.json()
+  if(!res.ok)throw Error(data.error)
+  if(data.seat){seat=data.seat;sessionStorage.setItem('tacticSeat',seat);connect()}
+  else applyRemote(data)
+ }catch(e){render();toast(e.message)}
+ finally{busy=false}
+}
+function applyRemote(data){
+ if(data.rev<=rev)return
+ const old=g
+ me=data.id;rev=data.rev;roomCount=data.count;g=data.g;live=true
+ if(!old||!g||old.phase!==g.phase||old.floor!==g.floor||old.round!==g.round||data.actor===me)resetUI()
+ if(old&&data.frames&&!play)animate(old,data.frames)
+ else if(!play)render()
+}
+function connect(){
+ wire?.close();wire=new EventSource('/events?seat='+encodeURIComponent(seat))
+ wire.onmessage=e=>{
+  const d=JSON.parse(e.data)
+  if(d.expired){wire.close();sessionStorage.removeItem('tacticSeat');g=null;live=false;rev=-1;render();return}
+  applyRemote(d)
+ }
+ wire.onerror=()=>toast('連線中斷，正在重連…')
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-op]')
+ if(!b||play||busy)return
+ const {op}=b.dataset,i=+b.dataset.i,j=+b.dataset.j
+ if(op==='close')return dialog.close()
+ if(op==='join')return send({op,code:el('code').value.trim()})
+ if(op==='new')return settings()
+ if(op==='help')return help()
+ if(op==='book')return showBook()
+ if(op==='start'){
+  const v=id=>+el(id).value
+  const n=LAN?roomCount:v('n')+1,seed=v('seed'),role=v('role')
+  if(!Number.isSafeInteger(seed)||Math.abs(seed)>999999999){el('warn').textContent='種子限九位以內的整數';return}
+  const cfg={time:v('time')+2,cost:v('cost')+2,cycle:!!v('cycle'),per:[2,3,6][v('per')]}
+  dialog.close()
+  if(LAN)return send({op,seed,role,cfg})
+  g=fresh(seed,n,cfg,role);me=0;resetUI();save()
+ }else if(op==='seat'){if(!LAN){me=i;resetUI();save()}}
+ else if(op==='select')pocket=i===pocket?-1:i
+ else if(op==='replace')return send({op,i:pocket,j:i})
+ else if(op==='view')view=i
+ else if(op==='trade'){
+  if(trade>=0&&trade!==i)return send({op:'swap',i:trade,j:i})
+  trade=trade===i?-1:i;tool=-1
+ }else if(op==='spell'||op==='move'){
+  trade=-1;tool=op==='move'||tool===i?-1:i;view=0
+ }else if(op==='tile'){
+  if(!b.classList.contains('aim')){toast(cell(i)+' · 請選金框目標');return}
+  return send({op:'order',i:tool,j:i})
+ }else if(op==='wait')return send({op:'order',i:-2,j:0})
+ else return send({op,i,j})
+ render()
+})
+document.addEventListener('change',e=>{
+ if(e.target.matches('[data-coin]'))send({op:'equip',i:+e.target.dataset.coin,j:+e.target.value})
+})
+if(LAN){
+ seat=sessionStorage.getItem('tacticSeat')||''
+ if(seat)connect()
+}else{
+ try{const data=JSON.parse(localStorage.getItem(saveKey));if(data?.g?.party?.[data.me])({g,me}=data)}catch{}
+ if(!g)g=fresh(31)
+}
+render()
+
+</script></body></html>

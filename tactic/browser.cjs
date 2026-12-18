@@ -1,0 +1,78 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const {server,code}=require('./server.cjs')()
+const errors=[]
+async function main(){
+ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
+ const file=require('node:fs').readFileSync(require('node:path').join(__dirname,'../output/WitchQuest_Tactic_V1.html'),'utf8')
+ assert.equal(file,require('./build.cjs')())
+ const offline=require('node:http').createServer((req,res)=>{res.setHeader('Content-Type','text/html;charset=utf-8');res.end(file)})
+ await new Promise(ok=>offline.listen(0,'127.0.0.1',ok))
+ async function open(url){
+  const p=await browser.newPage({viewport:{width:1366,height:768}})
+  p.setDefaultTimeout(5000);p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+  await p.goto(url||'http://127.0.0.1:'+offline.address().port)
+  return p
+ }
+ const click=(p,a,i)=>p.locator('[data-op="'+a+'"]'+(i==null?'':'[data-i="'+i+'"]')).first().click()
+ const shot=async(p,name)=>{await p.screenshot({path:require('node:path').resolve(process.env.TACTIC_SHOTS||require('node:os').tmpdir(),name+'.png'),fullPage:true});assert(!await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))}
+ try{
+  const p=await open()
+  await shot(p,'doors')
+  await click(p,'choose');await click(p,'ready')
+  await shot(p,'fight')
+  await click(p,'roll',0);await click(p,'trade',1);await click(p,'trade',2)
+  assert.equal(await p.evaluate(()=>g.party[0].cost),1)
+  await click(p,'tile',43);await click(p,'view',1);await click(p,'undo')
+  await click(p,'bot');await click(p,'ready')
+  await p.waitForFunction(()=>!play&&g.round===2)
+  await p.reload();assert.equal(await p.evaluate(()=>g.round),2)
+  for(let r=0;r<12&&await p.evaluate(()=>g.phase==='fight');r++){
+   if(await p.locator('[data-op="bot"]').isEnabled())await click(p,'bot')
+   await click(p,'ready');await p.waitForFunction(()=>!play)
+  }
+  assert.equal(await p.evaluate(()=>g.phase),'reward')
+  await click(p,'claim',0);await click(p,'choose')
+  await p.selectOption('[data-coin]','1');await click(p,'select',0);await click(p,'replace',0)
+  await click(p,'ready');assert.equal(await p.evaluate(()=>g.party[0].slots[1].length),1)
+  await click(p,'new');await p.selectOption('#n','3');await p.fill('#seed','31');await click(p,'start')
+  await p.setViewportSize({width:390,height:844});await shot(p,'phone1')
+  await click(p,'choose');await shot(p,'phone2')
+  for(let j=0;j<4;j++)await click(p,'ready')
+  await shot(p,'phone3')
+  console.log('Offline draw, preview, travel, AI, save/reload, reward, re-equip and mobile passed')
+  await new Promise(ok=>server.listen(0,'127.0.0.1',ok))
+  const url='http://127.0.0.1:'+server.address().port
+  const h=await open(url),b=await open(url)
+  for(const page of [h,b]){
+   await page.fill('#code',code);await click(page,'join');await page.waitForFunction(()=>live)
+  }
+  await click(h,'new');await h.fill('#seed','31');await click(h,'start');await click(h,'choose')
+  await Promise.all([h,b].map(p=>click(p,'ready')))
+  await Promise.all([h,b].map(p=>p.waitForFunction(()=>g.phase==='fight'&&!busy)))
+  await click(h,'spell',0)
+  await click(b,'wait');await h.waitForFunction(()=>g.party[1].plan.length===1)
+  assert.equal(await h.evaluate(()=>tool),0)
+  await click(b,'undo');await h.waitForFunction(()=>g.party[1].plan.length===0)
+  await click(h,'move')
+  await Promise.all([h,b].map(p=>click(p,'tile',43)))
+  await Promise.all([h,b].map(p=>p.waitForFunction(()=>!busy&&g.party.some(p=>p.plan.length))))
+  const plans=await b.evaluate(()=>g.party.map(p=>p.plan.length))
+  assert.equal(plans[0]+plans[1],1)
+  await Promise.all([h,b].map(p=>click(p,'ready')))
+  await Promise.all([h,b].map(p=>p.waitForFunction(()=>!play&&g.round===2)))
+  await b.reload();await b.waitForFunction(()=>g?.round===2&&me===1)
+  assert.deepEqual(await h.evaluate(()=>g),await b.evaluate(()=>g))
+  const report=require('node:fs').readFileSync(require('node:path').join(__dirname,'../output/WitchQuest_Tactic_V1_Report.html'),'utf8')
+  await p.goto('about:blank')
+  await p.setContent(report)
+  assert.equal(await p.locator('#duration').textContent(),'44.3')
+  await p.locator('#round').fill('60')
+  assert.equal(await p.locator('#duration').textContent(),'55.5')
+  assert(!await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))
+  await p.setViewportSize({width:1100,height:720})
+  await p.screenshot({path:require('node:path').resolve(process.env.TACTIC_SHOTS||require('node:os').tmpdir(),'tactic-report.png')})
+  assert.deepEqual(errors,[])
+  console.log('Two browser sessions: join, tile collision, barrier, reconnect and state agreement passed')
+ }finally{await browser.close();server.close();offline.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})
